@@ -11,11 +11,12 @@ const Yardim = (() => {
       "Her oyunda 2 test aracı kullanılır: Demir + N, N + S ya da Demir + S (Ayarlar'dan seç). N + S en kolayıdır.",
       "Test aracını sürükleyip kareye bırak; tepkiye bakarak maddeyi bul.",
       "N aracı İTERSE kare kesin N. İki araç da ÇEKERSE S. Yalnızca N aracı çekerse Fe. İkisi de tepki vermezse Cu/Al.",
+      "Bilgi: Mıknatıs ne kadar bölünürse bölünsün her parçanın bir kutbu N (kuzey), bir kutbu S (güney) olur; tek kutuplu mıknatıs yoktur.",
       "Tespit taşını kareye bırak. Doğru +10, yanlış −5. Süre bitene dek taşları değiştirebilirsin.",
     ] },
     { id: "uzman", ad: "Uzman modu", ikon: "🎯", ozet: [
       "Menüde \"Uzman modu\" kutusunu işaretle, sonra Seviye 1'i başlat.",
-      "İlk testler ücretsiz (kare sayısının 1,5 katı; 4×4'te 24); sonrasında her test her test −1 puan. Sayaç sağda görünür.",
+      "İlk testler ücretsiz (kare sayısının 1,5 katı; 4×4'te 24); sonrasında her test −1 puan. Sayaç sağda görünür.",
       "Test geçmişini kapatırsan (kutu) her şeyi aklında tutmalısın: tam hafıza oyunu.",
     ] },
     { id: "yz", ad: "Yapay zekâ (blöfsüz)", ikon: "🤖", ozet: [
@@ -31,7 +32,7 @@ const Yardim = (() => {
       "Yapay zekâ da blöf yapar ve itiraz eder. Geçmişteki tepkilerin doğru olduğunu varsayma!",
     ] },
     { id: "cok", ad: "Çok oyunculu", ikon: "👥", ozet: [
-      "Aynı cihazda 2–8 kişi sırayla oynar. 5+ oyuncuda tabla n×n olur.",
+      "Aynı cihazda 2–8 kişi sırayla oynar. 2 kişide 16 kare, her yeni oyuncu için +4 kare.",
       "Çevrimiçi: hesap aç, yönetici onaylasın (davet koduyla anında), oda kur, 5 harfli kodu paylaş.",
       "Kurucu oyunu başlatır; herkes kendi cihazından oynar. Puanlar Sıralama'ya otomatik yazılır.",
       "Blöf modu çok oyunculu oyunlarda da açılabilir.",

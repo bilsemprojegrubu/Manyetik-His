@@ -30,9 +30,10 @@ const CARDS = [
       sections: [
         { h: "Temel",
           p: "Mıknatıs çevresinde manyetik alan oluşturur. Zıt kutuplar çeker, aynı kutuplar iter. " +
-             "Tek bir kutup başına bulunamaz." },
+             "Tek bir kutup başına bulunamaz: mıknatıs ne kadar küçük parçalara bölünürse bölünsün " +
+             "her parçanın bir ucu N (kuzey), diğer ucu S (güney) kutbu olur." },
         { h: "İleri",
-          p: "Mıknatısı ikiye bölersen her parça yine iki kutuplu olur. Çeşitler: " +
+          p: "Mıknatısı ikiye bölersen her parça yine N ve S kutuplu iki kutuplu bir mıknatıs olur (atom boyutuna kadar böyledir). Çeşitler: " +
              "**Doğal** (manyetit Fe₃O₄, maghemait, pirotit), " +
              "**Yapay** (neodyum, alniko, ferit, samaryum-kobalt), " +
              "**Elektromıknatıs** (solenoid, vinç, röle)." },
