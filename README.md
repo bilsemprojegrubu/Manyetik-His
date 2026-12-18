@@ -51,7 +51,7 @@ Web sürümünde ([`index.html`](index.html)) test araçları **piyonlar**, tesp
 - İki test aracını da dilediğin sırayla kullanırsın.
 - Tüm karelere taş koyunca kronometre durur ve tabla açılır. Taşlar süre durana dek değiştirilebilir.
 - Doğru taş **+10**, yanlış taş **−5** puan. Skor, Supabase skor tablosuna kaydedilir.
-- **Uzman modu:** 24 test ücretsizdir, fazladan her test −1 puandır.
+- **Uzman modu:** Kare sayısı kadar test ücretsizdir (4×4'te 16, en az gereken hamle); fazladan her test **−10** puandır.
 
 **Seviye 2: Çok oyunculu (2–8 oyuncu) ve yapay zekâya karşı**
 - Oyuncular sırayla oynar. Bir tur, **zorunlu bir test** (iki araçtan birini seçersin) ve **isteğe bağlı bir taş yerleştirmeden** oluşur; taş koymadan bitirmek **pas**tır.

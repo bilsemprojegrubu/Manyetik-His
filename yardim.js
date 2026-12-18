@@ -16,7 +16,7 @@ const Yardim = (() => {
     ] },
     { id: "uzman", ad: "Uzman modu", ikon: "🎯", ozet: [
       "Menüde \"Uzman modu\" kutusunu işaretle, sonra Seviye 1'i başlat.",
-      "İlk testler ücretsiz (kare sayısının 1,5 katı; 4×4'te 24); sonrasında her test −1 puan. Sayaç sağda görünür.",
+      "İlk testler ücretsiz (kare sayısı kadar; 4×4'te 16, çünkü en az hamle o); sonrasında her test −10 puan. Sayaç sağda görünür.",
       "Test geçmişini kapatırsan (kutu) her şeyi aklında tutmalısın: tam hafıza oyunu.",
     ] },
     { id: "yz", ad: "Yapay zekâ (blöfsüz)", ikon: "🤖", ozet: [

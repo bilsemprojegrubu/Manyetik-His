@@ -23,7 +23,8 @@ function shapeFor(cells) {
 
 const L1_CORRECT = 10, L1_WRONG = -5;
 const L2_CORRECT = 10, L2_WRONG = -10;
-const EXPERT_FREE_PER_CELL = 1.5;  // Uzman modu: kare başına 1,5 test ücretsiz (16 karede 24), fazlası -1
+const EXPERT_FREE_PER_CELL = 1;    // Uzman modu: kare sayısı kadar test ücretsiz (16 karede 16, en az gereken hamle), fazlası her test -10
+const EXPERT_PENALTY = 10;
 const PASS_ROUNDS_FOR_FORCED = 2;  // art arda bu kadar tam tur pas -> Zorunlu Tespit Turu
 const BLUFF_CAUGHT = 10;           // blöfü yakalayan +10, blöf yapan -10
 const BLUFF_FALSE_ALARM = -10;     // haksız itiraz
@@ -169,7 +170,7 @@ class Game {
     for (const [cell, { player, sym }] of this.flags.entries()) {
       s[player] += this.board[cell] === sym ? this.correct : this.wrong;
     }
-    if (this.expert) s[0] -= Math.max(0, this.testCount - this.freeTests);
+    if (this.expert) s[0] -= EXPERT_PENALTY * Math.max(0, this.testCount - this.freeTests);
     return s;
   }
 }
@@ -864,7 +865,7 @@ function finishTest(g, i, tool, real) {
     say(`${who}${cellName(i, g.size)} karesi, ${TOOL_NAMES[tool]}:\n${REACTION_TEXT[real]}`);
     refresh();
     if (g.level === 1 && g.expert && g.testCount > g.freeTests) {
-      say(lblMsg.textContent + `\n(Ücretsiz ${g.freeTests} test aşıldı: −1 puan)`);
+      say(lblMsg.textContent + `\n(Ücretsiz ${g.freeTests} test aşıldı: −${EXPERT_PENALTY} puan)`);
     }
     autoEndTurn();
     return;
