@@ -1,6 +1,6 @@
 // Nasıl oynanır videolarını üretir: oyunu tarayıcıda kendisi oynar, ekranı kaydeder, altyazı ekler.
 // Kullanım (Playwright ve ffmpeg gerekir; site "python3 -m http.server 8123" ile açık olmalı):
-//   node tools/video_uret.js [tek|uzman|yz|yzblof|cok ...]   → videolar/*.mp4
+//   node tools/video_uret.js [tek|yz|yzblof|cok ...]   → videolar/*.mp4
 // Kurallar değişirse bu dosyayı güncelleyip videoları yeniden üretin.
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
 const fs = require("fs");
@@ -145,76 +145,37 @@ async function kayit(ad, fn) {
 const SENARYOLAR = {
   // ------------------------------------------------------------------ 1
   async tek(r) {
-    await r.title("Tek Oyunculu", ["Zamana karşı: tablodaki 16 gizli kareyi en kısa sürede doğru tespit et."]);
-    await r.cap("Ana menüden SEVİYE 1'i seç.", 1500);
+    await r.title("Tekli (Tek Oyunculu)", ["Zamana karşı: gizli kareleri az hamleyle ve kısa sürede doğru tespit et."]);
+    await r.cap("Ana menüde üç seviye var. Seviye 1: 2×4 tahta, N ve S araçları. Önce onu seçelim.", 3500);
     await r.click("#btn-level1", 900);
-    await r.cap("Tabloda 16 gizli kare var: 4 N mıknatıs, 4 S mıknatıs, 4 demir (Fe), 4 bakır (Cu).", 3800);
-    await r.cap("Süre hemen başlar. Test araçlarını sürükleyip kareye bırakarak maddeyi anlamaya çalış.", 3500);
+    await r.cap("Tabloda 8 gizli kare var: 2 N, 2 S, 2 demir (Fe), 2 bakır (Cu). Süre hemen başlar.", 3800);
+    await r.cap("Doğru taş +20, yanlış taş −5. Her hamle (araç koymak) −10 puan; taş koymak hamle sayılmaz.", 4200);
     const n = await r.cellOf("N");
-    await r.cap("N aracı bir karede İTME hissederse orası kesin N mıknatısıdır.", 2200);
+    await r.cap("N aracı bir karede İTME hissederse orası kesin N mıknatısıdır. Tek hamle yeter.", 2800);
     await r.tool("N", n, 1500);
-    await r.cap("İtme gördük: kare kesin N. Şimdi N tespit taşını sürükleyip bu kareye bırak.", 2800);
     await r.stone("N", n, 1500);
-    const fe = await r.cellOf("Fe");
-    await r.cap("Başka bir kare: önce N aracı. ÇEKME var: kare S ya da demir olabilir.", 2500);
-    await r.tool("N", fe, 1200);
-    await r.cap("Demir aracıyla dene: tepki YOK. Demir mıknatısı çeker ama demire tepki vermez → kare Fe.", 3500);
-    await r.tool("Fe", fe, 1200);
-    await r.stone("Fe", fe, 1500);
-    const s = await r.cellOf("S");
-    await r.cap("Bir kare iki araca da ÇEKME veriyorsa: S mıknatıs.", 2200);
-    await r.tool("N", s, 1000); await r.tool("Fe", s, 1000);
-    await r.stone("S", s, 1500);
     const cu = await r.cellOf("Cu");
-    await r.cap("İki araca da tepki yoksa: bakır (Cu).", 2000);
-    await r.tool("N", cu, 1000); await r.tool("Fe", cu, 1000);
+    await r.cap("N aracıyla tepki YOKSA kare kesin bakırdır (Cu): demir de, mıknatıs da tepki verirdi.", 3500);
+    await r.tool("N", cu, 1500);
     await r.stone("Cu", cu, 1500);
-    await r.cap("Taşa dokunup başka kareye taşıyabilirsin: süre bitmeden fikrini değiştirebilirsin.", 3500);
-    await r.cap("Tüm kareleri doldurunca süre durur. Doğru taş +10, yanlış −5 puan.", 3500);
-    await r.cap("Skorunu kaydedersen Skor Tablosu'nda görünürsün. İyi şanslar!", 2500);
-  },
-  // ------------------------------------------------------------------ 2
-  async uzman(r, p) {
-    await r.title("Uzman Modu", ["Aynı oyun, ama test sayısı sınırlı: az testle çok bilgi çıkar."]);
-    await r.cap("Ana menüde SEVİYE 1'in altındaki \"Uzman modu\" kutusunu işaretle.", 1500);
-    await r.click("#chk-expert", 800);
-    await r.click("#btn-level1", 900);
-    await r.cap("Sağdaki sayaç test sayını gösterir: ilk 24 test ücretsiz.", 3200);
-    await r.cap("24'ü aşan her test −1 puan. Mantık yürüt, gereksiz test yapma!", 3200);
-    const n = await r.cellOf("N");
-    await r.tool("N", n, 1200);
-    await r.cap("İtme = kesin N. Tek testle bulduk; sayaç 1 oldu.", 2800);
-    await r.stone("N", n, 1200);
+    const s = await r.cellOf("S");
+    await r.cap("N aracı ÇEKTİ: kare S mıknatıs ya da demir olabilir. İkinci araç gerek.", 3200);
+    await r.tool("N", s, 1300);
+    await r.cap("S aracı İTTİ: kare kesin S mıknatıs. Demir olsaydı S aracı da çekerdi.", 3500);
+    await r.tool("S", s, 1300);
+    await r.stone("S", s, 1500);
     const fe = await r.cellOf("Fe");
-    await r.tool("Fe", fe, 1200);
-    await r.cap("Demir aracı tepki vermedi: Fe ya da Cu. Bir test daha gerek.", 2800);
-    await r.tool("N", fe, 1200);
-    await r.cap("N aracı çekti, demir aracı vermedi → Fe. Sayaç 3.", 2800);
-    await r.stone("Fe", fe, 1200);
-    await r.cap("Peki 24 testi aşarsak? Videoyu kısaltmak için 22 test yapılmış gibi başlıyoruz.", 3200);
-    await p.evaluate(() => { game.testCount = 22; });
-    const sc = await r.cellOf("S");
-    const cu = await r.cellOf("Cu");
-    await r.tool("N", sc, 1200);
-    await r.cap("23. test: hâlâ ücretsiz. Sayaç 23 / 24.", 3000);
-    await r.tool("Fe", sc, 1200);
-    await r.cap("24. test: son ücretsiz test. Sayaç 24 / 24.", 3000);
-    await r.tool("N", cu, 1200);
-    await r.cap("25. test: ücretsiz hak bitti! Bu testten itibaren her test −1 puan.", 3800);
-    await r.tool("Fe", cu, 1200);
-    await r.cap("26. test: yine −1 puan. Puanın testlerle azalıyor; fazla test yapmadan bulmaya çalış.", 3800);
-    await r.stone("S", sc, 1200);
-    await r.stone("Cu", cu, 1200);
-    await r.cap("Test geçmişi karelerde yazılı kalır. Bu kutuyu kapatırsan hepsini aklında tutmalısın!", 3200);
-    await r.click("#chk-history", 1500);
-    await r.cap("Geçmiş gizli: tam bir hafıza oyunu. Kutuyu tekrar işaretlersen geri gelir.", 3200);
-    await r.click("#chk-history", 1000);
-    await r.cap("Az test, çok doğru taş: Uzman modunda en iyi puan böyle alınır.", 3000);
+    await r.cap("İki araç da ÇEKİYORSA: kare demir (Fe).", 2800);
+    await r.tool("N", fe, 1000); await r.tool("S", fe, 1000);
+    await r.stone("Fe", fe, 1500);
+    await r.cap("Az hamle = çok puan. Hepsi doğruysa +10 bonus; eşit puanda kısa süre kazanır.", 3800);
+    await r.cap("Seviye 2: 3×4 tahta, N ve Demir araçları (tam puan 250). Seviye 3: 4×4, S ve Demir araçları (tam puan 330).", 4800);
+    await r.cap("Skor Tablosu'na yalnızca Seviye 3 puanları yazılır. İyi şanslar!", 3000);
   },
   // ------------------------------------------------------------------ 3
   async yz(r) {
     await r.title("Yapay Zekâya Karşı", ["Sırayla oynanır. Her tur: bir zorunlu test + isteğe bağlı bir taş."]);
-    await r.cap("Blöf kutusu BOŞ iken \"Yapay Zekâya Karşı\"ya bas.", 1800);
+    await r.cap("Çoklu bölümünde seviyeyi seç (burada Seviye 1: N ve S araçları). Blöf kutusu BOŞ iken \"Yapay Zekâya Karşı\"ya bas.", 3500);
     await r.click("#btn-ai", 1000);
     await r.cap("Sırayla oynanır. Her turda önce bir test yaparsın. Test araçlarından birini seçersin.", 3300);
     const n = await r.cellOf("N");
@@ -267,27 +228,28 @@ const SENARYOLAR = {
   },
   // ------------------------------------------------------------------ 5
   async cok(r, p) {
-    await r.title("Çok Oyunculu", ["Aynı cihazda sırayla (2–8 kişi) ya da arkadaşlarınla çevrimiçi."]);
-    await r.cap("Seviye 2 bölümünde oyuncu sayısını seç. 2–4 oyuncuda tabla 4×4.", 3000);
+    await r.title("Çoklu Oyuncu", ["Aynı cihazda sırayla (2–4 kişi, tahta 4×4) ya da arkadaşlarınla çevrimiçi."]);
+    await r.cap("Çoklu bölümünde seviyeyi seç: 1 = N ve S araçları, 2 = Demir + kurayla N ya da S, 3 = N, S ve Demir.", 4800);
+    await r.click("label:has(input[name=csev][value='3'])", 900);
+    await r.cap("Seviye 3'ü seçtik: üç araç da var. Oyuncu sayısını (2–4) seç.", 2800);
     await r.click("label:has(input[name=pcount][value='4'])", 700);
     await r.cap("Oyuncu adlarını yazabilirsin, sonra \"Oyunu Başlat\".", 2200);
     await r.click("#btn-level2", 1000);
     await r.cap("Herkes aynı ekrandan sırayla oynar. Sıra kimdeyse onun adı ve rengi yazar.", 3300);
+    await r.cap("Her tur: bir araç seç, bir kareyi test et (zorunlu). Herkes tepkiyi görür.", 3300);
+    await r.cap("Emin olan kendi taşını koyar. Doğru taş +10, yanlış taş −10; ilk konan taş kareyi KİLİTLER.", 4000);
+    const araclar = ["N", "S", "Fe", "N"];
     for (let k = 0; k < 4; k++) {
       const c = k * 5 % 16;
       const m = (await r.board())[c];
       await r.cap(`Oyuncu ${k + 1}: bir test yapar ve taşını koyar.`, 1500);
-      await r.tool(k % 2 ? "Fe" : "N", c, 700);
+      await r.tool(araclar[k], c, 700);
       await r.closeModal();
       await r.stone(m, c, 1700);
       await r.idle();
     }
     await r.cap("Herkesin taşı kendi rengindedir; kimin hangi kareye taş koyduğu görünür.", 3200);
-    await r.menuyeDon();
-    await r.cap("5 ve daha çok oyuncuda tabla büyür: oyuncu sayısı × oyuncu sayısı.", 2800);
-    await r.click("label:has(input[name=pcount][value='6'])", 700);
-    await r.click("#btn-level2", 1200);
-    await r.cap("6 oyuncu → 6×6 tabla (36 kare). 8 oyuncuya kadar oynanabilir.", 3500);
+    await r.cap("Herkes art arda iki tam tur pas geçerse zorunlu tespit turu başlar. Kareler dolunca oyun biter.", 4200);
     await r.menuyeDon();
     await r.title("Çevrimiçi (Arkadaşlarla)", [
       "1) E-posta ya da kullanıcı adıyla hesap aç; yönetici onaylar (davet koduyla anında).",

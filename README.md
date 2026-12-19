@@ -117,6 +117,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.12** | 19 Ara 2026 | Nasıl oynanır videoları Kart 0 kurallarına göre yeniden kaydedildi (Tekli seviyeler, hamle −10, Çoklu seviyeler); Uzman videosu kaldırıldı. |
 | **v5.11** | 28 Kas 2026 | **Oyun Kart 0'a göre yeniden düzenlendi.** Tekli: 3 seviye (2×4 N–S, 3×4 N–Demir, 4×4 S–Demir; tam puan 170/250/330), doğru +20, yanlış −5, her hamle −10, hepsi doğruysa +10 bonus. Çoklu: 2–4 oyuncu, hep 4×4, seviye 1 = N+S, 2 = Demir + kurayla N/S, 3 = N+S+Demir. Uzman modu ve araç çifti ayarı kaldırıldı. Kartlara **Kart 0** eklendi. Skor tablosu yalnızca Tekli Seviye 3 içindir. |
 | **v5.10** | 27 Kas 2026 | **3. test aracı: S-Kutbu** (Ayarlar'dan 2 araç seçilir: Demir+N, N+S, Demir+S). **Tahta boyutları** 2×2, 2×4, 4×4, 4×6, 6×6, 6×8, 8×8; çok oyunculuda 2 kişi 16 kare, her yeni oyuncu +4 kare. **Hata analizi**: oyun sonunda ve Geçmiş ekranında nedenleriyle birlikte barlar. Kare adları (A1, B2…) karelerin içinden kenara taşındı. Animasyon sürerken hamle yapma tüm yerel modlara (yapay zekâ, çok oyunculu) genişletildi. Skor tablosu yalnızca 4×4 + Demir/N oyunlarını kapsar; çevrimiçi mod Demir+N ve kare tahtayla kalır. |
 | **v5.9** | 14 Kas 2026 | Kullanım kolaylığı: Ayarlar'a **🎞 Test animasyonu (Açık/Kapalı)**. Tek kişilik oyunda test animasyonu sürerken beklemeden taş seçip koyma ve başka kareyi test etme (sonuç hemen işlenir). |
@@ -155,7 +156,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | [`gecmis.js`](gecmis.js) | Oyun geçmişi (localStorage) ve analiz ekranı |
 | [`settings.js`](settings.js) | Ayarlar ekranı: tema, taş/araç renkleri, alüminyum seçeneği |
 | [`konus.js`](konus.js) | Sesli okuma (tarayıcının konuşma sentezi, ses dosyası yok) |
-| [`yardim.js`](yardim.js), [`videolar/`](videolar/) | Nasıl oynanır ekranı ve 5 öğretici video (mp4, altyazılı) |
+| [`yardim.js`](yardim.js), [`videolar/`](videolar/) | Nasıl oynanır ekranı ve 4 öğretici video (mp4, altyazılı) |
 | [`tools/video_uret.js`](tools/video_uret.js) | Videoları oyundan otomatik kaydeden betik (Playwright + ffmpeg) |
 | [`ses.js`](ses.js) | Ses efektleri (tarayıcıda üretilir, ses dosyası yok) |
 | [`online.js`](online.js) | Çevrimiçi mod: giriş, onay, yönetim paneli, odalar, oyunun sunucuyla bağlantısı |

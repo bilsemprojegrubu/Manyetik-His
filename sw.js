@@ -2,7 +2,7 @@
 
 // Çevrimdışı çalışma (PWA). SÜRÜM, index.html içindeki ?v= numarasıyla aynı olmalı;
 // her yeni sürümde ikisi birlikte artırılır (testle denetlenir).
-const SURUM = "5.11";
+const SURUM = "5.12";
 const ONBELLEK = `manyetik-his-v${SURUM}`;
 const DOSYALAR = [
   "./",
