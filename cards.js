@@ -8,6 +8,56 @@
 // Hiçbiri yoksa kart "yakında" olarak görünür.
 const CARDS = [
   {
+    id: 0, title: "Kart 0 — Nasıl Oynanır? / Kurallar", text: "", image: "", color: "#b5545e",
+    front: {
+      label: "Kart 0 · Ön yüz · Oyun mantığı",
+      title: "Nasıl Oynanır?",
+      sections: [
+        { h: "Amaç",
+          p: "Tablanın bölmelerinde dört çeşit gizli malzeme vardır: **N, S, Fe** ve **Nötr**. Her malzemeden eşit sayıda bulunur (4×4 tablada dörder adet). " +
+             "Test araçlarını üst kapaktaki karelere yerleştirip tepkiyi hisset, mantıkla çıkar, kareyi işaret taşıyla işaretle." },
+        { h: "Hazırlık (hakem yapar)",
+          p: "Her oyundan önce oyun dışı biri (hakem) malzemeleri yeniden karıştırıp tablanın karelerine yerleştirir. Oyuncu tablayı yalnızca kapalı haliyle görür." },
+        { h: "Araç gizli malzemeye ne yapar?",
+          list: ["**N aracı:** N → iter · S → çeker · Fe → çeker · Nötr → tepki yok",
+                 "**S aracı:** N → çeker · S → iter · Fe → çeker · Nötr → tepki yok",
+                 "**Demir aracı:** N → çeker · S → çeker · Fe → tepki yok · Nötr → tepki yok"] },
+        { h: "Üç adım",
+          p: "**1 Test et:** aracı kareye yerleştir, tepkiyi hisset. **2 Çıkarım yap:** tabloyla olasılıkları ele, gerekirse ikinci aracı dene. " +
+             "**3 İşaretle:** emin olduğun kareye N kutbu, S kutbu, Fe veya Cu/Al taşını koy." },
+        { h: "Kesin çıkarımlar",
+          list: ["N aracı **itiyorsa** kare N'dir; S aracı itiyorsa kare S'dir.",
+                 "N veya S aracıyla **tepki yoksa** kare Nötr'dür.",
+                 "Demir aracı **çekiyorsa** kare mıknatıstır (N veya S).",
+                 "N veya S aracı **çekiyorsa** kare zıt kutup mıknatıs ya da Fe'dir; ikinci araçla ayır."] },
+      ],
+    },
+    back: {
+      label: "Kart 0 · Arka yüz · Kurallar",
+      title: "Oyun Grupları ve Puanlama",
+      sections: [
+        { h: "Gruplar",
+          p: "İki oyun grubu var: **Tekli** ve **Çoklu**. Tekli üç seviyedir: tabla büyür, araç çifti değişir. Çoklu hep 4×4'tür; seviyeler araçlara göre ayrılır. Önce puansız 2×2 ısınma turunu oyna.",
+          list: ["**Seviye 1:** 2×4 tabla · N–S araçları · tam puan (Tekli) 170",
+                 "**Seviye 2:** 3×4 tabla · N–Fe araçları · tam puan 250",
+                 "**Seviye 3:** 4×4 tabla · S–Fe araçları · tam puan 330"] },
+        { h: "Tekli · tek oyuncu, zamana karşı",
+          p: "Kronometreyi başlat; araçları istediğin sırayla kullan.",
+          list: ["Doğru taş **+20**, yanlış taş **−5** puan.",
+                 "Her **hamle** (araç koymak) **−10**; taş koymak hamle sayılmaz.",
+                 "Tüm kareler doğruysa **+10 bonus**. Eşit puanda kısa süre kazanır."] },
+        { h: "Çoklu · 2–4 oyuncu, sırayla",
+          list: ["**1:** N ve S aracı. **2:** Demir + kurayla N veya S. **3:** N, S ve Demir.",
+                 "Sırası gelen, bir araç seçip bir kareyi test eder (zorunlu); herkes tepkiyi izler.",
+                 "Emin olan kendi taşını koyar; **ilk taş kareyi kilitler**. Doğru **+10**, yanlış **−10**. Taş koymayan “pas” der; art arda iki tam tur pas gelirse zorunlu tespit turu başlar."] },
+        { h: "Oyun sonu",
+          p: "Tüm kareler dolunca tablayı yuvadan çek; malzemeler görünür, karşılaştırma yapılır ve puanlar hesaplanır. Çıkan nötr malzemeye göre Kart 3 (bakır) veya Kart 4 (alüminyum), her oyunda Kart 1 ve Kart 2 okunur. Cu/Al taşı, altında bakır da alüminyum da olsa doğrudur." },
+        { h: "His ipucu",
+          p: "Demir aracını yavaşça indir: ağırlığın yanında ek bir çekim hissediyorsan kare mıknatıstır." },
+      ],
+    },
+  },
+  {
     id: 1, title: "Kart 1 — Mıknatıslar", text: "", image: "", color: "#8b2a1a",
     front: {
       label: "Kart 1 · Ön yüz · Oyun içi etkisi",

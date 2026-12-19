@@ -119,18 +119,7 @@ const Ayarlar = (() => {
   function ciz() {
     govde.innerHTML = "";
 
-    let k = el("div", "set-card");
-    k.appendChild(el("h2", "", "🧲 Oyunda kullanılacak 2 test aracı"));
-    let r = el("div", "set-row");
-    [["Fe-N", "Demir + N (zor)"], ["N-S", "N + S (kolay)"], ["Fe-S", "Demir + S"]].forEach(([id, ad2]) =>
-      r.appendChild(secenek(ad2, a.araclar === id, () => degistir(() => { a.araclar = id; }))));
-    k.appendChild(r);
-    k.appendChild(el("p", "set-note",
-      "Üç test aracı var: Demir, N-Kutbu ve S-Kutbu; her oyunda ikisi kullanılır. " +
-      "N + S çifti en kolayıdır: iki kutup aracı mıknatısı ve demiri açıkça ayırır. " +
-      "Çevrimiçi oyun her zaman Demir + N ile oynanır."));
-    govde.appendChild(k);
-
+    let k, r;
     k = el("div", "set-card");
     k.appendChild(el("h2", "", "🎨 Tema"));
     r = el("div", "set-row");

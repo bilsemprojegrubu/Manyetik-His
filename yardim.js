@@ -6,22 +6,18 @@
 // ----------------------------------------------------------------------------
 const Yardim = (() => {
   const MODLAR = [
-    { id: "tek", ad: "Tek oyunculu", ikon: "⏱", ozet: [
-      "Tahta 2×2'den 8×8'e kadar seçilir (4×4 standart). Maddeler eşit dağıtılır: N, S, demir, bakır (ya da alüminyum).",
-      "Her oyunda 2 test aracı kullanılır: Demir + N, N + S ya da Demir + S (Ayarlar'dan seç). N + S en kolayıdır.",
-      "Test aracını sürükleyip kareye bırak; tepkiye bakarak maddeyi bul.",
-      "N aracı İTERSE kare kesin N. İki araç da ÇEKERSE S. Yalnızca N aracı çekerse Fe. İkisi de tepki vermezse Cu/Al.",
+    { id: "tek", ad: "Tekli", ikon: "⏱", ozet: [
+      "Üç seviye var: Seviye 1 = 2×4 tahta, N–S araçları (tam puan 170). Seviye 2 = 3×4, N–Demir (250). Seviye 3 = 4×4, S–Demir (330).",
+      "Maddeler eşit dağıtılır: N, S, Fe ve Nötr (bakır ya da alüminyum).",
+      "Test aracını sürükleyip kareye bırak; tepkiye bakarak maddeyi bul. N ya da S aracı İTERSE kare o kutuptur.",
+      "N ya da S aracıyla tepki yoksa kare Nötr. Demir aracı çekerse kare mıknatıstır (N veya S). N/S aracı çekerse zıt kutup ya da Fe: ikinci araçla ayır.",
       "Bilgi: Mıknatıs ne kadar bölünürse bölünsün her parçanın bir kutbu N (kuzey), bir kutbu S (güney) olur; tek kutuplu mıknatıs yoktur.",
-      "Tespit taşını kareye bırak. Doğru +10, yanlış −5. Süre bitene dek taşları değiştirebilirsin.",
-    ] },
-    { id: "uzman", ad: "Uzman modu", ikon: "🎯", ozet: [
-      "Menüde \"Uzman modu\" kutusunu işaretle, sonra Seviye 1'i başlat.",
-      "İlk testler ücretsiz (kare sayısı kadar; 4×4'te 16, çünkü en az hamle o); sonrasında her test −10 puan. Sayaç sağda görünür.",
-      "Test geçmişini kapatırsan (kutu) her şeyi aklında tutmalısın: tam hafıza oyunu.",
+      "Doğru taş +20, yanlış taş −5. Her hamle (araç koymak) −10; taş koymak hamle sayılmaz. Hepsi doğruysa +10 bonus. Eşit puanda kısa süre kazanır.",
     ] },
     { id: "yz", ad: "Yapay zekâ (blöfsüz)", ikon: "🤖", ozet: [
       "Blöf kutusu boşken \"Yapay Zekâya Karşı\" düğmesine bas.",
       "Her tur bir zorunlu test + isteğe bağlı bir taş. Taş koymadan bitirmek pas sayılır.",
+      "Çoklu seviyeler: 1 = N ve S aracı; 2 = Demir + kurayla N ya da S; 3 = N, S ve Demir. Tahta hep 4×4.",
       "Doğru +10, yanlış −10. İlk konan taş kareyi kilitler.",
       "Herkes art arda 2 tam tur pas geçerse Zorunlu Tespit Turu başlar: test yok, herkes taş koyar.",
     ] },
@@ -32,7 +28,7 @@ const Yardim = (() => {
       "Yapay zekâ da blöf yapar ve itiraz eder. Geçmişteki tepkilerin doğru olduğunu varsayma!",
     ] },
     { id: "cok", ad: "Çok oyunculu", ikon: "👥", ozet: [
-      "Aynı cihazda 2–8 kişi sırayla oynar. 2 kişide 16 kare, her yeni oyuncu için +4 kare.",
+      "Aynı cihazda 2–4 kişi sırayla oynar (tahta hep 4×4). Seviyeyi menüden seç: 1 = N ve S, 2 = Demir + kurayla N/S, 3 = N, S ve Demir.",
       "Çevrimiçi: hesap aç, yönetici onaylasın (davet koduyla anında), oda kur, 5 harfli kodu paylaş.",
       "Kurucu oyunu başlatır; herkes kendi cihazından oynar. Puanlar Sıralama'ya otomatik yazılır.",
       "Blöf modu çok oyunculu oyunlarda da açılabilir.",
