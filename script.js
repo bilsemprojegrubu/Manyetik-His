@@ -9,21 +9,27 @@ const MATERIALS = ["N", "S", "Fe", "Cu"];
 let NOTR_ETIKET = "Cu";
 const matLabel = (sym) => (sym === "Cu" ? NOTR_ETIKET : sym);
 const MAX_PLAYERS = 8;
-// Tek kişilik tahta boyutları [satır, sütun]; kare sayısı hep 4'ün katıdır (her malzemeden eşit sayıda)
-const BOARD_SIZES = [[2, 2], [2, 4], [4, 4], [4, 6], [6, 6], [6, 8], [8, 8]];
-const DEFAULT_BOARD = [4, 4];
-// Çok oyunculu: 2 kişide 16 kare, her yeni oyuncu için +4 kare
-const multiCells = (players) => 16 + 4 * (Math.max(2, players) - 2);
-// Kare sayısını kareye en yakın satır x sütun olarak böler (satır <= sütun, satır >= 4)
-function shapeFor(cells) {
-  let rows = 1;
-  for (let r = 4; r * r <= cells; r++) if (cells % r === 0) rows = r;
-  return rows === 1 ? [Math.floor(Math.sqrt(cells)), Math.ceil(cells / Math.floor(Math.sqrt(cells)))] : [rows, cells / rows];
-}
+// Kare sayısı hep 4'ün katıdır (her malzemeden eşit sayıda): 2x4 = 8, 3x4 = 12, 4x4 = 16
 
-const L1_CORRECT = 10, L1_WRONG = -5;
+// KART 0'a göre puanlama
+// Tekli: doğru taş +20, yanlış taş -5, her hamle (araç koymak) -10, taş koymak hamle sayılmaz, hepsi doğruysa +10 bonus.
+const L1_CORRECT = 20, L1_WRONG = -5, L1_MOVE = -10, L1_BONUS = 10;
+// Çoklu: doğru +10, yanlış -10
 const L2_CORRECT = 10, L2_WRONG = -10;
-const EXPERT_FREE_PER_CELL = 1.5;  // Uzman modu: kare başına 1,5 test ücretsiz (16 karede 24), fazlası -1
+// Tekli seviyeler: tahta ve araç çifti sabittir (tam puan = kare x 20 + 10 bonus)
+const TEKLI_SEVIYELER = [
+  { rows: 2, cols: 4, tools: ["N", "S"] },
+  { rows: 3, cols: 4, tools: ["N", "Fe"] },
+  { rows: 4, cols: 4, tools: ["S", "Fe"] },
+];
+const tamPuan = (s) => s.rows * s.cols * L1_CORRECT + L1_BONUS;
+// Çoklu seviyeler (tahta hep 4x4): 1 = N ve S; 2 = Demir + kurayla N ya da S; 3 = N, S ve Demir
+const COKLU_ARACLAR = {
+  1: () => ["N", "S"],
+  2: () => ["Fe", Math.random() < 0.5 ? "N" : "S"],
+  3: () => ["N", "S", "Fe"],
+};
+const MAX_LOCAL_PLAYERS = 4;
 const PASS_ROUNDS_FOR_FORCED = 2;  // art arda bu kadar tam tur pas -> Zorunlu Tespit Turu
 const BLUFF_CAUGHT = 10;           // blöfü yakalayan +10, blöf yapan -10
 const BLUFF_FALSE_ALARM = -10;     // haksız itiraz
@@ -46,13 +52,8 @@ const SUPABASE_KEY = "sb_publishable_H5FP5r8o4RH3dEtXUe4_UQ_u3tYvIhA";
 
 const TOOL_NAMES = { Fe: "Demir Test Aracı", N: "N-Kutbu Test Aracı", S: "S-Kutbu Test Aracı" };
 const TOOLS = ["Fe", "N", "S"];
-// Üç aracın ikisi kullanılır; hangi ikisi Ayarlar'dan seçilir. Çevrimiçi oyunda her zaman Demir + N.
-const ARAC_CIFTLERI = { "Fe-N": ["Fe", "N"], "N-S": ["N", "S"], "Fe-S": ["Fe", "S"] };
-function aktifAraclar() {
-  const k = typeof Ayarlar !== "undefined" ? Ayarlar.get().araclar : null;
-  return (ARAC_CIFTLERI[k] || ARAC_CIFTLERI["Fe-N"]).slice();
-}
-const toolsOf = (g) => (g && g.tools) || ARAC_CIFTLERI["Fe-N"];
+// Hangi araçların kullanılacağı seviyeye göre belirlenir (Kart 0). Çevrimiçi oyunda her zaman Demir + N.
+const toolsOf = (g) => (g && g.tools) || ["Fe", "N"];
 
 const PULL = "cekme", PUSH = "itme", NONE = "yok";
 const REACTIONS = [PULL, PUSH, NONE];
@@ -111,18 +112,23 @@ function newBoard(comp) {
 
 class Game {
   constructor(level, playerNames, opts = {}) {
-    this.level = level;
-    if (level === 2) [this.rows, this.cols] = shapeFor(multiCells(playerNames.length));
-    else [this.rows, this.cols] = [opts.rows || DEFAULT_BOARD[0], opts.cols || DEFAULT_BOARD[1]];
+    this.level = level;           // 1 = Tekli, 2 = Çoklu
+    this.sev = opts.sev || 1;     // seviye (1-3)
+    if (level === 1) {
+      const t = TEKLI_SEVIYELER[this.sev - 1];
+      [this.rows, this.cols] = [t.rows, t.cols];
+      this.tools = t.tools.slice();
+    } else {
+      [this.rows, this.cols] = [4, 4];
+      this.tools = COKLU_ARACLAR[this.sev]();
+    }
     this.size = this.cols; // cellName() için sütun sayısı
-    this.tools = opts.tools || aktifAraclar();
-    this.freeTests = Math.round(this.rows * this.cols * EXPERT_FREE_PER_CELL);
     this.comp = compositionForCells(this.rows * this.cols);
     this.board = newBoard(this.comp);
     this.players = playerNames;
     this.ai = opts.ai ? playerNames.length - 1 : -1; // yapay zekâ son oyuncudur
     this.bluff = !!opts.bluff && level === 2;
-    this.expert = !!opts.expert && level === 1;
+    this.expert = false;
     this.flags = new Map(); // cell -> {player, sym}
     this.tests = new Map(); // cell -> [{player, tool, real, result, exposed, confirmed}]
     this.bonus = new Array(playerNames.length).fill(0); // blöf itirazı puanları
@@ -169,7 +175,10 @@ class Game {
     for (const [cell, { player, sym }] of this.flags.entries()) {
       s[player] += this.board[cell] === sym ? this.correct : this.wrong;
     }
-    if (this.expert) s[0] -= Math.max(0, this.testCount - this.freeTests);
+    if (this.level === 1) {
+      s[0] += L1_MOVE * this.testCount;
+      if (this.flags.size === this.cellCount && [...this.flags].every(([c, f]) => this.board[c] === f.sym)) s[0] += L1_BONUS;
+    }
     return s;
   }
 }
@@ -255,7 +264,7 @@ function aiChooseTest(game, p) {
   const free = [];
   for (let i = 0; i < game.cellCount; i++) if (!game.flags.has(i)) free.push(i);
   if (!free.length) return null;
-  return { cell: free[Math.floor(Math.random() * free.length)], tool: toolsOf(game)[Math.floor(Math.random() * 2)] };
+  return { cell: free[Math.floor(Math.random() * free.length)], tool: toolsOf(game)[Math.floor(Math.random() * toolsOf(game).length)] };
 }
 
 function aiChooseFlag(game, p, forced) {
@@ -420,41 +429,27 @@ function buildNameInputs() {
     nameInputsDiv.appendChild(row);
   }
   const note = document.getElementById("board-note");
-  const [r, c] = shapeFor(multiCells(n));
-  note.textContent = `${n} oyuncuda tabla ${r}×${c} (${r * c} kare) olur. 2 kişide 16 kare, her yeni oyuncu için +4 kare.`;
-  const tn = document.getElementById("tools-note");
-  if (tn) tn.textContent = "Test araçları: " + aktifAraclar().map((t) => TOOL_NAMES[t]).join(" + ") + " (Ayarlar'dan değişir)";
+  const sv = coklu_sev();
+  const ad = { 1: "N ve S araçları", 2: "Demir + kurayla N ya da S (oyun başında seçilir)", 3: "N, S ve Demir araçları" }[sv];
+  note.textContent = `Çoklu Seviye ${sv}: ${ad}. Tahta hep 4×4.`;
 }
+const coklu_sev = () => parseInt(document.querySelector('input[name="csev"]:checked').value, 10);
+document.querySelectorAll('input[name="csev"]').forEach((r) => r.addEventListener("change", buildNameInputs));
 document.querySelectorAll('input[name="pcount"]').forEach((r) =>
   r.addEventListener("change", buildNameInputs)
 );
 buildNameInputs();
 
-// Tek kişilik tahta boyutu (seçim cihazda hatırlanır)
-const selBoard = document.getElementById("sel-board");
-BOARD_SIZES.forEach(([r, c]) => {
-  const o = document.createElement("option");
-  o.value = `${r}x${c}`;
-  o.textContent = `${r}×${c} · ${r * c} kare` + (r * c === 4 ? " (başlangıç)" : r === 4 && c === 4 ? " (standart)" : "");
-  selBoard.appendChild(o);
-});
-try { selBoard.value = localStorage.getItem("mh_boyut") || "4x4"; } catch (e) { /* yoksay */ }
-if (!selBoard.value) selBoard.value = "4x4";
-selBoard.addEventListener("change", () => {
-  try { localStorage.setItem("mh_boyut", selBoard.value); } catch (e) { /* yoksay */ }
-});
-document.getElementById("btn-level1").addEventListener("click", () => {
-  const [rows, cols] = selBoard.value.split("x").map(Number);
-  startGame(1, ["Oyuncu"], { expert: document.getElementById("chk-expert").checked, rows, cols });
-});
+document.querySelectorAll(".btn-tekli").forEach((btn) =>
+  btn.addEventListener("click", () => startGame(1, ["Oyuncu"], { sev: parseInt(btn.dataset.sev, 10) })));
 document.getElementById("btn-level2").addEventListener("click", () => {
   const inputs = nameInputsDiv.querySelectorAll("input");
   const names = Array.from(inputs).map((inp, i) => inp.value.trim() || `Oyuncu ${i + 1}`);
-  startGame(2, names, { bluff: document.getElementById("chk-bluff").checked });
+  startGame(2, names, { sev: coklu_sev(), bluff: document.getElementById("chk-bluff").checked });
 });
 document.getElementById("btn-ai").addEventListener("click", () => {
   const me = localStorage.getItem("oyuncuAdi") || "Sen";
-  startGame(2, [me, "Yapay Zekâ"], { ai: true, bluff: document.getElementById("chk-bluff").checked });
+  startGame(2, [me, "Yapay Zekâ"], { sev: coklu_sev(), ai: true, bluff: document.getElementById("chk-bluff").checked });
 });
 function showRulesText() {
   showModal("Kuralların yazılı özeti",
@@ -463,14 +458,19 @@ function showRulesText() {
     " • Demir aracı: mıknatısı ÇEKER (N ve S), Fe ve Cu'ya tepki vermez.\n" +
     " • N aracı: N'yi İTER, S'yi ve Fe'yi ÇEKER, Cu'ya tepki vermez.\n" +
     " • S aracı: S'yi İTER, N'yi ve Fe'yi ÇEKER, Cu'ya tepki vermez.\n" +
-    "Üç araçtan yalnızca ikisi kullanılır; hangi ikisi olacağı Ayarlar > Test araçları bölümünden seçilir.\n\n" +
-    "Tepkilerden maddeyi çıkarıp kareye tespit taşını (N, S, Fe, Cu) bırak.\n\n" +
-    "Seviye 1: doğru +10, yanlış -5, en kısa sürede bitir. Taşları süre durana dek değiştirebilirsin. " +
-    "Tek kişilikte tahta 2×2'den 8×8'e seçilir. Uzman modunda kare başına 1,5 test ücretsizdir (4×4'te 24), fazlası -1 puan.\n\n" +
-    "Seviye 2: sırayla oynanır. Her tur bir zorunlu test ve isteğe bağlı bir taş yerleştirme içerir " +
-    "(taş koymadan bitirmek pas). Her turda iki araçtan birini seçersin. İlk konan taş kareyi kilitler. " +
-    "Doğru +10, yanlış -10. Herkes art arda iki tam tur pas geçerse Zorunlu Tespit Turu başlar.\n" +
-    "Tabla 2 kişide 16 karedir; her yeni oyuncu için 4 kare eklenir.\n\n" +
+    "Tablada dört çeşit gizli malzeme eşit sayıda bulunur: N, S, Fe ve Nötr (Cu/Al). 4×4 tabloda dörder adet.\n\n" +
+    "Üç adım: 1 Test et (aracı kareye yerleştir, tepkiyi hisset). 2 Çıkarım yap. 3 İşaretle (emin olduğun kareye taş koy).\n" +
+    "Kesin çıkarımlar: N aracı itiyorsa kare N; S aracı itiyorsa kare S. N veya S aracıyla tepki yoksa kare Nötr. " +
+    "Demir aracı çekiyorsa kare mıknatıs (N veya S). N veya S aracı çekiyorsa kare zıt kutup mıknatıs ya da Fe; ikinci araçla ayır.\n\n" +
+    "TEKLİ (tek oyuncu, zamana karşı): doğru taş +20, yanlış taş −5, her hamle (araç koymak) −10, taş koymak hamle sayılmaz, " +
+    "tüm kareler doğruysa +10 bonus. Eşit puanda kısa süre kazanır.\n" +
+    " • Seviye 1: 2×4 tahta, N–S araçları, tam puan 170.\n" +
+    " • Seviye 2: 3×4 tahta, N–Demir araçları, tam puan 250.\n" +
+    " • Seviye 3: 4×4 tahta, S–Demir araçları, tam puan 330.\n\n" +
+    "ÇOKLU (2–4 oyuncu, sırayla, tahta hep 4×4): seviyeler araçlara göre ayrılır: 1 = N ve S aracı; 2 = Demir + kurayla N ya da S; 3 = N, S ve Demir. " +
+    "Sırası gelen bir araç seçip bir kareyi test eder (zorunlu); herkes tepkiyi izler. Emin olan kendi taşını koyar; ilk taş kareyi kilitler. " +
+    "Doğru +10, yanlış −10. Taş koymayan pas der; art arda iki tam tur pas gelirse zorunlu tespit turu başlar. " +
+    "Tüm kareler dolunca oyun biter.\n\n" +
     "Blöf modu: test eden tepkiyi gizlice görür, sonra doğruyu ya da başka bir tepkiyi açıklar. " +
     "Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa +10 (blöfçü -10), haksız çıkarsa -10.\n\n" +
     "📲 Uygulama olarak yükle: Chrome/Edge'de menüdeki \"Uygulamayı yükle\" düğmesine bas; iPhone'da Safari'de " +
@@ -615,9 +615,10 @@ function startGame(level, names, opts = {}) {
   buildGameUI();
   stopTimer();
   if (level === 1) tick();
+  const araclar = game.tools.map((t) => TOOL_NAMES[t]).join(" + ");
   say(level === 1
-    ? "Bir test aracını sürükleyip kareye bırak."
-    : "Sırayla oynayın. Bir test aracını sürükleyip kareye bırak.");
+    ? `Tekli · Seviye ${game.sev}: ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nBir test aracını sürükleyip kareye bırak. Her hamle −${-L1_MOVE} puan.`
+    : `Çoklu · Seviye ${game.sev}: araçlar: ${araclar}` + (game.sev === 2 ? " (kurayla seçildi)" : "") + ".\nSırayla oynayın. Bir test aracını sürükleyip kareye bırak.");
   lblInfo.textContent = "";
   if (level === 1) { refresh(); updateActions(); }
   else beginTurn();
@@ -863,9 +864,7 @@ function finishTest(g, i, tool, real) {
     const who = g.level === 2 ? `${g.players[p]} - ` : "";
     say(`${who}${cellName(i, g.size)} karesi, ${TOOL_NAMES[tool]}:\n${REACTION_TEXT[real]}`);
     refresh();
-    if (g.level === 1 && g.expert && g.testCount > g.freeTests) {
-      say(lblMsg.textContent + `\n(Ücretsiz ${g.freeTests} test aşıldı: −1 puan)`);
-    }
+    if (g.level === 1) say(lblMsg.textContent + `\n(Hamle ${g.testCount}: −${-L1_MOVE} puan)`);
     autoEndTurn();
     return;
   }
@@ -1255,15 +1254,15 @@ function refreshTimer() {
   const m = Math.floor(t / 60);
   const s = (t % 60).toFixed(1).padStart(4, "0");
   let txt = `⏱ Süre: ${String(m).padStart(2, "0")}:${s}`;
-  if (game.expert) txt += `\nTest: ${game.testCount} (ücretsiz ${game.freeTests})`;
+  txt += `\nHamle: ${game.testCount} (her hamle −${-L1_MOVE} puan)`;
   lblInfo.textContent = txt;
 }
 
 function refresh() {
   if (!game) return;
   const g = game;
-  lblTitle.textContent = `SEVİYE ${g.level}` +
-    (g.expert ? " · UZMAN" : "") + (g.bluff ? " · BLÖF" : "") + (g.ai >= 0 ? " · YZ" : "") +
+  lblTitle.textContent = (g.level === 1 ? "TEKLİ" : "ÇOKLU") + ` · SEVİYE ${g.sev}` +
+    (g.bluff ? " · BLÖF" : "") + (g.ai >= 0 ? " · YZ" : "") +
     (g.remote ? ` · ODA ${g.kod}` : "");
   if (g.level === 1) {
     lblTurn.textContent = "Serbest test - hızlı ol!";
@@ -1395,7 +1394,12 @@ function finish() {
   let msg;
   if (g.level === 1) {
     refreshTimer();
-    msg = `Doğru: ${correct}/${g.cellCount}\nSüre: ${finalTime.toFixed(1)} sn\nPUAN: ${s[0]}`;
+    const tam = correct === g.cellCount;
+    msg = `Doğru: ${correct}/${g.cellCount}  (+${correct * L1_CORRECT})\n` +
+      `Yanlış: ${g.cellCount - correct}  (${(g.cellCount - correct) * L1_WRONG})\n` +
+      `Hamle: ${g.testCount}  (${g.testCount * L1_MOVE})\n` +
+      (tam ? `Hepsi doğru bonusu: +${L1_BONUS}\n` : "") +
+      `Süre: ${finalTime.toFixed(1)} sn (eşit puanda kısa süre kazanır)\nPUAN: ${s[0]} / ${tamPuan(g)}`;
   } else {
     const order = s.map((_, p) => p).sort((a, b2) => s[b2] - s[a]);
     msg = order.map((p, k) => `${k + 1}. ${g.players[p]}: ${s[p]} puan`).join("\n");
@@ -1412,11 +1416,11 @@ function finish() {
   showModal("Oyun bitti - Showdown", msg);
   if (typeof Gecmis !== "undefined") Gecmis.kaydet(g, g.level === 1 ? finalTime : 0);
   if (g.level === 1) {
-    // Skor tablosu yalnızca standart ayarlar için: 4×4 tahta ve Demir + N araçları
-    const standart = g.rows === 4 && g.cols === 4 && g.tools.join() === "Fe,N";
+    // Skor tablosu yalnızca Tekli Seviye 3 için (4×4 tahta, S + Demir araçları, tam puan 330)
+    const standart = g.sev === 3;
     if (!standart) {
       showModal("Oyun bitti - Showdown", msg +
-        "\n\nℹ️ Skor tablosu yalnızca 4×4 tahta ve Demir + N araçlarıyla oynanan oyunlar içindir. " +
+        "\n\nℹ️ Skor tablosu yalnızca Tekli Seviye 3 içindir (4×4 tahta). " +
         "Bu oyun Geçmiş ve Analiz ekranına kaydedildi.");
     } else {
       const name = askScoreName();

@@ -17,7 +17,7 @@
 window.__bip = null;
 window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
 </script>
-<link rel="stylesheet" href="style.css?v=5.10">
+<link rel="stylesheet" href="style.css?v=5.12">
 </head>
 <body>
 
@@ -27,17 +27,19 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   <h1>MANYETİK-HİS</h1>
   <h2>Kutupların Savaşı</h2>
 
-  <div class="board-pick-row">
-    <label for="sel-board">Tahta boyutu:</label>
-    <select id="sel-board"></select>
-  </div>
-  <div id="tools-note" class="menu-note"></div>
-  <button class="big-btn" id="btn-level1">SEVİYE 1 — Tek Oyunculu (Zamana Karşı)</button>
-  <label class="chk-row menu-chk">
-    <input type="checkbox" id="chk-expert"> Uzman modu (karelerin 1,5 katı kadar test ücretsiz, fazlası −1 puan)
-  </label>
+  <h3>TEKLİ — tek oyuncu, zamana karşı</h3>
+  <div class="menu-note">Doğru taş +20, yanlış taş −5, her hamle (araç koymak) −10, hepsi doğruysa +10 bonus. Eşit puanda kısa süre kazanır.</div>
+  <button class="big-btn btn-tekli" id="btn-level1" data-sev="1">SEVİYE 1 · 2×4 tahta · N–S araçları (tam puan 170)</button>
+  <button class="big-btn btn-tekli" data-sev="2">SEVİYE 2 · 3×4 tahta · N–Demir araçları (tam puan 250)</button>
+  <button class="big-btn btn-tekli" data-sev="3">SEVİYE 3 · 4×4 tahta · S–Demir araçları (tam puan 330)</button>
 
-  <h3>SEVİYE 2 — Çok Oyunculu</h3>
+  <h3>ÇOKLU — 2–4 oyuncu, sırayla (tahta hep 4×4)</h3>
+  <div class="player-count-row">
+    <span>Seviye:</span>
+    <label><input type="radio" name="csev" value="1" checked> 1 · N ve S</label>
+    <label><input type="radio" name="csev" value="2"> 2 · Demir + kurayla N/S</label>
+    <label><input type="radio" name="csev" value="3"> 3 · N, S ve Demir</label>
+  </div>
   <label class="chk-row menu-chk">
     <input type="checkbox" id="chk-bluff"> Blöf modu (yapay zekâya karşı ve çok oyunculu)
   </label>
@@ -49,10 +51,6 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
     <label><input type="radio" name="pcount" value="2" checked> 2</label>
     <label><input type="radio" name="pcount" value="3"> 3</label>
     <label><input type="radio" name="pcount" value="4"> 4</label>
-    <label><input type="radio" name="pcount" value="5"> 5</label>
-    <label><input type="radio" name="pcount" value="6"> 6</label>
-    <label><input type="radio" name="pcount" value="7"> 7</label>
-    <label><input type="radio" name="pcount" value="8"> 8</label>
   </div>
   <div id="board-note" class="menu-note"></div>
   <div id="name-inputs"></div>
@@ -69,7 +67,7 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle (internetsiz de açılır)</button>
   <button class="big-btn alt-btn" id="btn-shortcut" style="display:none">🖥 Masaüstüne kısayol indir</button>
   <div id="offline-note" class="offline-note" style="display:none">📴 Çevrimdışısın. Tek kişilik ve yapay zekâ oyunları çalışır; çevrimiçi mod ve skor tablosu için internet gerekir.</div>
-  <div class="version">v5.10</div>
+  <div class="version">v5.12</div>
 </div>
 
 <div id="settings-screen" class="screen" style="display:none">
@@ -151,15 +149,15 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
 </div>
 
-<script src="cards.js?v=5.10"></script>
-<script src="vendor/supabase.js?v=5.10"></script>
-<script src="ses.js?v=5.10"></script>
-<script src="script.js?v=5.10"></script>
-<script src="konus.js?v=5.10"></script>
-<script src="settings.js?v=5.10"></script>
-<script src="gecmis.js?v=5.10"></script>
-<script src="yardim.js?v=5.10"></script>
-<script src="online.js?v=5.10"></script>
-<script src="pwa.js?v=5.10"></script>
+<script src="cards.js?v=5.12"></script>
+<script src="vendor/supabase.js?v=5.12"></script>
+<script src="ses.js?v=5.12"></script>
+<script src="script.js?v=5.12"></script>
+<script src="konus.js?v=5.12"></script>
+<script src="settings.js?v=5.12"></script>
+<script src="gecmis.js?v=5.12"></script>
+<script src="yardim.js?v=5.12"></script>
+<script src="online.js?v=5.12"></script>
+<script src="pwa.js?v=5.12"></script>
 </body>
 </html>

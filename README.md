@@ -35,11 +35,11 @@ Yeni sürüm yayınlandığında uygulama internet varken kendini günceller; el
 ## 🕹️ Nasıl oynanır? (web sürümü)
 
 1. **Oyunu aç:** <https://bilsemprojegrubu.github.io/Manyetik-His/> (bilgisayar, tablet ya da telefon; kurulum yok).
-2. **Mod seç:** Seviye 1 (tek kişi), yapay zekâya karşı, ya da 2–8 kişilik Seviye 2. İstersen Uzman ve Blöf modlarını aç.
+2. **Mod seç:** Tekli (3 seviye), yapay zekâya karşı ya da 2–4 kişilik Çoklu (3 seviye). İstersen Blöf modunu aç.
 3. **Test et:** Sağdaki **test araçlarından** (Demir ya da N-Kutbu piyonu) birini sürükleyip bir kareye bırak. Piyonun tepkisi (⬇ çekme, ⬆ itme, • tepki yok) kareye not edilir.
 4. **Çıkarım yap:** Tepkileri yukarıdaki tabloyla karşılaştır. İtme kesin bilgidir: itilen kare N-Kutbu mıknatıstır.
 5. **Taş bırak:** Emin olduğun kareye doğru **tespit taşını** (N, S, Fe, Cu) sürükle. Telefonda önce taşa ya da araca dokun, sonra kareye dokun.
-6. **Bitir:** Tüm kareler dolunca tabla açılır, doğrular yeşil, yanlışlar kırmızı çerçevelenir ve puanlar gösterilir. Seviye 1 skorun **🏆 Skor Tablosu**'na kaydedilir.
+6. **Bitir:** Tüm kareler dolunca tabla açılır, doğrular yeşil, yanlışlar kırmızı çerçevelenir ve puanlar gösterilir. Tekli Seviye 3 skorun **🏆 Skor Tablosu**'na kaydedilir.
 7. **Arkadaşlarla oyna (çevrimiçi):** Ana menüden **🌐 Arkadaşlarla Oyna**'ya gir, kayıt ol, yönetici onayını bekle (davet kodun varsa hemen girersin), oda kur ve oda kodunu arkadaşlarına gönder. Kurulum için [`supabase/README.md`](supabase/README.md).
 8. **Öğren:** Ana menüdeki **📚 Kartlara Göz At** bölümünden her malzemenin bilgi kartını (ön yüz: oyun etkisi, arka yüz: fizik bilgisi) oku.
 
@@ -47,17 +47,17 @@ Yeni sürüm yayınlandığında uygulama internet varken kendini günceller; el
 
 Web sürümünde ([`index.html`](index.html)) test araçları **piyonlar**, tespit taşları **kare taşlardır**; hepsi sürüklenip karelere bırakılır (dokunmatik ekranda önce seçilip sonra kareye dokunulur). Taşların üzerinde kabartma harf (N, S, Fe, Cu) ve renk körlüğü için oyuncuya özel bir şekil işareti bulunur. Her malzemeden tabladaki sayı kadar taş vardır.
 
-**Seviye 1: Tek oyunculu, zamana karşı**
-- İki test aracını da dilediğin sırayla kullanırsın.
-- Tüm karelere taş koyunca kronometre durur ve tabla açılır. Taşlar süre durana dek değiştirilebilir.
-- Doğru taş **+10**, yanlış taş **−5** puan. Skor, Supabase skor tablosuna kaydedilir.
-- **Uzman modu:** 24 test ücretsizdir, fazladan her test −1 puandır.
+**Tekli: tek oyunculu, zamana karşı (3 seviye, Kart 0'a göre)**
+- Seviye 1: 2×4 tahta, N–S araçları (tam puan 170). Seviye 2: 3×4, N–Demir (250). Seviye 3: 4×4, S–Demir (330).
+- Araçları dilediğin sırayla kullanırsın. Tüm karelere taş koyunca kronometre durur ve tabla açılır. Taşlar süre durana dek değiştirilebilir.
+- Doğru taş **+20**, yanlış taş **−5**, her hamle (araç koymak) **−10**; taş koymak hamle sayılmaz. Hepsi doğruysa **+10 bonus**. Eşit puanda kısa süre kazanır.
+- Skor tablosuna (Supabase) yalnızca Seviye 3 skoru kaydedilir.
 
-**Seviye 2: Çok oyunculu (2–8 oyuncu) ve yapay zekâya karşı**
-- Oyuncular sırayla oynar. Bir tur, **zorunlu bir test** (iki araçtan birini seçersin) ve **isteğe bağlı bir taş yerleştirmeden** oluşur; taş koymadan bitirmek **pas**tır.
+**Çoklu: 2–4 oyuncu (aynı cihaz) ve yapay zekâya karşı, tahta hep 4×4**
+- Seviyeler araçlara göre: **1** = N ve S aracı; **2** = Demir + kurayla N ya da S; **3** = N, S ve Demir.
+- Oyuncular sırayla oynar. Bir tur, **zorunlu bir test** (araçlardan birini seçersin) ve **isteğe bağlı bir taş yerleştirmeden** oluşur; taş koymadan bitirmek **pas**tır.
 - İlk konan taş kareyi kilitler. Doğru taş **+10**, yanlış taş **−10** puan.
 - Tüm oyuncular art arda iki tam tur pas geçerse **Zorunlu Tespit Turu** başlar: herkes sırayla bir taş yerleştirmek zorundadır.
-- **Tabla boyutu:** 2–4 oyuncuda 4×4 (16 kare). 5–8 oyuncuda oyuncu sayısı × oyuncu sayısı (25, 36, 49, 64 kare). Malzemeler eşit dağıtılır; 5×5 ve 7×7'de 4'e bölünmeyen tek kare bakıra eklenir.
 - **Yapay zekâya karşı (2 kişilik):** Yapay zekâ, herkese açık test bilgilerinden çıkarım yapar, yalnızca kesin bildiği kareye taş koyar.
 - **Blöf modu (isteğe bağlı):** Test eden tepkiyi gizlice görür, sonra doğruyu ya da başka bir tepkiyi açıklar. Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa **+10** (blöf yapan −10), haksız çıkarsa **−10**. Yapay zekâ duruma göre blöf yapar ve itiraz eder.
 
@@ -89,9 +89,9 @@ Kısayollar: **F11** tam ekran, **Esc** tam ekrandan çıkış.
 
 Denge testleri için [`script.js`](script.js) dosyasının başındaki `AYARLAR` bölümünden şunlar değiştirilebilir:
 
-- `L1_CORRECT`, `L1_WRONG`: Seviye 1 puanları
-- `L2_CORRECT`, `L2_WRONG`: Seviye 2 puanları
-- `EXPERT_FREE_TESTS`: Uzman modunda ücretsiz test sayısı
+- `L1_CORRECT`, `L1_WRONG`, `L1_MOVE`, `L1_BONUS`: Tekli puanları
+- `L2_CORRECT`, `L2_WRONG`: Çoklu puanları
+- `TEKLI_SEVIYELER`, `COKLU_ARACLAR`: seviyelerin tahta ve araçları
 - `PASS_ROUNDS_FOR_FORCED`: Zorunlu Tespit Turu için gereken art arda pas turu
 - `BLUFF_CAUGHT`, `BLUFF_FALSE_ALARM`: Blöf itirazı puanları
 - `compositionFor()`: Tablodaki madde dağılımı
@@ -117,6 +117,8 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.12** | 19 Ara 2026 | Nasıl oynanır videoları Kart 0 kurallarına göre yeniden kaydedildi (Tekli seviyeler, hamle −10, Çoklu seviyeler); Uzman videosu kaldırıldı. |
+| **v5.11** | 28 Kas 2026 | **Oyun Kart 0'a göre yeniden düzenlendi.** Tekli: 3 seviye (2×4 N–S, 3×4 N–Demir, 4×4 S–Demir; tam puan 170/250/330), doğru +20, yanlış −5, her hamle −10, hepsi doğruysa +10 bonus. Çoklu: 2–4 oyuncu, hep 4×4, seviye 1 = N+S, 2 = Demir + kurayla N/S, 3 = N+S+Demir. Uzman modu ve araç çifti ayarı kaldırıldı. Kartlara **Kart 0** eklendi. Skor tablosu yalnızca Tekli Seviye 3 içindir. |
 | **v5.10** | 27 Kas 2026 | **3. test aracı: S-Kutbu** (Ayarlar'dan 2 araç seçilir: Demir+N, N+S, Demir+S). **Tahta boyutları** 2×2, 2×4, 4×4, 4×6, 6×6, 6×8, 8×8; çok oyunculuda 2 kişi 16 kare, her yeni oyuncu +4 kare. **Hata analizi**: oyun sonunda ve Geçmiş ekranında nedenleriyle birlikte barlar. Kare adları (A1, B2…) karelerin içinden kenara taşındı. Animasyon sürerken hamle yapma tüm yerel modlara (yapay zekâ, çok oyunculu) genişletildi. Skor tablosu yalnızca 4×4 + Demir/N oyunlarını kapsar; çevrimiçi mod Demir+N ve kare tahtayla kalır. |
 | **v5.9** | 14 Kas 2026 | Kullanım kolaylığı: Ayarlar'a **🎞 Test animasyonu (Açık/Kapalı)**. Tek kişilik oyunda test animasyonu sürerken beklemeden taş seçip koyma ve başka kareyi test etme (sonuç hemen işlenir). |
 | **v5.8** | 13 Kas 2026 | Bilgisayarda menüye **🖥 Masaüstüne kısayol indir** düğmesi: Windows `.url`, Mac `.webloc`, Linux `.desktop` kısayol dosyası indirir; masaüstüne taşınır. |
@@ -154,7 +156,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | [`gecmis.js`](gecmis.js) | Oyun geçmişi (localStorage) ve analiz ekranı |
 | [`settings.js`](settings.js) | Ayarlar ekranı: tema, taş/araç renkleri, alüminyum seçeneği |
 | [`konus.js`](konus.js) | Sesli okuma (tarayıcının konuşma sentezi, ses dosyası yok) |
-| [`yardim.js`](yardim.js), [`videolar/`](videolar/) | Nasıl oynanır ekranı ve 5 öğretici video (mp4, altyazılı) |
+| [`yardim.js`](yardim.js), [`videolar/`](videolar/) | Nasıl oynanır ekranı ve 4 öğretici video (mp4, altyazılı) |
 | [`tools/video_uret.js`](tools/video_uret.js) | Videoları oyundan otomatik kaydeden betik (Playwright + ffmpeg) |
 | [`ses.js`](ses.js) | Ses efektleri (tarayıcıda üretilir, ses dosyası yok) |
 | [`online.js`](online.js) | Çevrimiçi mod: giriş, onay, yönetim paneli, odalar, oyunun sunucuyla bağlantısı |
