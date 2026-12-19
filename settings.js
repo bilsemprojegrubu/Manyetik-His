@@ -182,17 +182,29 @@ const Ayarlar = (() => {
     if (typeof Konus === "undefined" || !Konus.destek) {
       k.appendChild(el("p", "set-note", "Bu tarayıcı sesli okumayı desteklemiyor."));
     } else {
+      const test = () => Konus.soyle("Sıra Oyuncu 2'de. A1 karesine demir taşı bırakıldı. Alüminyum nötr kabul edilir.");
       r = el("div", "set-row");
-      r.appendChild(secenek("Kapalı", !Konus.acik, () => { Konus.ayarla(false); ciz(); }));
-      r.appendChild(secenek("Açık", Konus.acik, () => { Konus.ayarla(true); Konus.soyle("Sesli okuma açık."); ciz(); }));
+      [["Kapalı", "kapali"], ["Otomatik", "otomatik"], ["Düğmeyle", "dugme"]].forEach(([ad, m]) =>
+        r.appendChild(secenek(ad, Konus.mod === m, () => { Konus.modAyarla(m); if (m !== "kapali") Konus.soyle(m === "otomatik" ? "Otomatik okuma açık." : "Okuma düğmesi açık."); ciz(); })));
       k.appendChild(r);
       r = el("div", "set-row");
       [["Yavaş", 0.8], ["Normal", 1], ["Hızlı", 1.25]].forEach(([ad, h]) =>
-        r.appendChild(secenek(ad, Math.abs(Konus.hiz - h) < 0.01, () => { Konus.hizAyarla(h); Konus.soyle("Sıra Oyuncu 2'de. A1 karesine demir taşı bırakıldı."); ciz(); })));
+        r.appendChild(secenek(ad, Math.abs(Konus.hiz - h) < 0.01, () => { Konus.hizAyarla(h); test(); ciz(); })));
       k.appendChild(r);
+      const sesler = Konus.sesler();
+      if (sesler.length > 1) {
+        k.appendChild(el("p", "set-note", "Ses seç (cihazındaki Türkçe sesler):"));
+        r = el("div", "set-row");
+        r.appendChild(secenek("Otomatik (en doğal)", !Konus.sesSecili, () => { Konus.sesAyarla(""); test(); ciz(); }));
+        sesler.forEach((ad) =>
+          r.appendChild(secenek(ad.replace(/^Microsoft\s+|\s*-\s*Turkish.*$|\s*\(Turkish.*\)$/gi, ""), Konus.sesSecili === ad, () => { Konus.sesAyarla(ad); test(); ciz(); })));
+        k.appendChild(r);
+      }
       k.appendChild(el("p", "set-note",
-        "Oyundaki mesajları (sıra, test tepkisi, puan, sonuç) yüksek sesle okur. Sesi cihazın kendisi üretir; " +
-        (Konus.trSesVar() ? "bu cihazda Türkçe ses bulundu." : "bu cihazda Türkçe ses bulunamadı, ses robotik ya da yabancı aksanlı olabilir.")));
+        "Otomatik: oyundaki mesajlar (sıra, test tepkisi, puan, sonuç) kendiliğinden okunur. " +
+        "Düğmeyle: köşede 🔊 Oku düğmesi çıkar; basınca bulunduğun ekran okunur, tekrar basınca durur. " +
+        "Başka sayfaya geçince okuma durur. Sesi cihaz üretir: " +
+        (Konus.trSesVar() ? "Türkçe ses bulundu (" + Konus.sesAd + ")." : "Türkçe ses bulunamadı, ses robotik ya da yabancı aksanlı olabilir. Telefon ayarlarından Türkçe ses paketi indirebilirsin.")));
     }
     govde.appendChild(k);
 
