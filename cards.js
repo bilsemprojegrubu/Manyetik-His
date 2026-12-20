@@ -70,7 +70,7 @@ const CARDS = [
                  "N aracı + S yuva: **ÇEKER** (araç yapışır)",
                  "Demir aracı: N ve S kutbunu **ÇEKER**"] },
         { h: "Stratejik Kullanım",
-          p: "İtme %100 kesin veridir; hissedildiği an N tespit taşı yerleştirilir. " +
+          p: "İtme %100 kesin veridir; hissedildiği an N işaret taşı yerleştirilir. " +
              "Çekimde kare S veya Fe'dir; Demir aracı ayırt eder (S çeker, Fe tepki vermez)." },
       ],
     },
@@ -105,7 +105,7 @@ const CARDS = [
                  "Demir aracı: **SIFIR TEPKİ**"] },
         { h: "Stratejik Kullanım",
           p: "N aracıyla çekilen ancak Demir aracıyla çekilmeyen kare kesinlikle Demir (Fe) parçasıdır. " +
-             "Oyuncu kendi rengindeki Fe tespit taşını yerleştirir." },
+             "Oyuncu kendi rengindeki Fe işaret taşını yerleştirir." },
       ],
     },
     back: {
@@ -137,7 +137,7 @@ const CARDS = [
                  "Demir aracı: **SIFIR TEPKİ**"] },
         { h: "Stratejik Kullanım",
           p: "N aracıyla sıfır tepki kareyi tek başına nötr yapar; Demir aracıyla da sıfır bunu doğrular. " +
-             "Oyuncu Cu/Al tespit taşını yerleştirir. Bu oyunda alüminyum kullanılmaz." },
+             "Oyuncu Cu/Al işaret taşını yerleştirir. Bu oyunda alüminyum kullanılmaz." },
       ],
     },
     back: {
@@ -169,7 +169,7 @@ const CARDS = [
           list: ["N-Kutbu aracı: **SIFIR TEPKİ**",
                  "Demir aracı: **SIFIR TEPKİ**"] },
         { h: "Stratejik Kullanım",
-          p: "Çekim çok zayıf olduğundan alüminyum nötr kabul edilir; oyuncu Cu/Al tespit taşını " +
+          p: "Çekim çok zayıf olduğundan alüminyum nötr kabul edilir; oyuncu Cu/Al işaret taşını " +
              "yerleştirir. Bakırdan ayırt edilemediği için ikisi aynı oyunda kullanılmaz." },
       ],
     },

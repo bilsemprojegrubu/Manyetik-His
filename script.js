@@ -6,8 +6,7 @@
 const ROWS = "ABCDEFGH";
 const MATERIALS = ["N", "S", "Fe", "Cu"];
 // Nötr malzemenin ekranda görünen adı (Ayarlar: bakır ya da alüminyum). Oyun mantığı hep "Cu" kullanır.
-let NOTR_ETIKET = "Cu";
-const matLabel = (sym) => (sym === "Cu" ? NOTR_ETIKET : sym);
+const matLabel = (sym) => (sym === "Cu" ? "Cu/Al" : sym);
 const MAX_PLAYERS = 8;
 // Kare sayısı hep 4'ün katıdır (her malzemeden eşit sayıda): 2x4 = 8, 3x4 = 12, 4x4 = 16
 
@@ -35,14 +34,14 @@ const BLUFF_CAUGHT = 10;           // blöfü yakalayan +10, blöf yapan -10
 const BLUFF_FALSE_ALARM = -10;     // haksız itiraz
 
 const PLAYER_STYLES = [
-  { name: "Mavi", color: "#1e6fd9", mark: "●" },
-  { name: "Yeşil", color: "#2e9e4f", mark: "▲" },
-  { name: "Turuncu", color: "#e07b00", mark: "■" },
-  { name: "Mor", color: "#8e44ad", mark: "◆" },
-  { name: "Turkuaz", color: "#0097a7", mark: "★" },
+  { name: "Yeşil", color: "#2e9e4f", mark: "●" },
+  { name: "Turuncu", color: "#e07b00", mark: "▲" },
+  { name: "Mor", color: "#8e44ad", mark: "■" },
+  { name: "Turkuaz", color: "#0f9b8e", mark: "◆" },
+  { name: "Sarı", color: "#d6a000", mark: "★" },
   { name: "Pembe", color: "#d6457f", mark: "✚" },
-  { name: "Kırmızı", color: "#c0392b", mark: "⬟" },
-  { name: "Gri", color: "#5f6b73", mark: "✖" },
+  { name: "Kahverengi", color: "#8d5a2b", mark: "⬟" },
+  { name: "Limon", color: "#7cb518", mark: "✖" },
 ];
 
 // Supabase (skor tablosu). Publishable anahtar tarayıcıda açık durması için üretilmiştir;
@@ -616,7 +615,8 @@ function startGame(level, names, opts = {}) {
   stopTimer();
   if (level === 1) tick();
   const araclar = game.tools.map((t) => TOOL_NAMES[t]).join(" + ");
-  say(level === 1
+  lblMsg.textContent = "";
+  setDesc(level === 1
     ? `Tekli · Seviye ${game.sev}: ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nBir test aracını sürükleyip kareye bırak. Her hamle −${-L1_MOVE} puan.`
     : `Çoklu · Seviye ${game.sev}: araçlar: ${araclar}` + (game.sev === 2 ? " (kurayla seçildi)" : "") + ".\nSırayla oynayın. Bir test aracını sürükleyip kareye bırak.");
   lblInfo.textContent = "";
@@ -668,6 +668,7 @@ function makeStone(sym, p) {
   const letter = document.createElement("span");
   letter.className = "stone-letter";
   letter.textContent = matLabel(sym);
+  if (letter.textContent.length > 2) letter.classList.add("long");
   const mark = document.createElement("span");
   mark.className = "stone-mark";
   mark.textContent = playerStyle(p).mark;
@@ -818,7 +819,7 @@ function onCell(i) {
   if (sel) { useItem(sel, i); return; }
   if (!canAct()) return say(whyBlocked());
   if (game.level === 2 && game.flags.has(i)) return say("Bu kare kilitli.");
-  say("Önce bir test aracı ya da tespit taşı seç (veya sürükleyip bırak).");
+  say("Önce bir test aracı ya da işaret taşı seç (veya sürükleyip bırak).");
 }
 
 function useItem(item, i) {
@@ -1233,6 +1234,24 @@ function animateTool(cell, tool, result) {
 function say(text) {
   lblMsg.textContent = text;
 }
+
+// Oyun açıklaması: ⓘ düğmesine basınca görünür, ekranda yer kaplamaz
+const btnDesc = document.getElementById("btn-desc");
+const gameDesc = document.getElementById("game-desc");
+function setDesc(text) {
+  gameDesc.textContent = text;
+  gameDesc.style.display = "none";
+  btnDesc.setAttribute("aria-expanded", "false");
+}
+btnDesc.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const ac = gameDesc.style.display === "none";
+  gameDesc.style.display = ac ? "block" : "none";
+  btnDesc.setAttribute("aria-expanded", String(ac));
+});
+document.addEventListener("click", (e) => {
+  if (!gameDesc.contains(e.target)) { gameDesc.style.display = "none"; btnDesc.setAttribute("aria-expanded", "false"); }
+});
 
 function tick() {
   if (game && game.level === 1 && finalTime === null) {

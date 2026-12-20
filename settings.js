@@ -1,7 +1,7 @@
 "use strict";
 
 // ----------------------------------------------------------------------------
-// AYARLAR: tema, taş renkleri, test aracı renkleri, nötr malzeme (bakır / alüminyum)
+// AYARLAR: tema, taş renkleri, test aracı renkleri, test animasyonu
 // Seçimler bu cihazda saklanır (localStorage). Oyun kuralları değişmez; yalnızca görünüm.
 // ----------------------------------------------------------------------------
 const Ayarlar = (() => {
@@ -13,10 +13,10 @@ const Ayarlar = (() => {
     { id: "kece", ad: "🟩 Yeşil keçe", renk: ["#3f7a58", "#2f6b4f"] },
   ];
   const TAS_SETLERI = [
-    { ad: "Klasik", renk: PLAYER_STYLES.map((s) => s.color) },
-    { ad: "Pastel", renk: ["#6fa8dc", "#7fc68a", "#f2b269", "#b99bd6", "#6cc3cb", "#f08fb3", "#e58b82", "#9aa5ad"] },
-    { ad: "Koyu", renk: ["#123f86", "#17622f", "#9a5200", "#5b2a74", "#00626d", "#8e2152", "#7d2118", "#33393d"] },
-    { ad: "Canlı", renk: ["#0066ff", "#00c853", "#ff9100", "#aa00ff", "#00e5ff", "#ff4081", "#ff1744", "#607d8b"] },
+    { ad: "Klasik", renk: ["#2e9e4f", "#e07b00", "#8e44ad", "#0f9b8e", "#d6a000", "#d6457f", "#8d5a2b", "#7cb518"] },
+    { ad: "Pastel", renk: ["#7fc68a", "#f2b269", "#b99bd6", "#6cc3b5", "#f0d264", "#f08fb3", "#c9a27a", "#b5d86a"] },
+    { ad: "Koyu", renk: ["#17622f", "#9a5200", "#5b2a74", "#0b6b60", "#8a6d00", "#8e2152", "#5a3a1a", "#4c7a0a"] },
+    { ad: "Canlı", renk: ["#00c853", "#ff9100", "#aa00ff", "#00bfa5", "#ffd600", "#ff4081", "#a1662f", "#76ff03"] },
   ];
   const ARAC_SETLERI = [
     { ad: "Klasik (N kırmızı, S mavi, Fe gri)", N: "#e2574a", S: "#3b82c4", Fe: "#a3adb6" },
@@ -31,7 +31,6 @@ const Ayarlar = (() => {
     Fe: ARAC_SETLERI[0].Fe,
     S: ARAC_SETLERI[0].S,
     araclar: "Fe-N",
-    notr: "Cu",
     anim: true,
   };
   const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -42,17 +41,16 @@ const Ayarlar = (() => {
       const s = JSON.parse(localStorage.getItem(KEY) || "null");
       if (!s || typeof s !== "object") return;
       if (TEMALAR.some((t) => t.id === s.tema)) a.tema = s.tema;
-      if (Array.isArray(s.tas)) s.tas.slice(0, 8).forEach((c, i) => { if (HEX.test(c)) a.tas[i] = c; });
+      if (s.tasV === 2 && Array.isArray(s.tas)) s.tas.slice(0, 8).forEach((c, i) => { if (HEX.test(c)) a.tas[i] = c; });
       if (HEX.test(s.N)) a.N = s.N;
       if (HEX.test(s.Fe)) a.Fe = s.Fe;
       if (HEX.test(s.S)) a.S = s.S;
       if (["Fe-N", "N-S", "Fe-S"].includes(s.araclar)) a.araclar = s.araclar;
-      if (s.notr === "Al" || s.notr === "Cu") a.notr = s.notr;
       if (typeof s.anim === "boolean") a.anim = s.anim;
     } catch (e) { /* bozuk kayıt: varsayılanlar */ }
   }
   function kaydet() {
-    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* yoksay */ }
+    try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ tasV: 2 }, a))); } catch (e) { /* yoksay */ }
   }
 
   // #rrggbb rengini oranla koyulaştır (piyon gövdesinin gölgesi için)
@@ -73,7 +71,6 @@ const Ayarlar = (() => {
       root.style.setProperty("--pawn-" + t, a[t]);
       root.style.setProperty("--pawn-" + t + "2", koyulastir(a[t], 0.62));
     });
-    NOTR_ETIKET = a.notr === "Al" ? "Al" : "Cu";
   }
 
   // ---------------- arayüz ----------------
@@ -129,7 +126,7 @@ const Ayarlar = (() => {
     govde.appendChild(k);
 
     k = el("div", "set-card");
-    k.appendChild(el("h2", "", "⬛ Tespit taşı renkleri (oyuncu 1–8)"));
+    k.appendChild(el("h2", "", "⬛ İşaret taşı renkleri (oyuncu 1–8)"));
     r = el("div", "set-row");
     TAS_SETLERI.forEach((s) => r.appendChild(secenek(s.ad, s.renk.every((c, i) => c === a.tas[i]),
       () => degistir(() => { a.tas = s.renk.slice(); }), s.renk.slice(0, 4))));
@@ -153,17 +150,6 @@ const Ayarlar = (() => {
     r.appendChild(renkSecici("S-Kutbu aracı", a.S, (v) => { a.S = v; kaydet(); uygula(); onizlemeYenile(); }));
     r.appendChild(renkSecici("Demir aracı", a.Fe, (v) => { a.Fe = v; kaydet(); uygula(); onizlemeYenile(); }));
     k.appendChild(r);
-    govde.appendChild(k);
-
-    k = el("div", "set-card");
-    k.appendChild(el("h2", "", "4. malzeme: bakır mı, alüminyum mu?"));
-    r = el("div", "set-row");
-    r.appendChild(secenek("Bakır (Cu)", a.notr === "Cu", () => degistir(() => { a.notr = "Cu"; })));
-    r.appendChild(secenek("Alüminyum (Al)", a.notr === "Al", () => degistir(() => { a.notr = "Al"; })));
-    k.appendChild(r);
-    k.appendChild(el("p", "set-note",
-      "Her ikisi de iki test aracına tepki vermez; oyun kuralı değişmez, yalnızca taşın üzerindeki yazı değişir. " +
-      "Çevrimiçi oyunda herkes kendi ekranındaki seçimi görür."));
     govde.appendChild(k);
 
     k = el("div", "set-card");

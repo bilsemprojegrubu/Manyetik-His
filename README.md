@@ -4,7 +4,7 @@
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
-Tabladaki 16 gizli madde (N-Kutbu mıknatıs, S-Kutbu mıknatıs, demir ve bakır) dışarıdan birbirinin aynısı görünür. Oyuncular test araçlarını karelere yerleştirir. Hissettikleri itme, çekme ya da tepkisizlik üzerinden mantıksal çıkarım yaparak gizli maddeleri bulur ve kareye doğru tespit taşını koyar.
+Tabladaki 16 gizli madde (N-Kutbu mıknatıs, S-Kutbu mıknatıs, demir ve bakır) dışarıdan birbirinin aynısı görünür. Oyuncular test araçlarını karelere yerleştirir. Hissettikleri itme, çekme ya da tepkisizlik üzerinden mantıksal çıkarım yaparak gizli maddeleri bulur ve kareye doğru işaret taşını koyar.
 
 > Bu proje, Bilsem Proje Grubu'nun TÜBİTAK ve Teknofest çalışmaları kapsamında geliştirilmektedir. Dijital sürüm, gerçek masa oyununun kurallarını ve dengesini test etmek için hazırlanmıştır.
 
@@ -38,14 +38,14 @@ Yeni sürüm yayınlandığında uygulama internet varken kendini günceller; el
 2. **Mod seç:** Tekli (3 seviye), yapay zekâya karşı ya da 2–4 kişilik Çoklu (3 seviye). İstersen Blöf modunu aç.
 3. **Test et:** Sağdaki **test araçlarından** (Demir ya da N-Kutbu piyonu) birini sürükleyip bir kareye bırak. Piyonun tepkisi (⬇ çekme, ⬆ itme, • tepki yok) kareye not edilir.
 4. **Çıkarım yap:** Tepkileri yukarıdaki tabloyla karşılaştır. İtme kesin bilgidir: itilen kare N-Kutbu mıknatıstır.
-5. **Taş bırak:** Emin olduğun kareye doğru **tespit taşını** (N, S, Fe, Cu) sürükle. Telefonda önce taşa ya da araca dokun, sonra kareye dokun.
+5. **Taş bırak:** Emin olduğun kareye doğru **işaret taşını** (N, S, Fe, Cu) sürükle. Telefonda önce taşa ya da araca dokun, sonra kareye dokun.
 6. **Bitir:** Tüm kareler dolunca tabla açılır, doğrular yeşil, yanlışlar kırmızı çerçevelenir ve puanlar gösterilir. Tekli Seviye 3 skorun **🏆 Skor Tablosu**'na kaydedilir.
 7. **Arkadaşlarla oyna (çevrimiçi):** Ana menüden **🌐 Arkadaşlarla Oyna**'ya gir, kayıt ol, yönetici onayını bekle (davet kodun varsa hemen girersin), oda kur ve oda kodunu arkadaşlarına gönder. Kurulum için [`supabase/README.md`](supabase/README.md).
 8. **Öğren:** Ana menüdeki **📚 Kartlara Göz At** bölümünden her malzemenin bilgi kartını (ön yüz: oyun etkisi, arka yüz: fizik bilgisi) oku.
 
 ## 🎮 Oyun modları
 
-Web sürümünde ([`index.html`](index.html)) test araçları **piyonlar**, tespit taşları **kare taşlardır**; hepsi sürüklenip karelere bırakılır (dokunmatik ekranda önce seçilip sonra kareye dokunulur). Taşların üzerinde kabartma harf (N, S, Fe, Cu) ve renk körlüğü için oyuncuya özel bir şekil işareti bulunur. Her malzemeden tabladaki sayı kadar taş vardır.
+Web sürümünde ([`index.html`](index.html)) test araçları **piyonlar**, işaret taşları **kare taşlardır**; hepsi sürüklenip karelere bırakılır (dokunmatik ekranda önce seçilip sonra kareye dokunulur). Taşların üzerinde kabartma harf (N, S, Fe, Cu) ve renk körlüğü için oyuncuya özel bir şekil işareti bulunur. Her malzemeden tabladaki sayı kadar taş vardır.
 
 **Tekli: tek oyunculu, zamana karşı (3 seviye, Kart 0'a göre)**
 - Seviye 1: 2×4 tahta, N–S araçları (tam puan 170). Seviye 2: 3×4, N–Demir (250). Seviye 3: 4×4, S–Demir (330).
@@ -117,6 +117,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.14** | 20 Ara 2026 | **Ekran düzeni:** "Tespit taşları" yerine "İşaret taşları"; test araçları üstte, işaret taşları altta; oyun açıklaması ⓘ düğmesinin içinde (ekranda yer kaplamaz); nötr taş her yerde "Cu/Al"; oyuncu taşları kırmızı, mavi ve gri olmayan renklerde (araç renkleriyle karışmaz). |
 | **v5.13** | 19 Ara 2026 | **Sesli okuma:** üç mod (Kapalı / Otomatik / Düğmeyle; düğmede köşede 🔊 Oku), cümle aralarında nefes payı, cihazdaki en doğal Türkçe sesi otomatik seçme ve Ayarlar'dan ses seçimi. Ekran/sayfa değişince konuşma ve video durur. "Alüminyum" yanlış okunuyordu (harf sınırı hatası), düzeltildi. |
 | **v5.12** | 19 Ara 2026 | Nasıl oynanır videoları Kart 0 kurallarına göre yeniden kaydedildi (Tekli seviyeler, hamle −10, Çoklu seviyeler); Uzman videosu kaldırıldı. |
 | **v5.11** | 28 Kas 2026 | **Oyun Kart 0'a göre yeniden düzenlendi.** Tekli: 3 seviye (2×4 N–S, 3×4 N–Demir, 4×4 S–Demir; tam puan 170/250/330), doğru +20, yanlış −5, her hamle −10, hepsi doğruysa +10 bonus. Çoklu: 2–4 oyuncu, hep 4×4, seviye 1 = N+S, 2 = Demir + kurayla N/S, 3 = N+S+Demir. Uzman modu ve araç çifti ayarı kaldırıldı. Kartlara **Kart 0** eklendi. Skor tablosu yalnızca Tekli Seviye 3 içindir. |
@@ -137,7 +138,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | **v4.0** | 24 Eki 2026 | **Çevrimiçi çok oyunculu mod:** arkadaşlarla farklı cihazlardan oyna. Hesap açma, **yönetici onayı** ve davet kodu; yönetici panelinde başvuruları onaylama, başkasını yönetici yapma. **Oda kurma** (5 harflik kod ya da bağlantı), kurucu oyuncu çıkarabilir, odayı devredebilir, oyunu başlatır, bitince yeni oyun açar. 2–8 oyuncu, blöf modu çevrimiçi de çalışır. Tahta ve kurallar sunucuda olduğu için hile yapılamaz. Başkasının hamlesi kendi ekranında animasyonla görünür. |
 | **v3.2** | 24 Eki 2026 | **Daha anlaşılır animasyonlar:** çekmede kare yeşil yanıp piyon yuvaya yapışır, itmede kare kırmızı yanıp piyon havaya fırlar (oklar ve açıklayıcı balonla); tepki yoksa piyon sakin oturur. **Kaydırma hatası düzeltildi:** test sırasında ekran kayarsa piyon kareyle birlikte kayar, kareden çıkmaz. **Blöf modu:** menüde YZ düğmesinin üstüne alındı. Test sonrası gerçek tepkiyi sen görürsün, "Blöf yapma" ya da "Blöf yap" seçersin; rakibin açıklaması için "Blöf yapıyor (itiraz)" ya da "Doğru söylüyor (kabul)" seçeneği çıkar. Karar paneli ekrana otomatik kayar. |
 | **v3.1** | 23 Eki 2026 | **Test araçlarının renkleri:** N-Kutbu piyonu kırmızı, Demir piyonu gri (hafıza yardımında araç adları da aynı renkte). Taşlar oyuncunun renginde kalır. **Skor kaydı:** oyun bitince isim girmek isteyip istemediğin sorulur; istemezsen skor "Oyun 1", "Oyun 2" gibi otomatik adla kaydedilir. **Hafıza yardımı:** aynı araçla tekrar test edilen karede tepki üst üste yazılmaz, her araç için bir kez görünür. |
-| **v3.0** | 23 Eki 2026 | **Görünüm:** ahşap tahta temalı arayüz. "Test et / bayrak dik" seçenekleri yerine kare **tespit taşları** (N, S, Fe, Cu) ve altı kare **piyon test araçları**; hepsi sürükle-bırak. Taş bırakma ve çekme / itme / tepki yok animasyonları. **Yeni modlar:** yapay zekâya karşı 2 kişilik oyun, blöf modu (blöf, itiraz, puanlama), Uzman modu (24 ücretsiz test). **Oyuncu sayısı:** 8 kişiye kadar; 5+ oyuncuda tabla n×n. **Bilgi kartları:** 5 kart, ön yüzde oyun etkisi, arka yüzde fizik bilgisi. **Kural düzeltmeleri:** Seviye 2'de her turda iki araçtan birini seçme, zorunlu test, pas ve Zorunlu Tespit Turu. |
+| **v3.0** | 23 Eki 2026 | **Görünüm:** ahşap tahta temalı arayüz. "Test et / bayrak dik" seçenekleri yerine kare **işaret taşları** (N, S, Fe, Cu) ve altı kare **piyon test araçları**; hepsi sürükle-bırak. Taş bırakma ve çekme / itme / tepki yok animasyonları. **Yeni modlar:** yapay zekâya karşı 2 kişilik oyun, blöf modu (blöf, itiraz, puanlama), Uzman modu (24 ücretsiz test). **Oyuncu sayısı:** 8 kişiye kadar; 5+ oyuncuda tabla n×n. **Bilgi kartları:** 5 kart, ön yüzde oyun etkisi, arka yüzde fizik bilgisi. **Kural düzeltmeleri:** Seviye 2'de her turda iki araçtan birini seçme, zorunlu test, pas ve Zorunlu Tespit Turu. |
 | **v2.1** | 23 Eki 2026 | Seviye 1 skoru kaydedilir; menüden en iyi 10 oyuncu görülür (skor tablosu). |
 | **v2.0** | 16 Eki 2026 | Oyun tarayıcıda oynanır hâle geldi. Kurallar v1 ile aynı. |
 | **v1.0** | 11 Eki 2026 | İlk sürüm: 4×4 tabla, 16 gizli madde (4 N, 4 S, 4 Fe, 4 Cu), Demir ve N-Kutbu test araçları. Seviye 1 (tek oyunculu, zamana karşı) ve Seviye 2 (2–4 oyunculu). |
