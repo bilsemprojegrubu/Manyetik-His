@@ -218,7 +218,7 @@ const Gecmis = (() => {
     const satir = [];
     if (adaylar.length && adaylar[0][1] < 0.8) {
       satir.push(`En çok ${malAd(adaylar[0][0])} taşında yanılıyorsun (%${Math.round(adaylar[0][1] * 100)} doğru). ` +
-        "Bu malzemenin test tepkilerini Kartlara Göz At bölümünden tekrar et.");
+        "Bu malzemenin test tepkilerini Bilgi Kartları bölümünden tekrar et.");
     } else if (adaylar.length) {
       satir.push("Tüm malzemelerde başarılısın. Uzman modu ya da yapay zekâ karşı oynamayı dene.");
     }
@@ -276,7 +276,7 @@ const Gecmis = (() => {
     const oneri = {
       testsiz: "Test etmeden koyduğun taşlar çok yanlış çıkıyor. Her kareyi en az bir araçla test ettikten sonra taş koy.",
       yetersiz: "Tek araçla yetinince birden çok ihtimal kalıyor. İki aracı birlikte kullanmak maddeyi kesinleştirir.",
-      yorum: "Tepkileri yanlış yorumluyorsun. Kartlara Göz At bölümünden hangi maddenin hangi araca nasıl tepki verdiğini tekrar et.",
+      yorum: "Tepkileri yanlış yorumluyorsun. Bilgi Kartları bölümünden hangi maddenin hangi araca nasıl tepki verdiğini tekrar et.",
       blof: "Rakiplerin blöfüne kanıyorsun. Çelişkili açıklamalara itiraz etmeyi dene; kendi testin en güvenilir bilgidir.",
     }[baskin];
     k.appendChild(el("p", "gc-tip", "💡 " + oneri));

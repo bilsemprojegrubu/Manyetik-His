@@ -7,31 +7,36 @@
 const Yardim = (() => {
   const MODLAR = [
     { id: "tek", ad: "Tekli", ikon: "⏱", ozet: [
-      "Üç seviye var: Seviye 1 = 2×4 tahta, N–S araçları (tam puan 170). Seviye 2 = 3×4, N–Demir (250). Seviye 3 = 4×4, S–Demir (330).",
+      "Menüde Tekli Oyun'u aç, Oyuncu adını yaz ve ▶ Oyuna başla'ya bas. Oyunlar sırayla açılır: Seviye 1 N–S → N–Fe → S–Fe, sonra Seviye 2, … Seviye 10'a kadar (toplam 30 oyun). Her oyun bitince Sonraki oyun düğmesi çıkar.",
+      "Yarıda bıraktıysan ▶ Oyuna devam et kaldığın oyundan sürdürür; ↺ Baştan başla ilerlemeni silip Seviye 1'den başlatır.",
+      "Seviye N tahtası N×4'tür (Seviye 1 = 1×4, Seviye 10 = 10×4). Sütunlar üstte A B C D, satırlar yanda 1, 2, 3 … diye adlanır (ör. B3).",
       "Maddeler eşit dağıtılır: N, S, Fe ve Nötr (bakır ya da alüminyum).",
       "Test aracını sürükleyip kareye bırak; tepkiye bakarak maddeyi bul. N ya da S aracı İTERSE kare o kutuptur.",
       "N ya da S aracıyla tepki yoksa kare Nötr. Demir aracı çekerse kare mıknatıstır (N veya S). N/S aracı çekerse zıt kutup ya da Fe: ikinci araçla ayır.",
       "Bilgi: Mıknatıs ne kadar bölünürse bölünsün her parçanın bir kutbu N (kuzey), bir kutbu S (güney) olur; tek kutuplu mıknatıs yoktur.",
-      "Doğru taş +20, yanlış taş −5. Her hamle (araç koymak) −10; taş koymak hamle sayılmaz. Hepsi doğruysa +10 bonus. Eşit puanda kısa süre kazanır.",
+      "Doğru taş +20, yanlış taş −5. Her hamle (araç koymak) −10; taş koymak hamle sayılmaz. Hepsi doğruysa +10 bonus. Kuramsal en yüksek puan = kare sayısı × 20 + 10 (hiç hamle yapmadan hepsi doğru; pratikte ulaşılamaz). Eşit puanda kısa süre kazanır.",
+      "Oyun bitince puanın, şimdiye kadarki en yüksek puanın ve hesaplaman kutularda görünür; her seviyenin üçüncü oyunundan sonra seviye toplam skoru da çıkar.",
+      "🏆 Skor Tablosu: 30 oyunun her biri kendi tablosuna yazılır; tabloda seviye ve araç çifti seçilir. Skor, başta yazdığın adla kaydedilir.",
+      "🧪 Deneme oyunu: ad gerekmez, 2×4 tahtada N–S araçlarıyla oynanır. Puan, geçmiş ve ilerleme kaydedilmez; bitince Gerçek oyuna başla diyebilirsin.",
     ] },
     { id: "yz", ad: "Yapay zekâ (blöfsüz)", ikon: "🤖", ozet: [
-      "Blöf kutusu boşken \"Yapay Zekâya Karşı\" düğmesine bas.",
+      "Menüde Çoklu Oyun'u aç ve 🤖 Yapay Zekâya Karşı kutusunu seç. Blöf modu Kapalı kalsın.",
+      "Kutulardan seçersin: Tahta (2×4 – 10×4) ve Araçlar (N–S, N–Fe, S–Fe, N–S–Fe ya da 🎲 Kurayla). Sonra ▶ Oyunu Başlat. İlk başlayan kurayla belirlenir.",
       "Her tur bir zorunlu test + isteğe bağlı bir taş. Taş koymadan bitirmek pas sayılır.",
-      "Çoklu seviyeler: 1 = N ve S aracı; 2 = Demir + kurayla N ya da S; 3 = N, S ve Demir. Tahta hep 4×4.",
       "Doğru +10, yanlış −10. İlk konan taş kareyi kilitler.",
       "Herkes art arda 2 tam tur pas geçerse Zorunlu Tespit Turu başlar: test yok, herkes taş koyar.",
     ] },
     { id: "yzblof", ad: "Yapay zekâ (blöflü)", ikon: "🤥", ozet: [
-      "Menüde \"Blöf modu\" kutusunu işaretle, sonra \"Yapay Zekâya Karşı\"ya bas.",
+      "Menüde Çoklu Oyun → 🤖 Yapay Zekâya Karşı'yı seç ve Blöf modunu Açık yap.",
       "Testin gerçek tepkisini yalnızca testi yapan görür; rakibine doğruyu söyler ya da blöf yaparsın.",
       "Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa +10 (blöfçü −10), haksız çıkarsa −10.",
       "Yapay zekâ da blöf yapar ve itiraz eder. Geçmişteki tepkilerin doğru olduğunu varsayma!",
     ] },
     { id: "cok", ad: "Çok oyunculu", ikon: "👥", ozet: [
-      "Aynı cihazda 2–4 kişi sırayla oynar (tahta hep 4×4). Seviyeyi menüden seç: 1 = N ve S, 2 = Demir + kurayla N/S, 3 = N, S ve Demir.",
-      "Çevrimiçi: hesap aç, yönetici onaylasın (davet koduyla anında), oda kur, 5 harfli kodu paylaş.",
-      "Kurucu oyunu başlatır; herkes kendi cihazından oynar. Puanlar Sıralama'ya otomatik yazılır.",
-      "Blöf modu çok oyunculu oyunlarda da açılabilir.",
+      "Aynı Cihazda 2–6 kişi sırayla oynar. Tahta (2×4 – 10×4), Oyuncu sayısı, Araçlar ve Blöf modu ayrı kutulardan seçilir; isimleri ✎ İsimleri yaz düğmesiyle yazarsın. İlk başlayan kurayla belirlenir.",
+      "Blöf modu Açıkken aynı cihazda: testi yapan tepkiyi görürken diğer oyuncular ekrana bakmamalıdır.",
+      "Çevrimiçi: 🌐 Arkadaşlarla Oyna kutusunda hesap aç, yönetici onaylasın (davet koduyla anında), oda kur, 5 harfli kodu paylaş.",
+      "Kurucu oyunu başlatır; herkes kendi cihazından oynar. Çevrimiçi oyunda tahta ve araçlar sabittir, yalnızca blöf modu seçilir. Puanlar Sıralama'ya otomatik yazılır.",
     ] },
   ];
 
@@ -39,6 +44,7 @@ const Yardim = (() => {
   const govde = document.getElementById("help-body");
   const menu = document.getElementById("menu-screen");
   let secili = 0;
+  let GORUNEN = MODLAR; // açık bölüme göre: Tekli'de yalnızca Tekli, Çoklu'da yalnızca çoklu anlatımları
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -95,7 +101,7 @@ const Yardim = (() => {
   function ciz() {
     govde.innerHTML = "";
     const sekmeler = el("div", "help-tabs");
-    MODLAR.forEach((m, i) => {
+    GORUNEN.forEach((m, i) => {
       const b = el("button", "set-opt" + (i === secili ? " on" : ""), `${m.ikon} ${m.ad}`);
       b.type = "button";
       b.addEventListener("click", () => {
@@ -106,9 +112,9 @@ const Yardim = (() => {
       });
       sekmeler.appendChild(b);
     });
-    govde.appendChild(sekmeler);
+    if (GORUNEN.length > 1) govde.appendChild(sekmeler);
 
-    const m = MODLAR[secili];
+    const m = GORUNEN[secili] || GORUNEN[0];
     const kart = el("div", "set-card");
     kart.appendChild(el("h2", "", `${m.ikon} ${m.ad}`));
     const v = document.createElement("video");
@@ -128,6 +134,9 @@ const Yardim = (() => {
   }
 
   function ac() {
+    const tekliAcik = document.getElementById("tekli-panel").style.display !== "none";
+    GORUNEN = MODLAR.filter((m) => (tekliAcik ? m.id === "tek" : m.id !== "tek"));
+    secili = 0;
     menu.style.display = "none";
     ekran.style.display = "";
     ciz();

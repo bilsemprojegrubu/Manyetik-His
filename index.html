@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manyetik-His: Kutupların Savaşı</title>
+<meta name="claude:search" content="Manyetik-His: Kutupların Savaşı, manyetik kuvvetleri oyunla öğreten Türkçe mantık ve hafıza oyunu. Ana sayfada Tekli Oyun ve Çoklu Oyun seçilir; mıknatıs taşları tahtaya yerleştirilir. Tahta ahşap görünümlüdür. Bulmaca, hafıza ve blöf oyunu türündedir.">
 <meta name="theme-color" content="#8a5a2b">
 <meta name="description" content="Görünmeyen manyetik kuvvetleri oyunla öğreten mantık ve hafıza oyunu.">
+
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,57 +19,78 @@
 window.__bip = null;
 window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
 </script>
-<link rel="stylesheet" href="style.css?v=5.14">
+<link rel="stylesheet" href="style.css?v=5.15">
+
 </head>
 <body>
 
 <button id="btn-sound" class="sound-btn" type="button" aria-label="Sesi kapat" title="Sesi kapat">🔊</button>
 
 <div id="menu-screen" class="screen">
-  <h1>MANYETİK-HİS</h1>
+  <h1 class="logo-h1"><img src="icons/logo.png" alt="MANYETİK-HİS" class="logo-img" draggable="false"></h1>
   <h2>Kutupların Savaşı</h2>
 
-  <h3>TEKLİ — tek oyuncu, zamana karşı</h3>
-  <div class="menu-note">Doğru taş +20, yanlış taş −5, her hamle (araç koymak) −10, hepsi doğruysa +10 bonus. Eşit puanda kısa süre kazanır.</div>
-  <button class="big-btn btn-tekli" id="btn-level1" data-sev="1">SEVİYE 1 · 2×4 tahta · N–S araçları (tam puan 170)</button>
-  <button class="big-btn btn-tekli" data-sev="2">SEVİYE 2 · 3×4 tahta · N–Demir araçları (tam puan 250)</button>
-  <button class="big-btn btn-tekli" data-sev="3">SEVİYE 3 · 4×4 tahta · S–Demir araçları (tam puan 330)</button>
-
-  <h3>ÇOKLU — 2–4 oyuncu, sırayla (tahta hep 4×4)</h3>
-  <div class="player-count-row">
-    <span>Seviye:</span>
-    <label><input type="radio" name="csev" value="1" checked> 1 · N ve S</label>
-    <label><input type="radio" name="csev" value="2"> 2 · Demir + kurayla N/S</label>
-    <label><input type="radio" name="csev" value="3"> 3 · N, S ve Demir</label>
+  <div id="home-panel">
+    <div class="home-row">
+    <button class="big-btn home-btn" id="btn-home-tekli">🎯 TEKLİ OYUN</button>
+    <button class="big-btn home-btn" id="btn-home-coklu">👥 ÇOKLU OYUN</button>
+    </div>
+  <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle (internetsiz de açılır)</button>
+  <button class="big-btn alt-btn" id="btn-shortcut" style="display:none">🖥 Masaüstüne kısayol indir</button>
   </div>
-  <label class="chk-row menu-chk">
-    <input type="checkbox" id="chk-bluff"> Blöf modu (yapay zekâya karşı ve çok oyunculu)
-  </label>
-  <div class="menu-note">Blöf modunda test sonrası gerçek tepkiyi sen görürsün; rakibine doğruyu söylersin ya da blöf yaparsın.</div>
-  <button class="big-btn" id="btn-ai">🤖 Yapay Zekâya Karşı (2 kişilik)</button>
 
-  <div class="player-count-row">
-    <span>Oyuncu sayısı:</span>
-    <label><input type="radio" name="pcount" value="2" checked> 2</label>
-    <label><input type="radio" name="pcount" value="3"> 3</label>
-    <label><input type="radio" name="pcount" value="4"> 4</label>
+  <div id="tekli-panel" style="display:none">
+  <div class="tekli-bar"><div id="top-tekli" class="menu-links top-help"></div><div id="slot-tekli"></div></div>
+  <button class="big-btn alt-btn leaders-row" id="btn-leaders">🏆 Skor Tablosu</button>
+  <div class="name-row"><label for="inp-oyuncu">Oyuncu adı:</label><input id="inp-oyuncu" type="text" maxlength="20" placeholder="Adını yaz" autocomplete="off"></div>
+  <button class="big-btn home-btn" id="btn-tekli-start">▶ Oyuna başla</button>
+  <div id="tekli-levels" style="display:none"></div>
+
+    <div class="menu-links">
+        </div>
+        <button class="big-btn alt-btn panel-back" data-back>← Ana sayfaya dön</button>
   </div>
-  <div id="board-note" class="menu-note"></div>
-  <div id="name-inputs"></div>
-  <button class="big-btn" id="btn-level2">Oyunu Başlat</button>
-  <button class="big-btn online-btn" id="btn-online">🌐 Arkadaşlarla Oyna (Çevrimiçi)</button>
 
-  <div class="menu-links">
-    <button class="big-btn alt-btn" id="btn-cards">📚 Kartlara Göz At</button>
+  <div id="coklu-panel" style="display:none">
+  <div class="tekli-bar"><div id="top-coklu" class="menu-links top-help"></div><div id="slot-coklu"></div></div>
+  <div id="coklu-modes">
+    <button class="big-btn mode-box" id="btn-mode-ai"><span class="mb-ico">🤖</span><b>Yapay Zekâya Karşı</b><small>2 kişilik</small></button>
+    <button class="big-btn mode-box" id="btn-mode-local"><span class="mb-ico">👥</span><b>Aynı Cihazda</b><small>2–6 kişi</small></button>
+    <button class="big-btn mode-box online-btn" id="btn-online"><span class="mb-ico">🌐</span><b>Arkadaşlarla Oyna</b><small>Çevrimiçi</small></button>
+  </div>
+  <div id="coklu-options" style="display:none">
+    <div class="opt-title" id="opt-title"></div>
+    <div class="opt-grid2"><div class="opt-box"><div class="opt-h">Tahta</div><div class="opt-grid" id="opt-board"></div></div>
+    <div class="opt-box" id="opt-players-box"><div class="opt-h">Oyuncu sayısı</div><div class="opt-grid" id="opt-players"></div>
+      <div id="opt-names-box"><button type="button" class="link-btn" id="btn-names-toggle" aria-expanded="false">✎ İsimleri yaz ▾</button><div id="name-inputs" style="display:none"></div></div></div>
+    <div class="opt-box"><div class="opt-h">Araçlar</div><div class="opt-grid" id="opt-tools"></div></div>
+    <div class="opt-box"><div class="opt-h">Blöf modu</div><div class="opt-grid" id="opt-bluff"></div>
+      <div class="menu-note" id="bluff-warn" style="display:none;font-weight:bold">⚠ Aynı cihazda: test yapan oyuncu tepkiyi görürken diğerleri ekrana bakmamalı.</div><div class="menu-note">Blöf modunda test sonrası gerçek tepkiyi sen görürsün; rakibine doğruyu söylersin ya da blöf yaparsın.</div></div></div>
+    <button class="big-btn mode-go" id="btn-coklu-go">▶ Oyunu Başlat</button>
+    <button class="link-btn" id="btn-coklu-modes">← Oyun türünü değiştir</button>
+  </div>
+  <!-- Eski çoklu kontrolleri: script.js bunlara bağlı; gizli tutulur, yeni kutular bunları sürer -->
+  <div id="legacy-coklu" style="display:none">
+    <input type="radio" name="csev" value="1" checked><input type="radio" name="csev" value="2"><input type="radio" name="csev" value="3">
+    <input type="checkbox" id="chk-bluff">
+    <input type="radio" name="pcount" value="2" checked><input type="radio" name="pcount" value="3"><input type="radio" name="pcount" value="4"><input type="radio" name="pcount" value="5"><input type="radio" name="pcount" value="6">
+    <div id="board-note"></div>
+    <button id="btn-ai"></button><button id="btn-level2"></button>
+  </div>
+    <button class="big-btn alt-btn panel-back" data-back>← Ana sayfaya dön</button>
+  </div>
+
+  <div style="display:none">
+  <div class="menu-links" id="shared-links">
+    <button class="big-btn alt-btn" id="btn-cards">📚 Bilgi Kartları</button>
     <button class="big-btn alt-btn" id="btn-settings">⚙ Ayarlar</button>
-    <button class="big-btn alt-btn" id="btn-leaders">🏆 Skor Tablosu</button>
     <button class="big-btn alt-btn" id="btn-history">📊 Geçmiş ve Analiz</button>
     <button class="big-btn alt-btn" id="btn-help">Nasıl oynanır?</button>
   </div>
-  <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle (internetsiz de açılır)</button>
-  <button class="big-btn alt-btn" id="btn-shortcut" style="display:none">🖥 Masaüstüne kısayol indir</button>
+  </div>
+
   <div id="offline-note" class="offline-note" style="display:none">📴 Çevrimdışısın. Tek kişilik ve yapay zekâ oyunları çalışır; çevrimiçi mod ve skor tablosu için internet gerekir.</div>
-  <div class="version">v5.14</div>
+  <div class="version">v5.15</div>
 </div>
 
 <div id="settings-screen" class="screen" style="display:none">
@@ -99,7 +122,7 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
 
 <div id="cards-screen" class="screen" style="display:none">
   <div class="cards-wrap">
-    <h1>📚 Kartlar</h1>
+    <h1>📚 Bilgi Kartları</h1>
     <div id="card-grid" class="card-grid"></div>
     <button class="big-btn" id="btn-cards-back">← Menüye dön</button>
   </div>
@@ -153,15 +176,17 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
 </div>
 
-<script src="cards.js?v=5.14"></script>
-<script src="vendor/supabase.js?v=5.14"></script>
-<script src="ses.js?v=5.14"></script>
-<script src="script.js?v=5.14"></script>
-<script src="konus.js?v=5.14"></script>
-<script src="settings.js?v=5.14"></script>
-<script src="gecmis.js?v=5.14"></script>
-<script src="yardim.js?v=5.14"></script>
-<script src="online.js?v=5.14"></script>
-<script src="pwa.js?v=5.14"></script>
+<script src="cards.js?v=5.15"></script>
+<script src="vendor/supabase.js?v=5.15"></script>
+<script src="ses.js?v=5.15"></script>
+<script src="script.js?v=5.15"></script>
+<script src="konus.js?v=5.15"></script>
+<script src="settings.js?v=5.15"></script>
+<script src="gecmis.js?v=5.15"></script>
+<script src="yardim.js?v=5.15"></script>
+<script src="online.js?v=5.15"></script>
+<script src="pwa.js?v=5.15"></script>
+<script src="anasayfa.js?v=5.15"></script>
+<script src="sigdir.js?v=5.15"></script>
 </body>
 </html>

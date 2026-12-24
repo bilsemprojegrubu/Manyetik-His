@@ -3,24 +3,23 @@
 // ----------------------------------------------------------------------------
 // AYARLAR
 // ----------------------------------------------------------------------------
-const ROWS = "ABCDEFGH";
+const ROWS = "ABCDEFGHIJ";
 const MATERIALS = ["N", "S", "Fe", "Cu"];
 // Nötr malzemenin ekranda görünen adı (Ayarlar: bakır ya da alüminyum). Oyun mantığı hep "Cu" kullanır.
 const matLabel = (sym) => (sym === "Cu" ? "Cu/Al" : sym);
 const MAX_PLAYERS = 8;
-// Kare sayısı hep 4'ün katıdır (her malzemeden eşit sayıda): 2x4 = 8, 3x4 = 12, 4x4 = 16
+// Kare sayısı hep 4'ün katıdır (her malzemeden eşit sayıda): 1x4 = 4, 2x4 = 8, ... 10x4 = 40
 
 // KART 0'a göre puanlama
 // Tekli: doğru taş +20, yanlış taş -5, her hamle (araç koymak) -10, taş koymak hamle sayılmaz, hepsi doğruysa +10 bonus.
 const L1_CORRECT = 20, L1_WRONG = -5, L1_MOVE = -10, L1_BONUS = 10;
 // Çoklu: doğru +10, yanlış -10
 const L2_CORRECT = 10, L2_WRONG = -10;
-// Tekli seviyeler: tahta ve araç çifti sabittir (tam puan = kare x 20 + 10 bonus)
-const TEKLI_SEVIYELER = [
-  { rows: 2, cols: 4, tools: ["N", "S"] },
-  { rows: 3, cols: 4, tools: ["N", "Fe"] },
-  { rows: 4, cols: 4, tools: ["S", "Fe"] },
-];
+// Tekli: 10 seviye; seviye N tahtası N×4 olur (4, 8, ... 40 kare). Her seviyede üç oyun vardır:
+// araç çifti N–S, N–Fe ya da S–Fe. Tam puan = kare x 20 + 10 bonus.
+const TEKLI_CIFTLER = [["N", "S"], ["N", "Fe"], ["S", "Fe"]];
+const TEKLI_SEVIYE_SAYISI = 10;
+const tekliSeviye = (sev, pair) => ({ rows: sev, cols: 4, tools: TEKLI_CIFTLER[pair || 0].slice() });
 const tamPuan = (s) => s.rows * s.cols * L1_CORRECT + L1_BONUS;
 // Çoklu seviyeler (tahta hep 4x4): 1 = N ve S; 2 = Demir + kurayla N ya da S; 3 = N, S ve Demir
 const COKLU_ARACLAR = {
@@ -46,8 +45,8 @@ const PLAYER_STYLES = [
 
 // Supabase (skor tablosu). Publishable anahtar tarayıcıda açık durması için üretilmiştir;
 // tabloya erişimi veritabanındaki RLS kuralları sınırlar.
-const SUPABASE_URL = "https://yetpclbtvqqwktkufsyq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_H5FP5r8o4RH3dEtXUe4_UQ_u3tYvIhA";
+const SUPABASE_URL = "https://hprkdnuuipqxnazonpvh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zVnmiFTsKag_FphlK5anxg_e7ugmZwi";
 
 const TOOL_NAMES = { Fe: "Demir Test Aracı", N: "N-Kutbu Test Aracı", S: "S-Kutbu Test Aracı" };
 const TOOLS = ["Fe", "N", "S"];
@@ -112,14 +111,17 @@ function newBoard(comp) {
 class Game {
   constructor(level, playerNames, opts = {}) {
     this.level = level;           // 1 = Tekli, 2 = Çoklu
-    this.sev = opts.sev || 1;     // seviye (1-3)
+    this.sev = opts.sev || 1;     // seviye (1-10)
+    this.deneme = !!opts.deneme;  // deneme oyunu: geçmişe, skora ve ilerlemeye yazılmaz
     if (level === 1) {
-      const t = TEKLI_SEVIYELER[this.sev - 1];
+      this.pair = opts.pair || 0;   // araç çifti: 0 = N–S, 1 = N–Fe, 2 = S–Fe
+      const t = tekliSeviye(this.sev, this.pair);
       [this.rows, this.cols] = [t.rows, t.cols];
       this.tools = t.tools.slice();
     } else {
-      [this.rows, this.cols] = [4, 4];
-      this.tools = COKLU_ARACLAR[this.sev]();
+      // Çoklu: tahta rows×4 (2–10 satır), araçlar menüden seçilir (yoksa eski seviye ayarı)
+      [this.rows, this.cols] = [opts.rows || 4, 4];
+      this.tools = opts.tools ? opts.tools.slice() : COKLU_ARACLAR[this.sev]();
     }
     this.size = this.cols; // cellName() için sütun sayısı
     this.comp = compositionForCells(this.rows * this.cols);
@@ -183,7 +185,8 @@ class Game {
 }
 
 function cellName(i, size) {
-  return `${ROWS[Math.floor(i / size)]}${(i % size) + 1}`;
+  // Sütun harfi (A B C D üstte) + satır numarası (1 2 3 yanda): örn. B3
+  return `${ROWS[i % size]}${Math.floor(i / size) + 1}`;
 }
 
 // ----------------------------------------------------------------------------
@@ -377,7 +380,17 @@ function supaFetch(path, options = {}) {
   });
 }
 
+// Skorlar ayrıca bu cihazda da saklanır: internet ya da sunucu yoksa tablo yine bu cihazdaki oyuncuları gösterir.
+const YEREL_SKOR = "mh_skorlar_yerel";
+function yerelSkorKaydet(name, puan, sure) {
+  try {
+    const a = JSON.parse(localStorage.getItem(YEREL_SKOR) || "[]");
+    a.push({ oyuncu: name, puan, sure_sn: Math.round(sure * 10) / 10 });
+    localStorage.setItem(YEREL_SKOR, JSON.stringify(a.slice(-3000)));
+  } catch (e) { /* yoksay */ }
+}
 async function saveScore(name, puan, dogru, sure) {
+  yerelSkorKaydet(name, puan, sure);
   try {
     const res = await supaFetch("skorlar", {
       method: "POST",
@@ -390,7 +403,172 @@ async function saveScore(name, puan, dogru, sure) {
   }
 }
 
+// Skor tablosu: her seviye ve araç çifti için ayrı. Oyuncu adının sonuna " ·4SF" gibi bir etiket eklenir.
+const SKOR_CIFT = ["NS", "NF", "SF"];
+const SKOR_CIFT_AD = ["N–S", "N–Fe", "S–Fe"];
+const skorEtiket = (sev, pair) => ` ·${sev}${SKOR_CIFT[pair || 0]}`;
+let skorSec = { sev: 1, pair: 2 };
+let skorGor = 0; // 0 = seviye toplamı (3 oyunun toplamı), 1..3 = tek oyun (N–S, N–Fe, S–Fe)
+let skorUzakHata = "";
+async function skorUzak(sev, pair) {
+  const tag = skorEtiket(sev, pair).trim();
+  const eski = sev === 4 && pair === 2; // etiketsiz eski kayıtlar 4×4 S–Fe oyunundandı
+  const filtre = eski
+    ? "or=(" + encodeURIComponent(`oyuncu.like.*${tag},oyuncu.not.like.*·*`) + ")"
+    : "oyuncu=like." + encodeURIComponent("*" + tag);
+  let uzak = [];
+  try {
+    const res = await supaFetch(`skorlar?select=oyuncu,puan,sure_sn&${filtre}&order=puan.desc,sure_sn.asc&limit=1000`);
+    if (!res.ok) throw new Error(res.status);
+    uzak = await res.json();
+  } catch (e) {
+    skorUzakHata = (e && e.message) || "bağlantı yok";
+  }
+  return uzak;
+}
+function yerelListe(sev, pair) {
+  const tag = skorEtiket(sev, pair).trim();
+  // Bu cihazdaki kayıtlar: (1) oyun sonunda saklananlar, (2) ilerleme kaydındaki eski puanlar (süre bilinmez)
+  const yerel = [];
+  try {
+    JSON.parse(localStorage.getItem(YEREL_SKOR) || "[]").forEach((r) => { if (String(r.oyuncu).endsWith(tag)) yerel.push(r); });
+    const idx = (sev - 1) * 3 + pair;
+    const T = JSON.parse(localStorage.getItem("mh_seri2") || "{}");
+    Object.keys(T).forEach((k) => { const o = T[k]; if (o && Array.isArray(o.p) && typeof o.p[idx] === "number") yerel.push({ oyuncu: `${o.ad || k} ${tag}`, puan: o.p[idx], sure_sn: null }); });
+  } catch (e) { /* yoksay */ }
+  return yerel;
+}
+async function skorCek(sev, pair) {
+  const uzak = await skorUzak(sev, pair);
+  return uzak.concat(yerelListe(sev, pair));
+}
 async function showLeaderboard() {
+  modalTitle.textContent = "🏆 Skor Tablosu";
+  modalBody.textContent = "";
+  const bar = document.createElement("div");
+  bar.className = "board-pick-row";
+  const mk = (opts, val, fn) => {
+    const sl = document.createElement("select");
+    opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sl.appendChild(o); });
+    sl.value = val;
+    sl.addEventListener("change", fn);
+    return sl;
+  };
+  const out = document.createElement("div");
+  let sira = 0; // eski yanıtları yoksaymak için
+  const yukle = async () => {
+    const benim = ++sira;
+    out.textContent = "Yükleniyor...";
+    const iste = (k) => (skorGor === 0 || skorGor === k + 1)
+      ? skorCek(skorSec.sev, k).catch(() => skorCek(skorSec.sev, k)) // bir kez daha dene
+      : Promise.resolve([]);
+    skorUzakHata = "";
+    const sonuc = await Promise.allSettled([0, 1, 2].map(iste));
+    if (benim !== sira) return;
+    const gelen = sonuc.filter((r) => r.status === "fulfilled");
+    const hatali = sonuc.filter((r) => r.status === "rejected");
+    if (!gelen.length) {
+      const ne = hatali[0] && hatali[0].reason && hatali[0].reason.message ? hatali[0].reason.message : "";
+      out.textContent = "";
+      const m = document.createElement("div");
+      m.className = "sk-bos";
+      m.textContent = "Skor tablosuna ulaşılamadı. İnternet bağlantını kontrol et." +
+        (/^\d+$/.test(ne) ? ` (sunucu yanıtı: ${ne})` : "") +
+        "\n\nSayfa bir önizleme penceresinde ya da internet erişimi kapalı bir uygulamada açıldıysa skorlar yüklenmez; sayfayı doğrudan Chrome ya da Edge'de aç.";
+      m.style.whiteSpace = "pre-line";
+      const b = document.createElement("button");
+      b.className = "big-btn"; b.textContent = "↻ Tekrar dene";
+      b.addEventListener("click", yukle);
+      out.append(m, b);
+      return;
+    }
+    skorCiz(out, sonuc.map((r) => (r.status === "fulfilled" ? r.value : [])));
+    if (skorUzakHata) {
+      const n = document.createElement("div");
+      n.className = "sk-bos";
+      n.textContent = `⚠️ Skor sunucusuna ulaşılamadı; yalnızca bu cihazda oynananlar gösteriliyor. (hata: ${skorUzakHata})`;
+      out.appendChild(n);
+    }
+  };
+  const sevOpts = Array.from({ length: TEKLI_SEVIYE_SAYISI }, (_, i) => [i + 1, `Seviye ${i + 1} (${i + 1}×4)`]);
+  bar.append(
+    mk(sevOpts, skorSec.sev, (e) => { skorSec.sev = parseInt(e.target.value, 10); yukle(); }),
+    mk([[0, "Seviye toplamı"]].concat(SKOR_CIFT_AD.map((t, i) => [i + 1, t])), skorGor, (e) => { skorGor = parseInt(e.target.value, 10); yukle(); }));
+  modalBody.append(bar, out);
+  modalOverlay.style.display = "flex";
+  yukle();
+}
+// Tüm oyuncuları puana göre 1., 2., 3. … diye dizer; senin puanını ve en iyi puanı üstte gösterir.
+function skorCiz(out, sonuc) {
+  const temiz = (n) => String(n).replace(/ ·\d+(NS|NF|SF)$/, "").trim();
+  const anahtar = (n) => temiz(n).toLocaleLowerCase("tr");
+  const oy = new Map();
+  sonuc.forEach((rows, k) => {
+    (rows || []).forEach((r) => {
+      const key = anahtar(r.oyuncu);
+      if (!key) return;
+      let o = oy.get(key);
+      if (!o) { o = { ad: temiz(r.oyuncu), p: [null, null, null], t: [0, 0, 0] }; oy.set(key, o); }
+      const puan = Number(r.puan), sure = r.sure_sn === null || r.sure_sn === undefined ? 1e9 : (Number(r.sure_sn) || 0);
+      if (o.p[k] === null || puan > o.p[k] || (puan === o.p[k] && sure < o.t[k])) { o.p[k] = puan; o.t[k] = sure; }
+    });
+  });
+  const toplamMi = skorGor === 0;
+  const liste = Array.from(oy.values()).map((o) => {
+    if (toplamMi) {
+      return Object.assign(o, { puan: o.p.reduce((a, b) => a + (b || 0), 0), sure: o.t.reduce((a, b) => a + b, 0), oynanan: o.p.filter((x) => x !== null).length });
+    }
+    const k = skorGor - 1;
+    return Object.assign(o, { puan: o.p[k], sure: o.t[k], oynanan: o.p[k] === null ? 0 : 1 });
+  }).filter((o) => o.oynanan > 0).sort((a, b) => b.puan - a.puan || a.sure - b.sure);
+  out.textContent = "";
+  let ben = "";
+  try { ben = localStorage.getItem("oyuncuAdi") || ""; } catch (e) {}
+  const benKey = anahtar(ben);
+  const benIdx = benKey ? liste.findIndex((o) => anahtar(o.ad) === benKey) : -1;
+  const ozet = document.createElement("div");
+  ozet.className = "sk-ozet";
+  const kutu = (baslik, buyuk, alt) => {
+    const d = document.createElement("div");
+    d.className = "sk-box";
+    const h = document.createElement("div"); h.className = "sk-h"; h.textContent = baslik;
+    const b = document.createElement("div"); b.className = "sk-b"; b.textContent = buyuk;
+    const a = document.createElement("div"); a.className = "sk-a"; a.textContent = alt;
+    d.append(h, b, a);
+    return d;
+  };
+  ozet.append(
+    kutu("Senin skorun", benIdx >= 0 ? `${liste[benIdx].puan}` : "–", benIdx >= 0 ? `${benIdx + 1}. sıradasın · ${liste[benIdx].ad}` : (ben ? `${ben} henüz oynamadı` : "Ad yazıp oyna")),
+    kutu("En iyi skor", liste.length ? `${liste[0].puan}` : "–", liste.length ? `${liste[0].ad}` : "henüz kimse oynamadı"));
+  out.appendChild(ozet);
+  if (!liste.length) {
+    const bos = document.createElement("div"); bos.className = "sk-bos";
+    bos.textContent = "Bu seviye için henüz kayıtlı skor yok. İlk skoru sen yap!";
+    out.appendChild(bos);
+    return;
+  }
+  const kap = document.createElement("div"); kap.className = "sk-kap";
+  const t = document.createElement("table"); t.className = "sk-table";
+  const bas = document.createElement("tr");
+  (toplamMi ? ["#", "Oyuncu", "Toplam", "N–S", "N–Fe", "S–Fe"] : ["#", "Oyuncu", "Puan", "Süre"]).forEach((x) => { const th = document.createElement("th"); th.textContent = x; bas.appendChild(th); });
+  t.appendChild(bas);
+  liste.forEach((o, i) => {
+    const tr = document.createElement("tr");
+    if (i === benIdx) tr.className = "sk-ben";
+    const hucre = (x, cls) => { const td = document.createElement("td"); td.textContent = x; if (cls) td.className = cls; tr.appendChild(td); };
+    hucre(`${i + 1}.`, "sk-n"); hucre(o.ad, "sk-ad");
+    hucre(String(o.puan), "sk-p");
+    if (toplamMi) o.p.forEach((x) => hucre(x === null ? "–" : String(x), "sk-k"));
+    else hucre(o.sure >= 1e8 ? "–" : `${o.sure.toFixed(1)} sn`, "sk-k");
+    t.appendChild(tr);
+  });
+  kap.appendChild(t);
+  out.appendChild(kap);
+  const dip = document.createElement("div"); dip.className = "sk-bos";
+  dip.textContent = toplamMi ? "Toplam = üç oyunun en iyi puanlarının toplamı. Oynamadığın oyun 0 sayılır." : "Eşit puanda kısa süre üstte olur.";
+  out.appendChild(dip);
+}
+async function showLeaderboardEski() {
   showModal("🏆 En İyi 10", "Yükleniyor...");
   try {
     const res = await supaFetch(
@@ -461,15 +639,20 @@ function showRulesText() {
     "Üç adım: 1 Test et (aracı kareye yerleştir, tepkiyi hisset). 2 Çıkarım yap. 3 İşaretle (emin olduğun kareye taş koy).\n" +
     "Kesin çıkarımlar: N aracı itiyorsa kare N; S aracı itiyorsa kare S. N veya S aracıyla tepki yoksa kare Nötr. " +
     "Demir aracı çekiyorsa kare mıknatıs (N veya S). N veya S aracı çekiyorsa kare zıt kutup mıknatıs ya da Fe; ikinci araçla ayır.\n\n" +
+    "Tahtada sütunlar üstte A B C D, satırlar yanda 1, 2, 3 … diye adlanır; kareler B3 gibi okunur.\n\n" +
     "TEKLİ (tek oyuncu, zamana karşı): doğru taş +20, yanlış taş −5, her hamle (araç koymak) −10, taş koymak hamle sayılmaz, " +
     "tüm kareler doğruysa +10 bonus. Eşit puanda kısa süre kazanır.\n" +
-    " • Seviye 1: 2×4 tahta, N–S araçları, tam puan 170.\n" +
-    " • Seviye 2: 3×4 tahta, N–Demir araçları, tam puan 250.\n" +
-    " • Seviye 3: 4×4 tahta, S–Demir araçları, tam puan 330.\n\n" +
-    "ÇOKLU (2–4 oyuncu, sırayla, tahta hep 4×4): seviyeler araçlara göre ayrılır: 1 = N ve S aracı; 2 = Demir + kurayla N ya da S; 3 = N, S ve Demir. " +
+    " • 10 seviye var: Seviye N tahtası N×4'tür (Seviye 1 = 1×4, Seviye 4 = 4×4, Seviye 10 = 10×4).\n" +
+    " • Her seviyede üç oyun var: N–S, N–Demir ve S–Demir araçları (toplam 30 oyun). Tam puan = kare sayısı × 20 + 10.\n" +
+    " • Oyunlar sırayla açılır; Oyuna devam et kaldığın yerden sürdürür, Baştan başla ilerlemeyi siler.\n" +
+    " • Başlamadan önce oyuncu adı yazılır; skor tablosuna bu adla kaydedilir. 30 oyunun her birinin kendi skor tablosu vardır.\n" +
+    " • Deneme oyunu (2×4, N–S): ad gerekmez, puan, geçmiş ve ilerleme kaydedilmez.\n\n" +
+    "ÇOKLU: Yapay Zekâya Karşı (2 kişilik), Aynı Cihazda (2–6 kişi) ya da Arkadaşlarla Çevrimiçi. " +
+    "Aynı cihazda ve yapay zekâda tahta (2×4 – 10×4), araçlar (N–S, N–Fe, S–Fe, N–S–Fe ya da kurayla) ve blöf modu kutulardan seçilir; " +
+    "oyuncu sayısı yalnızca aynı cihazda seçilir. İlk başlayan kurayla belirlenir. " +
     "Sırası gelen bir araç seçip bir kareyi test eder (zorunlu); herkes tepkiyi izler. Emin olan kendi taşını koyar; ilk taş kareyi kilitler. " +
     "Doğru +10, yanlış −10. Taş koymayan pas der; art arda iki tam tur pas gelirse zorunlu tespit turu başlar. " +
-    "Tüm kareler dolunca oyun biter.\n\n" +
+    "Tüm kareler dolunca oyun biter. Çevrimiçi oyunda tahta ve araçlar sabittir, yalnızca blöf modu seçilir.\n\n" +
     "Blöf modu: test eden tepkiyi gizlice görür, sonra doğruyu ya da başka bir tepkiyi açıklar. " +
     "Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa +10 (blöfçü -10), haksız çıkarsa -10.\n\n" +
     "📲 Uygulama olarak yükle: Chrome/Edge'de menüdeki \"Uygulamayı yükle\" düğmesine bas; iPhone'da Safari'de " +
@@ -477,13 +660,13 @@ function showRulesText() {
 }
 document.getElementById("btn-menu").addEventListener("click", () => {
   if (game && game.remote) { remoteLeaveGame(); return; }
-  if (confirm("Oyundan çıkıp menüye dönülsün mü?")) {
+  mhConfirm("Oyundan çıkıp menüye dönülsün mü?", () => {
     stopTimer();
     game = null; // sürmekte olan yapay zekâ turu durur
     busy = false;
     gameScreen.style.display = "none";
     menuScreen.style.display = "block";
-  }
+  });
 });
 
 // ---------------- Kartlar ----------------
@@ -618,10 +801,15 @@ function startGame(level, names, opts = {}) {
   lblMsg.textContent = "";
   setDesc(level === 1
     ? `Tekli · Seviye ${game.sev}: ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nBir test aracını sürükleyip kareye bırak. Her hamle −${-L1_MOVE} puan.`
-    : `Çoklu · Seviye ${game.sev}: araçlar: ${araclar}` + (game.sev === 2 ? " (kurayla seçildi)" : "") + ".\nSırayla oynayın. Bir test aracını sürükleyip kareye bırak.");
+    : `Çoklu · ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nSırayla oynayın. Bir test aracını sürükleyip kareye bırak.`);
   lblInfo.textContent = "";
   if (level === 1) { refresh(); updateActions(); }
-  else beginTurn();
+  else {
+    // Kura: ilk başlayacak oyuncu rastgele belirlenir
+    game.current = Math.floor(Math.random() * game.players.length);
+    beginTurn();
+    say(`🎲 Kura çekildi: ilk ${game.players[game.current]} başlıyor.`);
+  }
 }
 
 function buildGameUI() {
@@ -640,9 +828,9 @@ function buildGameUI() {
     return a;
   };
   boardGrid.appendChild(axis("")); // sol üst köşe
-  for (let c = 0; c < cols; c++) boardGrid.appendChild(axis(c + 1));
+  for (let c = 0; c < cols; c++) boardGrid.appendChild(axis(ROWS[c]));
   for (let i = 0; i < game.cellCount; i++) {
-    if (i % cols === 0) boardGrid.appendChild(axis(ROWS[i / cols]));
+    if (i % cols === 0) boardGrid.appendChild(axis(i / cols + 1));
     const c = document.createElement("div");
     c.className = "cell";
     c.dataset.i = i;
@@ -1059,7 +1247,7 @@ function updateActions() {
       startPlay();
     }, "alt-btn"));
   } else if (g.phase === "reveal") {
-    actionPanel.appendChild(panelText(`🔒 Yalnızca ${g.players[p]} ekrana bakmalı!`));
+    actionPanel.appendChild(panelText(`🔒 Cihazı ${g.players[p]} oyuncuya ver. Diğerleri ekrana bakmasın!\nHazır olunca "Tepkiyi göster"e bas.`));
     actionPanel.appendChild(panelBtn("Tepkiyi göster", () => {
       g.phase = "announce";
       updateActions();
@@ -1280,11 +1468,12 @@ function refreshTimer() {
 function refresh() {
   if (!game) return;
   const g = game;
-  lblTitle.textContent = (g.level === 1 ? "TEKLİ" : "ÇOKLU") + ` · SEVİYE ${g.sev}` +
+  lblTitle.textContent = (g.level === 1 ? "TEKLİ" : "ÇOKLU") + (g.level === 1 || g.remote ? ` · SEVİYE ${g.sev}` : ` · ${g.rows}×${g.cols}`) + (g.deneme ? " · DENEME" : "") +
+    (g.level === 1 || !g.remote ? ` · ${g.tools.join("–")}` : "") +
     (g.bluff ? " · BLÖF" : "") + (g.ai >= 0 ? " · YZ" : "") +
     (g.remote ? ` · ODA ${g.kod}` : "");
   if (g.level === 1) {
-    lblTurn.textContent = "Serbest test - hızlı ol!";
+    lblTurn.textContent = (g.players[0] && g.players[0] !== "Oyuncu" ? g.players[0] + " · " : "") + "Serbest test - hızlı ol!";
     lblTurn.style.color = "";
     if (!g.over) refreshTimer();
   } else if (g.over) {
@@ -1418,7 +1607,7 @@ function finish() {
       `Yanlış: ${g.cellCount - correct}  (${(g.cellCount - correct) * L1_WRONG})\n` +
       `Hamle: ${g.testCount}  (${g.testCount * L1_MOVE})\n` +
       (tam ? `Hepsi doğru bonusu: +${L1_BONUS}\n` : "") +
-      `Süre: ${finalTime.toFixed(1)} sn (eşit puanda kısa süre kazanır)\nPUAN: ${s[0]} / ${tamPuan(g)}`;
+      `Süre: ${finalTime.toFixed(1)} sn (eşit puanda kısa süre kazanır)\nPUAN: ${s[0]}`;
   } else {
     const order = s.map((_, p) => p).sort((a, b2) => s[b2] - s[a]);
     msg = order.map((p, k) => `${k + 1}. ${g.players[p]}: ${s[p]} puan`).join("\n");
@@ -1433,19 +1622,36 @@ function finish() {
   }
   say("OYUN BİTTİ!\n" + ozet);
   showModal("Oyun bitti - Showdown", msg);
+  if (g.deneme) { lblInfo.textContent = "Deneme oyunu bitti."; return; }
   if (typeof Gecmis !== "undefined") Gecmis.kaydet(g, g.level === 1 ? finalTime : 0);
+  window.mhRekorHazir = null;
   if (g.level === 1) {
-    // Skor tablosu yalnızca Tekli Seviye 3 için (4×4 tahta, S + Demir araçları, tam puan 330)
-    const standart = g.sev === 3;
+    // Rekor kontrolü: kayıtlar bu oyun saklanmadan ÖNCE okunur
+    const ilkYerel = yerelListe(g.sev, g.pair);
+    const etiket = skorEtiket(g.sev, g.pair).trim();
+    const puanBu = s[0];
+    const benAd = (g.players[0] && g.players[0] !== "Oyuncu") ? String(g.players[0]).trim().toLocaleLowerCase("tr") : "";
+    window.mhRekorHazir = skorUzak(g.sev, g.pair).then((uz) => {
+      const hepsi = uz.concat(ilkYerel);
+      const adOf = (r) => String(r.oyuncu).replace(new RegExp(etiket.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "").trim().toLocaleLowerCase("tr");
+      const en = hepsi.reduce((m, r) => Math.max(m, r.puan), -Infinity);
+      const kendi = benAd ? hepsi.filter((r) => adOf(r) === benAd).reduce((m, r) => Math.max(m, r.puan), -Infinity) : -Infinity;
+      return { yeni: puanBu > en, kisisel: puanBu <= en && kendi > -Infinity && puanBu > kendi };
+    }).catch(() => null);
+  }
+  if (g.level === 1) {
+    // Skor tablosu yalnızca Tekli Seviye 4, S–Fe oyunu için (4×4 tahta, S + Demir araçları, tam puan 330)
+    const standart = true; // her seviye ve araç çifti kendi tablosuna yazılır
     if (!standart) {
       showModal("Oyun bitti - Showdown", msg +
-        "\n\nℹ️ Skor tablosu yalnızca Tekli Seviye 3 içindir (4×4 tahta). " +
+        "\n\nℹ️ Skor tablosu yalnızca Tekli Seviye 4'ün S–Fe oyunu içindir (4×4 tahta). " +
         "Bu oyun Geçmiş ve Analiz ekranına kaydedildi.");
     } else {
-      const name = askScoreName();
-      saveScore(name, s[0], correct, finalTime).then((ok) =>
+      // Ad oyun başlarken yazıldıysa tekrar sorulmaz
+      const name = (g.players[0] && g.players[0] !== "Oyuncu") ? g.players[0] : askScoreName();
+      saveScore(name + skorEtiket(g.sev, g.pair), s[0], correct, finalTime).then((ok) =>
         showModal("Oyun bitti - Showdown",
-          msg + (ok ? `\n\n✅ Skorun "${name}" adıyla kaydedildi.` : "\n\n⚠️ Skor kaydedilemedi.")));
+          msg + (ok ? `\n\n✅ Skorun "${name}" adıyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
     }
   }
   lblInfo.textContent = "Oyun bitti. Menüye dönüp tekrar oynayabilirsin.";

@@ -2,7 +2,7 @@
 
 // Çevrimdışı çalışma (PWA). SÜRÜM, index.html içindeki ?v= numarasıyla aynı olmalı;
 // her yeni sürümde ikisi birlikte artırılır (testle denetlenir).
-const SURUM = "5.14";
+const SURUM = "5.15";
 const ONBELLEK = `manyetik-his-v${SURUM}`;
 const DOSYALAR = [
   "./",
@@ -11,6 +11,7 @@ const DOSYALAR = [
   "./icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/logo.png",
   `./style.css?v=${SURUM}`,
   `./cards.js?v=${SURUM}`,
   `./vendor/supabase.js?v=${SURUM}`,
@@ -22,6 +23,8 @@ const DOSYALAR = [
   `./yardim.js?v=${SURUM}`,
   `./online.js?v=${SURUM}`,
   `./pwa.js?v=${SURUM}`,
+  `./anasayfa.js?v=${SURUM}`,
+  `./sigdir.js?v=${SURUM}`,
 ];
 
 self.addEventListener("install", (e) => {

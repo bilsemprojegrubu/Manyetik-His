@@ -79,6 +79,13 @@
         deferred = null;
         window.__bip = null;
         refresh();
+      } else if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
+        // Bilgisayardaki .html dosyası (file://) ya da önizleme: tarayıcılar böyle sayfaları uygulama olarak yüklemez.
+        showModal("Uygulamayı yükle",
+          "Bu sayfa bilgisayardaki bir HTML dosyası ya da önizleme olarak açık; tarayıcılar böyle sayfaları uygulama olarak yüklemez.\n\n" +
+          "• HTML dosyası zaten internetsiz açılır: dosyaya çift tıklaman yeter (yalnızca çevrimiçi oyun ve skor tablosu internet ister).\n" +
+          "• Ayrı uygulama olarak yüklemek için oyunu internet adresinden Chrome ya da Edge ile aç ve orada \"📲 Uygulamayı yükle\"ye bas: " +
+          "https://bilsemprojegrubu.github.io/Manyetik-His/");
       } else {
         const [baslik, metin] = yonerge();
         showModal(baslik, metin);
