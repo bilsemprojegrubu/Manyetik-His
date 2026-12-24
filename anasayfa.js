@@ -1,0 +1,435 @@
+// Ana sayfa: TEKLİ OYUN / ÇOKLU OYUN seçimi. Her bölümün kendi ayarları açılınca görünür.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const panels = { home: $("home-panel"), tekli: $("tekli-panel"), coklu: $("coklu-panel") };
+  const links = $("shared-links");
+  const slots = { tekli: $("slot-tekli"), coklu: $("slot-coklu") };
+  // Ortak bölümler (Kartlar, Ayarlar, Geçmiş, Nasıl oynanır) açık olan bölümün altına taşınır
+  const parking = links.parentNode;
+  const help = $("btn-help");
+  const tops = { tekli: $("top-tekli"), coklu: $("top-coklu") };
+  function show(which) {
+    for (const k in panels) panels[k].style.display = k === which ? "block" : "none";
+    // "Nasıl oynanır?" tekli ve çoklu bölümlerde en üstte durur
+    if (tops[which]) tops[which].appendChild(help);
+    if (slots[which]) slots[which].appendChild(links);
+    else parking.appendChild(links);
+    try { sessionStorage.setItem("mh_panel", which); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  $("btn-home-tekli").addEventListener("click", () => show("tekli"));
+  $("btn-home-coklu").addEventListener("click", () => show("coklu"));
+  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => show("home")));
+  const baslat = $("btn-tekli-start"), seviyeler = $("tekli-levels");
+  // (Seviye listesi artık gösterilmiyor; oyunlar sırayla açılıyor)
+  $("btn-home-tekli").addEventListener("click", () => { baslat.style.display = ""; seviyeler.style.display = "none"; });
+  // ---- Çoklu: önce oyun türü kutuları, sonra tahta / oyuncu sayısı / araçlar / blöf kutuları ----
+  const modlar = $("coklu-modes"), secenek = $("coklu-options");
+  const TAHTALAR = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const ARACLAR = [
+    { k: "NS", ad: "N–S", t: ["N", "S"] },
+    { k: "NF", ad: "N–Fe", t: ["N", "Fe"] },
+    { k: "SF", ad: "S–Fe", t: ["S", "Fe"] },
+    { k: "NSF", ad: "N–S–Fe", t: ["N", "S", "Fe"] },
+    { k: "rand", ad: "🎲 Kurayla", t: null },
+  ];
+  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false };
+  function secimKutusu(kap, liste, aktifMi, tikla) {
+    kap.textContent = "";
+    liste.forEach((o) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt-btn" + (aktifMi(o) ? " on" : "");
+      b.textContent = o.ad;
+      b.addEventListener("click", () => { tikla(o); cizSecenek(); });
+      kap.appendChild(b);
+    });
+  }
+  function cizSecenek() {
+    const yz = sec.mod === "ai";
+    $("opt-title").textContent = yz ? "🤖 Yapay Zekâya Karşı" : "👥 Aynı Cihazda";
+    $("opt-players-box").style.display = yz ? "none" : "";
+    $("opt-names-box").style.display = yz ? "none" : "";
+    secimKutusu($("opt-board"), TAHTALAR.map((n) => ({ n, ad: `${n}×4` })), (o) => o.n === sec.rows, (o) => { sec.rows = o.n; });
+    secimKutusu($("opt-players"), [2, 3, 4, 5, 6].map((n) => ({ n, ad: String(n) })), (o) => o.n === sec.players, (o) => {
+      sec.players = o.n;
+      const r = document.querySelector(`input[name="pcount"][value="${o.n}"]`);
+      r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    secimKutusu($("opt-tools"), ARACLAR, (o) => o.k === sec.tools, (o) => { sec.tools = o.k; });
+    $("bluff-warn").style.display = !yz && sec.bluff ? "" : "none";
+    secimKutusu($("opt-bluff"), [{ b: false, ad: "Kapalı" }, { b: true, ad: "Açık" }], (o) => o.b === sec.bluff, (o) => { sec.bluff = o.b; $("chk-bluff").checked = o.b; });
+    $("bluff-warn").style.display = !yz && sec.bluff ? "" : "none";
+  }
+  function modSec(mod) {
+    sec.mod = mod;
+    if (mod === "ai") sec.players = 2;
+    modlar.style.display = "none";
+    secenek.style.display = "block";
+    cizSecenek();
+    window.scrollTo(0, 0);
+  }
+  function modlaraDon() { secenek.style.display = "none"; modlar.style.display = ""; }
+  $("btn-mode-ai").addEventListener("click", () => modSec("ai"));
+  $("btn-mode-local").addEventListener("click", () => modSec("local"));
+  $("btn-coklu-modes").addEventListener("click", modlaraDon);
+  $("btn-names-toggle").addEventListener("click", () => {
+    const k = $("name-inputs"), acik = k.style.display === "none";
+    k.style.display = acik ? "flex" : "none";
+    $("btn-names-toggle").textContent = acik ? "✎ İsimleri gizle ▴" : "✎ İsimleri yaz ▾";
+    $("btn-names-toggle").setAttribute("aria-expanded", acik ? "true" : "false");
+  });
+  $("btn-home-coklu").addEventListener("click", modlaraDon);
+  $("btn-coklu-go").addEventListener("click", () => {
+    let araclar = (ARACLAR.find((o) => o.k === sec.tools) || ARACLAR[0]).t;
+    if (!araclar) { const havuz = ARACLAR.filter((o) => o.t); araclar = havuz[Math.floor(Math.random() * havuz.length)].t; }
+    const opts = { rows: sec.rows, tools: araclar.slice(), bluff: sec.bluff };
+    if (sec.mod === "ai") {
+      let me = "Sen";
+      try { me = localStorage.getItem("oyuncuAdi") || "Sen"; } catch (e) {}
+      startGame(2, [me, "Yapay Zekâ"], Object.assign(opts, { ai: true }));
+    } else {
+      const adlar = Array.from($("name-inputs").querySelectorAll("input")).map((inp, i) => inp.value.trim() || `Oyuncu ${i + 1}`);
+      startGame(2, adlar, opts);
+    }
+  });
+  // Tekli: 10 seviye, her seviyede N–S, N–Fe ve S–Fe olmak üzere üç oyun
+  const liste = $("tekli-levels");
+  const CIFTLER = ["N–S", "N–Fe", "S–Fe"];
+  for (let sev = 1; sev <= 0; sev++) {
+    const satir = document.createElement("div");
+    satir.className = "lvl-row";
+    const baslik = document.createElement("div");
+    baslik.className = "lvl-title";
+    baslik.textContent = `SEVİYE ${sev} · ${sev}×4 tahta · tam puan ${sev * 4 * 20 + 10}`;
+    const dugmeler = document.createElement("div");
+    dugmeler.className = "lvl-btns";
+    CIFTLER.forEach((ad, pair) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "big-btn btn-tekli";
+      b.textContent = ad;
+      b.addEventListener("click", () => startGame(1, ["Oyuncu"], { sev, pair }));
+      dugmeler.appendChild(b);
+    });
+    satir.append(baslik, dugmeler);
+    liste.appendChild(satir);
+  }
+  // ---- Sıralı ilerleme: Seviye 1 N–S → N–Fe → S–Fe → Seviye 2 ... Seviye 10 S–Fe ----
+  const SIRA = [];
+  for (let sev = 1; sev <= 10; sev++) for (let pair = 0; pair < 3; pair++) SIRA.push({ sev, pair });
+  // İlerleme oyuncu adına göre ayrı tutulur: aynı cihazda her oyuncunun kendi kaydı olur.
+  const KEY = "mh_seri";    // eski (tek kişilik) kayıt
+  const KEY2 = "mh_seri2";  // { adAnahtarı: { ad, i, p } }
+  const anahtar = (a) => String(a || "").trim().toLocaleLowerCase("tr");
+  let oyuncular = {};
+  try { oyuncular = JSON.parse(localStorage.getItem(KEY2) || "{}") || {}; } catch (e) { oyuncular = {}; }
+  try { // eski kayıt varsa son kullanılan oyuncuya devret
+    const eski = JSON.parse(localStorage.getItem(KEY) || "null"), son = localStorage.getItem("oyuncuAdi");
+    if (eski && son && eski.i > 0 && Array.isArray(eski.p) && !oyuncular[anahtar(son)]) {
+      oyuncular[anahtar(son)] = { ad: son, i: eski.i, p: eski.p };
+      localStorage.setItem(KEY2, JSON.stringify(oyuncular));
+    }
+  } catch (e) {}
+  let st = { i: 0, p: [] };
+  let akt = "", aktAd = "";
+  function yukle(adi) {
+    akt = anahtar(adi); aktAd = String(adi || "").trim();
+    const o = akt && oyuncular[akt];
+    st = o && typeof o.i === "number" ? { i: o.i, p: Array.isArray(o.p) ? o.p.slice() : [] } : { i: 0, p: [] };
+  }
+  const kaydetSt = () => {
+    if (!akt) return;
+    oyuncular[akt] = { ad: aktAd, i: st.i, p: st.p };
+    try { localStorage.setItem(KEY2, JSON.stringify(oyuncular)); } catch (e) {}
+  };
+  let aktif = null;
+  const info = document.createElement("div");
+  info.className = "menu-note";
+  const sifirla = document.createElement("button");
+  sifirla.type = "button";
+  sifirla.className = "big-btn alt-btn";
+  sifirla.textContent = "↺ Baştan başla";
+  const denemeBtn = document.createElement("button");
+  denemeBtn.type = "button";
+  denemeBtn.className = "big-btn deneme-btn";
+  denemeBtn.textContent = "🧪 Deneme oyunu";
+  const denemeNot = document.createElement("div");
+  denemeNot.className = "menu-note";
+  denemeNot.textContent = "Ad gerekmez; puan, geçmiş ve ilerleme kaydedilmez.";
+  baslat.after(info, sifirla, denemeBtn, denemeNot);
+  const ad = (o) => `Seviye ${o.sev} · ${CIFTLER[o.pair]}`;
+  function bilgiGuncelle() {
+    const selam = !aktAd ? "" : (oyuncular[akt] && oyuncular[akt].i > 0 ? `👤 ${oyuncular[akt].ad || aktAd} tanındı. ` : `👤 Yeni oyuncu: ${aktAd}. `);
+    if (st.i >= SIRA.length) info.textContent = selam + "Tüm oyunlar tamamlandı. Başla'ya basarsan baştan oynarsın.";
+    else info.textContent = `${selam}Sıradaki oyun: ${ad(SIRA[st.i])} (${SIRA[st.i].sev}×4 tahta)`;
+    // Yarıda kalmış oyun varsa iki seçenek: Oyuna devam et / Baştan başla
+    const devam = st.i > 0 && st.i < SIRA.length;
+    baslat.textContent = devam ? "▶ Oyuna devam et" : "▶ Oyuna başla";
+    // İlk kez oynayana deneme oyunu belirgin, ilerlemesi olana sönük durur
+    denemeBtn.classList.toggle("deneme-soluk", st.i > 0);
+    sifirla.style.display = devam ? "" : "none";
+  }
+  // Oyuncu adı: oyun başlarken yazılır, bir sonraki seferde hazır gelir
+  const adKutu = $("inp-oyuncu");
+  try { adKutu.value = localStorage.getItem("oyuncuAdi") || ""; } catch (e) {}
+  // Daha önce oynayanların adları öneri olarak çıkar; yeni ad yazan yeni oyuncu olur
+  const adListe = document.createElement("datalist");
+  adListe.id = "oyuncu-listesi";
+  adKutu.setAttribute("list", "oyuncu-listesi");
+  adKutu.after(adListe);
+  function adListesiYenile() {
+    adListe.textContent = "";
+    Object.keys(oyuncular).forEach((k) => { const o = document.createElement("option"); o.value = oyuncular[k].ad || k; adListe.appendChild(o); });
+  }
+  adListesiYenile();
+  yukle(adKutu.value);
+  ["input", "change", "keyup", "blur"].forEach((o) => adKutu.addEventListener(o, () => { yukle(adKutu.value); bilgiGuncelle(); }));
+  let oyuncuAdi = "";
+  function oyunBaslat(idx) {
+    aktif = idx;
+    startGame(1, [oyuncuAdi], SIRA[idx]);
+  }
+  // Ad yazılmışsa kaydeder ve true döner; boşsa kutuyu işaretler
+  function adAl() {
+    const ad = adKutu.value.trim().slice(0, 20);
+    if (!ad) {
+      adKutu.classList.add("name-missing");
+      adKutu.placeholder = "Adını yaz ya da Deneme oyunu oyna";
+      adKutu.focus();
+      return false;
+    }
+    adKutu.classList.remove("name-missing");
+    oyuncuAdi = ad;
+    try { localStorage.setItem("oyuncuAdi", ad); } catch (e) {}
+    yukle(ad);
+    adListesiYenile();
+    return true;
+  }
+  baslat.addEventListener("click", () => {
+    if (!adAl()) return;
+    if (st.i >= SIRA.length) { st = { i: 0, p: [] }; kaydetSt(); }
+    oyunBaslat(st.i);
+  });
+  sifirla.addEventListener("click", () => {
+    if (!adAl()) return;
+    mhConfirm("İlerleme silinip Seviye 1 · N–S oyunundan başlansın mı?", () => { st = { i: 0, p: [] }; kaydetSt(); bilgiGuncelle(); oyunBaslat(0); });
+  });
+  $("btn-home-tekli").addEventListener("click", bilgiGuncelle);
+  bilgiGuncelle();
+  function sonDialog(idx, puan, g) {
+    const o = SIRA[idx];
+    let en = puan;
+    try {
+      const T = JSON.parse(localStorage.getItem("mh_en2") || "{}");
+      const E = T[akt] || (T[akt] = {});
+      en = Math.max(puan, E[idx] === undefined ? puan : E[idx]);
+      E[idx] = en;
+      localStorage.setItem("mh_en2", JSON.stringify(T));
+    } catch (e) {}
+    let dogru = 0, yanlis = 0, hamle = 0;
+    const tahta = g.board || [];
+    for (const [c, f] of g.flags.entries()) { if (f.player !== 0 || tahta[c] === undefined) continue; if (tahta[c] === f.sym) dogru++; else yanlis++; }
+    for (const arr of g.tests.values()) for (const t of arr) if (t.player === 0) hamle++;
+    const bonus = tahta.length && dogru === tahta.length ? "+10" : "yok";
+    let m = `${ad(o)} bitti.`; let ek = ""; let seviyeSatir = null;
+    const puanSatir = [["Şimdiye kadarki en yüksek", en], ["Senin puanın", puan]];
+    const hesapSatir = [[`Doğru sayısı: ${dogru} (×20)`, `+${dogru * 20}`], [`Yanlış sayısı: ${yanlis} (×5)`, `−${yanlis * 5}`], [`Hamle sayısı: ${hamle} (×10)`, `−${hamle * 10}`], ["Hepsi tam bonusu", bonus]];
+    if (o.pair === 2) {
+      const b = idx - 2;
+      let top = 0, tam = 0;
+      for (let k = b; k <= idx; k++) { top += st.p[k] || 0; tam += o.sev * 4 * 20 + 10; }
+      seviyeSatir = [[`Seviye ${o.sev} skoru`, top]].concat([0, 1, 2].map((k) => [CIFTLER[k], st.p[b + k] || 0]));
+      const atik = "" +
+        [0, 1, 2].map((k) => `${CIFTLER[k]}: ${st.p[b + k] || 0}`).join("   ");
+    }
+    const sonraki = idx + 1 < SIRA.length ? SIRA[idx + 1] : null;
+    if (!sonraki) ek += "\n\nTüm seviyeleri tamamladın!";
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.style.display = "flex";
+    ov.style.zIndex = "9999";
+    const box = document.createElement("div");
+    box.className = "modal-box";
+    const body = document.createElement("div");
+    body.className = "modal-body";
+    const baslikEl = document.createElement("div");
+    baslikEl.style.cssText = "font-weight:bold;margin-bottom:10px;text-align:center;background:var(--paper2);border:2px solid var(--wood-dark);border-radius:8px;padding:8px;color:var(--wood-darker)";
+    baslikEl.textContent = m;
+    const satirEl = document.createElement("div");
+    satirEl.style.cssText = "display:flex;gap:8px;align-items:stretch";
+    const kutuYap = (baslik, satirlar) => {
+      const k = document.createElement("div");
+      k.style.cssText = "flex:1 1 0;min-width:0;background:var(--paper2);border:2px solid var(--wood-dark);border-radius:8px;padding:8px;font-size:0.85rem";
+      const h = document.createElement("div");
+      h.style.cssText = "font-weight:bold;margin-bottom:6px;color:var(--wood-darker)";
+      h.textContent = baslik;
+      k.appendChild(h);
+      satirlar.forEach(([a, b]) => {
+        const r = document.createElement("div");
+        r.style.cssText = "display:flex;justify-content:space-between;gap:6px;margin:3px 0";
+        const x = document.createElement("span"); x.textContent = a;
+        const y = document.createElement("b"); y.textContent = b;
+        r.append(x, y);
+        k.appendChild(r);
+      });
+      return k;
+    };
+    satirEl.append(kutuYap("Puan", puanSatir), kutuYap("Hesaplama", hesapSatir));
+    body.append(baslikEl, satirEl);
+    const rekorHazir = window.mhRekorHazir;
+    if (rekorHazir) {
+      Promise.race([rekorHazir, new Promise((r) => setTimeout(() => r(null), 3000))]).then((r) => {
+        if (!r || (!r.yeni && !r.kisisel)) return;
+        const e = document.createElement("div");
+        e.style.cssText = "margin-top:10px;text-align:center;font-weight:bold;background:#ffe9a8;border:2px solid #c98a00;border-radius:8px;padding:8px;margin-bottom:10px;color:#5a3b00";
+        e.textContent = r.yeni ? "🏆 Yeni en iyi skor!" : "⭐ Kişisel rekorun!";
+        baslikEl.after(e);
+      });
+    }
+     if (seviyeSatir) { const sk = kutuYap("Seviye skoru", seviyeSatir); sk.style.marginTop = "10px"; body.appendChild(sk); }
+    if (ek.trim()) { const e = document.createElement("div"); e.style.cssText = "margin-top:10px;text-align:center;font-weight:bold;background:var(--paper2);border:2px solid var(--wood-dark);border-radius:8px;padding:8px"; e.textContent = ek.trim(); body.appendChild(e); }
+    box.appendChild(body);
+    const kapat = () => { ov.remove(); $("modal-overlay").style.display = "none"; };
+    if (sonraki) {
+      const n = document.createElement("button");
+      n.className = "big-btn";
+      n.style.whiteSpace = "pre-line";
+      n.textContent = `▶ Sonraki oyun\nSeviye ${sonraki.sev}\n${CIFTLER[sonraki.pair]}`;
+      n.addEventListener("click", () => { kapat(); oyunBaslat(idx + 1); });
+      box.appendChild(n);
+    }
+    const d = document.createElement("button");
+    d.className = "big-btn alt-btn";
+    d.textContent = "Menüye dön";
+    d.addEventListener("click", () => {
+      kapat();
+      game = null;
+      $("game-screen").style.display = "none";
+      $("menu-screen").style.display = "block";
+      bilgiGuncelle();
+    });
+    box.appendChild(d);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  }
+  // ---- Deneme oyunu: Seviye 2 (2×4), N–S; hiçbir yere kaydedilmez ----
+  function denemeBaslat() {
+    aktif = null;
+    startGame(1, [adKutu.value.trim().slice(0, 20) || "Deneme"], { sev: 2, pair: 0, deneme: true });
+  }
+  denemeBtn.addEventListener("click", denemeBaslat);
+  function denemeDialog(g) {
+    const puan = g.scores()[0], tam = g.rows * g.cols * 20 + 10;
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.style.display = "flex";
+    ov.style.zIndex = "9999";
+    const box = document.createElement("div");
+    box.className = "modal-box";
+    const body = document.createElement("div");
+    body.className = "modal-body";
+    let dogru = 0, yanlis = 0, hamle = 0;
+    const tahta = g.board || [];
+    for (const [c, f] of g.flags.entries()) { if (f.player !== 0 || tahta[c] === undefined) continue; if (tahta[c] === f.sym) dogru++; else yanlis++; }
+    for (const arr of g.tests.values()) for (const t of arr) if (t.player === 0) hamle++;
+    const bonus = tahta.length && dogru === tahta.length ? "+10" : "yok";
+    const kutuStil = "background:var(--paper2);border:2px solid var(--wood-dark);border-radius:8px;padding:8px;";
+    const baslikEl = document.createElement("div");
+    baslikEl.style.cssText = kutuStil + "font-weight:bold;margin-bottom:10px;text-align:center;color:var(--wood-darker)";
+    baslikEl.textContent = "Deneme oyunu bitti.";
+    const satirEl = document.createElement("div");
+    satirEl.style.cssText = "display:flex;gap:8px;align-items:stretch";
+    const kutuYap = (baslik, satirlar) => {
+      const k = document.createElement("div");
+      k.style.cssText = kutuStil + "flex:1 1 0;min-width:0;font-size:0.85rem;white-space:normal";
+      const h = document.createElement("div");
+      h.style.cssText = "font-weight:bold;margin-bottom:6px;color:var(--wood-darker)";
+      h.textContent = baslik;
+      k.appendChild(h);
+      satirlar.forEach(([a, b]) => {
+        const r = document.createElement("div");
+        r.style.cssText = "display:flex;justify-content:space-between;gap:6px;margin:3px 0";
+        const x = document.createElement("span"); x.textContent = a;
+        const y = document.createElement("b"); y.textContent = b;
+        r.append(x, y);
+        k.appendChild(r);
+      });
+      return k;
+    };
+    satirEl.append(
+      kutuYap("Puan", [["Senin puanın", puan]]),
+      kutuYap("Hesaplama", [[`Doğru sayısı: ${dogru} (×20)`, `+${dogru * 20}`], [`Yanlış sayısı: ${yanlis} (×5)`, `−${yanlis * 5}`], [`Hamle sayısı: ${hamle} (×10)`, `−${hamle * 10}`], ["Hepsi tam bonusu", bonus]])
+    );
+    const notEl = document.createElement("div");
+    notEl.style.cssText = kutuStil + "margin-top:10px;text-align:center;font-size:0.9rem";
+    notEl.textContent = "Bu oyun kaydedilmedi. Hazırsan gerçek oyuna başlayabilirsin.";
+    body.append(baslikEl, satirEl, notEl);
+    box.appendChild(body);
+    const kapat = () => { ov.remove(); $("modal-overlay").style.display = "none"; };
+    const menuyeDon = () => {
+      kapat();
+      game = null;
+      $("game-screen").style.display = "none";
+      $("menu-screen").style.display = "block";
+      bilgiGuncelle();
+    };
+    const gercek = document.createElement("button");
+    gercek.className = "big-btn";
+    gercek.textContent = "▶ Gerçek oyuna başla";
+    // Ad yazılıysa gerçek oyun doğrudan başlar; yazılmadıysa menüde ad kutusu işaretlenir
+    gercek.addEventListener("click", () => { menuyeDon(); baslat.click(); });
+    const tekrar = document.createElement("button");
+    tekrar.className = "big-btn alt-btn";
+    tekrar.textContent = "↻ Tekrar dene";
+    tekrar.addEventListener("click", () => { kapat(); denemeBaslat(); });
+    const menu = document.createElement("button");
+    menu.className = "big-btn alt-btn";
+    menu.textContent = "Menüye dön";
+    menu.addEventListener("click", menuyeDon);
+    box.append(gercek, tekrar, menu);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  }
+  const eskiFinish = finish;
+  finish = function () {
+    const g = game;
+    eskiFinish();
+    if (g && g.deneme) { denemeDialog(g); return; }
+    if (!g || g.level !== 1 || aktif === null) return;
+    const idx = aktif;
+    aktif = null;
+    const puan = g.scores()[0];
+    st.p[idx] = puan;
+    st.i = Math.max(st.i, idx + 1);
+    kaydetSt();
+    sonDialog(idx, puan, g);
+  };
+  show("home");
+})();
+
+// Sayfa içi onay kutusu: tarayıcının confirm() penceresi bloke edilen yerlerde (gömülü önizleme gibi)
+// "Menüye dön" düğmesi sessizce çalışmaz hale geliyordu.
+function mhConfirm(mesaj, tamam) {
+  const ov = document.createElement("div");
+  ov.className = "modal-overlay";
+  ov.style.display = "flex";
+  ov.style.zIndex = "9999";
+  const box = document.createElement("div");
+  box.className = "modal-box";
+  const body = document.createElement("div");
+  body.className = "modal-body";
+  body.textContent = mesaj;
+  const evet = document.createElement("button");
+  evet.className = "big-btn";
+  evet.textContent = "Evet";
+  const hayir = document.createElement("button");
+  hayir.className = "big-btn alt-btn";
+  hayir.textContent = "Vazgeç";
+  const kapat = () => ov.remove();
+  evet.addEventListener("click", () => { kapat(); tamam(); });
+  hayir.addEventListener("click", kapat);
+  box.append(body, evet, hayir);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+}
