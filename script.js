@@ -915,6 +915,12 @@ function makeStone(sym, p) {
   mark.className = "stone-mark";
   mark.textContent = playerStyle(p).mark;
   st.append(letter, mark);
+  if (sym === "N" || sym === "S") {
+    const alt = document.createElement("small");
+    alt.className = "stone-sub";
+    alt.textContent = "kutup";
+    letter.after(alt);
+  }
   return st;
 }
 

@@ -1014,3 +1014,15 @@ body { min-height: calc(100 * var(--vh)); }
 }
 
 #btn-menu{display:block;width:auto;margin:8px auto 0;padding:6px 14px;font-size:0.85rem;font-weight:bold;text-decoration:none;background:var(--paper2);color:var(--wood-darker);border:2px solid var(--wood-dark);border-radius:8px;cursor:pointer}
+
+/* N ve S işaret taşlarında harfin altında "kutup" */
+.stone-N, .stone-S { flex-direction: column; }
+.stone-sub { font-size: 0.55rem; font-weight: 700; line-height: 1; }
+.board-grid .stone .stone-sub { font-size: min(0.55rem, calc(var(--cs) * 0.17)); }
+/* Küçük (tepsideki) taşta yazı köşedeki oyuncu işaretine değmesin */
+@media (max-width: 699px) {
+  .trays .tray-item .stone-N, .trays .tray-item .stone-S { padding-bottom: 6px; }
+  .trays .tray-item .stone-N .stone-letter, .trays .tray-item .stone-S .stone-letter { line-height: 1; }
+  .trays .tray-item .stone-sub { font-size: 0.5rem; }
+  .trays .tray-item .stone-N .stone-mark, .trays .tray-item .stone-S .stone-mark { bottom: 0; line-height: 1; }
+}
