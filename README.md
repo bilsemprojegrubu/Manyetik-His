@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.16** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.17** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -18,19 +18,6 @@ Tabladaki 16 gizli madde (N-Kutbu mıknatıs, S-Kutbu mıknatıs, demir ve bakı
 | **Bakır (Cu) / Nötr** | Tepki yok | Tepki yok | Manyetik olmayan metal |
 
 İtme tepkisi yalnızca iki mıknatıs arasında oluştuğu için oyundaki en kesin veridir.
-
-## 📲 Uygulama olarak yükle (indirilebilir)
-
-Oyun, telefona ya da bilgisayara **gerçek bir uygulama gibi yüklenebilir** (PWA). Yüklenince ana ekranda/başlat menüsünde simgesi olur, tam ekran açılır ve **internetsiz de oynanır** (tek kişilik ve yapay zekâya karşı oyunlar; çevrimiçi mod ve skor tablosu için internet gerekir).
-
-| Cihaz | Nasıl yüklenir? |
-|---|---|
-| **Android (Chrome)** | Menüdeki **📲 Uygulamayı yükle** düğmesine bas (ya da ⋮ → *Uygulamayı yükle* / *Ana ekrana ekle*). |
-| **Bilgisayar (Chrome / Edge)** | Menüdeki **📲 Uygulamayı yükle** düğmesine bas (ya da adres çubuğundaki yükle simgesi ⊕). Düğme doğrudan yükleyemezse tarayıcına göre adımları gösterir. |
-| **Firefox (bilgisayar)** | Uygulama yüklemeyi desteklemez; Chrome ya da Edge ile aç. Oyun Firefox'ta da oynanır. |
-| **iPhone / iPad (Safari)** | **Paylaş** ⬆️ → **Ana Ekrana Ekle**. |
-
-Yeni sürüm yayınlandığında uygulama internet varken kendini günceller; elle bir şey yapmak gerekmez.
 
 ## 🕹️ Nasıl oynanır? (web sürümü)
 
@@ -117,6 +104,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.17** | 25 Ara 2026 | **İnternetsiz çalışma kaldırıldı:** "Uygulamayı yükle" düğmesi, çevrimdışı açılma ve çevrimdışı uyarısı yok; oyun internetten açılır. |
 | **v5.16** | 25 Ara 2026 | **Genel sıralama** (30 oyunun toplamı); 4×4'ten büyük tahtalar yatay; N ve S araçlarının altında "kutup" yazısı, fiziksel araçtaki gibi iki renkli piyonlar (araç rengi ayarı kaldırıldı); telefonda tek satır araç/taş alanı ve sabit tahta boyutu; yeni düğme renkleri; güncellenen bilgi kartları ve kurallar. |
 | **v5.15** | 24 Ara 2026 | **Yeni ana sayfa:** Tekli Oyun ve Çoklu Oyun seçimi; Tekli 10 seviye (her seviyede 3 araç çifti, toplam 30 oyun), Çoklu'da 2×4 – 10×4 tahta ve 2–6 oyuncu; ekrana sığdırma düzeltmeleri. |
 | **v5.14** | 20 Ara 2026 | **Ekran düzeni:** "Tespit taşları" yerine "İşaret taşları"; test araçları üstte, işaret taşları altta; oyun açıklaması ⓘ düğmesinin içinde (ekranda yer kaplamaz); nötr taş her yerde "Cu/Al"; oyuncu taşları kırmızı, mavi ve gri olmayan renklerde (araç renkleriyle karışmaz). |
@@ -153,9 +141,8 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | [`style.css`](style.css) | Ahşap tema, taşlar, piyonlar ve animasyonlar |
 | [`script.js`](script.js) | Oyun mantığı, yapay zekâ, blöf ve skor tablosu |
 | [`cards.js`](cards.js) | Bilgi kartlarının içeriği |
-| [`manifest.webmanifest`](manifest.webmanifest) | Uygulama bilgileri (ad, ikon, renkler) |
-| [`sw.js`](sw.js) | Çevrimdışı çalışmayı ve güncellemeyi sağlar (service worker) |
-| [`pwa.js`](pwa.js) | "Uygulamayı yükle" düğmesi ve çevrimdışı uyarısı |
+| [`sw.js`](sw.js) | Eski çevrimdışı önbelleği temizleyip kendini kaldırır |
+| [`pwa.js`](pwa.js) | Masaüstü kısayolu düğmesi |
 | [`icon.svg`](icon.svg), [`icons/`](icons/) | Uygulama ikonları |
 | [`gecmis.js`](gecmis.js) | Oyun geçmişi (localStorage) ve analiz ekranı |
 | [`settings.js`](settings.js) | Ayarlar ekranı: tema, taş/araç renkleri, alüminyum seçeneği |
@@ -169,7 +156,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | [`manyetik_his.py`](manyetik_his.py) | Eski masaüstü sürümü (v1, Tkinter) |
 | `README.md` | Bu tanıtım sayfası |
 
-> **Güncelleme notu:** Her yeni sürümde şu iki yer aynı numarayla artırılmalı: `index.html` içindeki dosya bağlantılarındaki `?v=` numarası (ve menüdeki sürüm yazısı) ile `sw.js` içindeki `SURUM`. Böylece telefon ve tarayıcılar eski dosyaları önbellekten göstermez.
+> **Güncelleme notu:** Her yeni sürümde `index.html` içindeki dosya bağlantılarındaki `?v=` numarası ve menüdeki sürüm yazısı birlikte artırılmalı. Böylece tarayıcılar eski dosyaları göstermez.
 
 ---
 
