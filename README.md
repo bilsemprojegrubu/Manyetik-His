@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.19** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.20** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -104,6 +104,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.20** | 25 Ara 2026 | İkonda piyonların üstünde N, S, Fe yazıları. |
 | **v5.19** | 25 Ara 2026 | Yeni ikon: taş ve piyonlardan oluşan **M** harfi; logodaki piyonlarda N, S, Fe yazıları. |
 | **v5.18** | 25 Ara 2026 | N ve S işaret taşlarında harfin altında küçük "kutup" yazısı. |
 | **v5.17** | 25 Ara 2026 | **İnternetsiz çalışma kaldırıldı:** "Uygulamayı yükle" düğmesi, çevrimdışı açılma ve çevrimdışı uyarısı yok; oyun internetten açılır. |
