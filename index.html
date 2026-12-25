@@ -8,18 +8,9 @@
 <meta name="theme-color" content="#8a5a2b">
 <meta name="description" content="Görünmeyen manyetik kuvvetleri oyunla öğreten mantık ve hafıza oyunu.">
 
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Manyetik-His">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>
-// Tarayıcının "yüklenebilir" sinyalini sayfa açılır açılmaz yakala (pwa.js sonra kullanır)
-window.__bip = null;
-window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
-</script>
-<link rel="stylesheet" href="style.css?v=5.16">
+<link rel="stylesheet" href="style.css?v=5.17">
 
 </head>
 <body>
@@ -35,7 +26,6 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
     <button class="big-btn home-btn" id="btn-home-tekli"><span class="ic">🎯</span>TEKLİ OYUN</button>
     <button class="big-btn home-btn" id="btn-home-coklu"><span class="ic">👥</span>ÇOKLU OYUN</button>
     </div>
-  <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle (internetsiz de açılır)</button>
   <button class="big-btn alt-btn" id="btn-shortcut" style="display:none">🖥 Masaüstüne kısayol indir</button>
   </div>
 
@@ -89,8 +79,7 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
   </div>
 
-  <div id="offline-note" class="offline-note" style="display:none">📴 Çevrimdışısın. Tek kişilik ve yapay zekâ oyunları çalışır; çevrimiçi mod ve skor tablosu için internet gerekir.</div>
-  <div class="version">v5.16</div>
+  <div class="version">v5.17</div>
 </div>
 
 <div id="settings-screen" class="screen" style="display:none">
@@ -178,17 +167,17 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
 </div>
 
-<script src="cards.js?v=5.16"></script>
-<script src="vendor/supabase.js?v=5.16"></script>
-<script src="ses.js?v=5.16"></script>
-<script src="script.js?v=5.16"></script>
-<script src="konus.js?v=5.16"></script>
-<script src="settings.js?v=5.16"></script>
-<script src="gecmis.js?v=5.16"></script>
-<script src="yardim.js?v=5.16"></script>
-<script src="online.js?v=5.16"></script>
-<script src="pwa.js?v=5.16"></script>
-<script src="anasayfa.js?v=5.16"></script>
-<script src="sigdir.js?v=5.16"></script>
+<script src="cards.js?v=5.17"></script>
+<script src="vendor/supabase.js?v=5.17"></script>
+<script src="ses.js?v=5.17"></script>
+<script src="script.js?v=5.17"></script>
+<script src="konus.js?v=5.17"></script>
+<script src="settings.js?v=5.17"></script>
+<script src="gecmis.js?v=5.17"></script>
+<script src="yardim.js?v=5.17"></script>
+<script src="online.js?v=5.17"></script>
+<script src="pwa.js?v=5.17"></script>
+<script src="anasayfa.js?v=5.17"></script>
+<script src="sigdir.js?v=5.17"></script>
 </body>
 </html>
