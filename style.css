@@ -672,6 +672,9 @@ body {
 .ol-trow.me { background: rgba(255, 224, 138, 0.55); border-radius: 6px; }
 
 
+/* ---------- Uygulama olarak yükle ---------- */
+.install-btn { margin-top: 14px; }
+
 /* ---------- Ayarlar ---------- */
 #settings-screen { max-width: 560px; margin: 0 auto; text-align: center; }
 #settings-screen h1 { color: var(--title); }
@@ -989,8 +992,8 @@ body { min-height: calc(100 * var(--vh)); }
 /* Tekli: biraz daha sıcak tuğla kırmızısı (uyarı kırmızısından ayrışır) */
 #btn-home-tekli { background-color: #c9402f; border-color: #8a2a1c; box-shadow: 0 4px 0 #8a2a1c, 0 6px 10px rgba(110, 35, 20, 0.35); }
 /* İkincil işlemler: krem zemin, kahverengi çerçeve (ana düğmelerle yarışmaz) */
-#btn-shortcut { color: #5a3515; text-shadow: none; background: #e6c88f; background-image: none; border: 2px solid #8a5a2b; box-shadow: 0 3px 0 #8a5a2b, 0 5px 8px rgba(80, 45, 10, 0.2); }
-#btn-shortcut:hover { background: #ecd3a0; }
+.install-btn, #btn-shortcut { color: #5a3515; text-shadow: none; background: #e6c88f; background-image: none; border: 2px solid #8a5a2b; box-shadow: 0 3px 0 #8a5a2b, 0 5px 8px rgba(80, 45, 10, 0.2); }
+.install-btn:hover, #btn-shortcut:hover { background: #ecd3a0; }
 
 /* ===== Çoklu sayfası renkleri ===== */
 /* Seçili seçenek: Çoklu'nun mavisi (yeşil yalnızca "ilerle" düğmelerinde) */

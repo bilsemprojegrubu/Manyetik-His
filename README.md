@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.21** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.22** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -18,6 +18,16 @@ Tabladaki 16 gizli madde (N-Kutbu mıknatıs, S-Kutbu mıknatıs, demir ve bakı
 | **Bakır (Cu) / Nötr** | Tepki yok | Tepki yok | Manyetik olmayan metal |
 
 İtme tepkisi yalnızca iki mıknatıs arasında oluştuğu için oyundaki en kesin veridir.
+
+## 📲 Uygulama olarak yükle
+
+Oyun telefona ya da bilgisayara **uygulama gibi eklenebilir**: ana ekranda, masaüstünde ya da başlat menüsünde simgesi olur ve tam ekran açılır. Açmak için internet gerekir.
+
+| Cihaz | Nasıl yüklenir? |
+|---|---|
+| **Android (Chrome)** | Menüdeki **📲 Uygulamayı yükle** düğmesine bas (ya da ⋮ → *Uygulamayı yükle* / *Ana ekrana ekle*). |
+| **Bilgisayar (Chrome / Edge)** | **📲 Uygulamayı yükle** düğmesine bas; istersen **🖥 Masaüstüne kısayol indir** ile bir kısayol dosyası al. |
+| **iPhone / iPad (Safari)** | **Paylaş** ⬆️ → **Ana Ekrana Ekle**. |
 
 ## 🕹️ Nasıl oynanır? (web sürümü)
 
@@ -104,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.22** | 25 Ara 2026 | **Uygulamayı yükle** düğmesi geri geldi (telefon ve bilgisayar); çevrimdışı çalışma yine yok. |
 | **v5.21** | 25 Ara 2026 | İkonda M ile birlikte "Manyetik-His" yazısının tamamı. |
 | **v5.20** | 25 Ara 2026 | İkonda piyonların üstünde N, S, Fe yazıları. |
 | **v5.19** | 25 Ara 2026 | Yeni ikon: taş ve piyonlardan oluşan **M** harfi; logodaki piyonlarda N, S, Fe yazıları. |
@@ -145,8 +156,9 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | [`style.css`](style.css) | Ahşap tema, taşlar, piyonlar ve animasyonlar |
 | [`script.js`](script.js) | Oyun mantığı, yapay zekâ, blöf ve skor tablosu |
 | [`cards.js`](cards.js) | Bilgi kartlarının içeriği |
-| [`sw.js`](sw.js) | Eski çevrimdışı önbelleği temizleyip kendini kaldırır |
-| [`pwa.js`](pwa.js) | Masaüstü kısayolu düğmesi |
+| [`sw.js`](sw.js) | Uygulamanın yüklenebilmesi için; hiçbir şeyi önbelleğe almaz |
+| [`pwa.js`](pwa.js) | "Uygulamayı yükle" ve masaüstü kısayolu düğmeleri |
+| [`manifest.webmanifest`](manifest.webmanifest) | Uygulama bilgileri (ad, ikon, renkler) |
 | [`icon.svg`](icon.svg), [`icons/`](icons/) | Uygulama ikonları |
 | [`gecmis.js`](gecmis.js) | Oyun geçmişi (localStorage) ve analiz ekranı |
 | [`settings.js`](settings.js) | Ayarlar ekranı: tema, taş/araç renkleri, alüminyum seçeneği |
