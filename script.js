@@ -697,7 +697,8 @@ function showRulesText() {
     " • Sırası gelen bir araç seçip bir kareyi test eder (zorunlu); herkes tepkiyi izler.\n" +
     " • Emin olan kendi taşını koyar; ilk taş kareyi kilitler. Doğru +10, yanlış −10.\n" +
     " • Taş koymayan pas der. Art arda iki tam tur pas gelirse zorunlu tespit turu başlar: test yok, herkes taş koyar. Tüm kareler dolunca oyun biter.\n\n" +
-    "BLÖF MODU: Test eden tepkiyi gizlice görür, sonra doğruyu ya da başka bir tepkiyi açıklar. Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa +10 (blöfçü −10), haksız çıkarsa −10.");
+    "BLÖF MODU: Test eden tepkiyi gizlice görür, sonra doğruyu ya da başka bir tepkiyi açıklar. Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa +10 (blöfçü −10), haksız çıkarsa −10.\n\n" +
+    "📲 Uygulama olarak yükle: Chrome/Edge'de menüdeki \"Uygulamayı yükle\" düğmesine bas; iPhone'da Safari'de Paylaş > Ana Ekrana Ekle. Açmak için internet gerekir.");
 }
 document.getElementById("btn-menu").addEventListener("click", () => {
   if (game && game.remote) { remoteLeaveGame(); return; }

@@ -8,9 +8,18 @@
 <meta name="theme-color" content="#8a5a2b">
 <meta name="description" content="Görünmeyen manyetik kuvvetleri oyunla öğreten mantık ve hafıza oyunu.">
 
-<link rel="icon" href="icons/m-ikon.png?v=5.21" type="image/png">
-<link rel="apple-touch-icon" href="icons/m-ikon.png?v=5.21">
-<link rel="stylesheet" href="style.css?v=5.21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/m-ikon.png?v=5.22" type="image/png">
+<link rel="apple-touch-icon" href="icons/m-ikon.png?v=5.22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Manyetik-His">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// Tarayıcının "yüklenebilir" sinyalini sayfa açılır açılmaz yakala (pwa.js sonra kullanır)
+window.__bip = null;
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
+</script>
+<link rel="stylesheet" href="style.css?v=5.22">
 
 </head>
 <body>
@@ -18,7 +27,7 @@
 <button id="btn-sound" class="sound-btn" type="button" aria-label="Sesi kapat" title="Sesi kapat">🔊</button>
 
 <div id="menu-screen" class="screen">
-  <h1 class="logo-h1"><img src="icons/logo.png?v=5.21" alt="MANYETİK-HİS" class="logo-img" draggable="false"></h1>
+  <h1 class="logo-h1"><img src="icons/logo.png?v=5.22" alt="MANYETİK-HİS" class="logo-img" draggable="false"></h1>
   <h2>Kutupların Savaşı</h2>
 
   <div id="home-panel">
@@ -26,6 +35,7 @@
     <button class="big-btn home-btn" id="btn-home-tekli"><span class="ic">🎯</span>TEKLİ OYUN</button>
     <button class="big-btn home-btn" id="btn-home-coklu"><span class="ic">👥</span>ÇOKLU OYUN</button>
     </div>
+  <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle</button>
   <button class="big-btn alt-btn" id="btn-shortcut" style="display:none">🖥 Masaüstüne kısayol indir</button>
   </div>
 
@@ -79,7 +89,7 @@
   </div>
   </div>
 
-  <div class="version">v5.21</div>
+  <div class="version">v5.22</div>
 </div>
 
 <div id="settings-screen" class="screen" style="display:none">
@@ -167,17 +177,17 @@
   </div>
 </div>
 
-<script src="cards.js?v=5.21"></script>
-<script src="vendor/supabase.js?v=5.21"></script>
-<script src="ses.js?v=5.21"></script>
-<script src="script.js?v=5.21"></script>
-<script src="konus.js?v=5.21"></script>
-<script src="settings.js?v=5.21"></script>
-<script src="gecmis.js?v=5.21"></script>
-<script src="yardim.js?v=5.21"></script>
-<script src="online.js?v=5.21"></script>
-<script src="pwa.js?v=5.21"></script>
-<script src="anasayfa.js?v=5.21"></script>
-<script src="sigdir.js?v=5.21"></script>
+<script src="cards.js?v=5.22"></script>
+<script src="vendor/supabase.js?v=5.22"></script>
+<script src="ses.js?v=5.22"></script>
+<script src="script.js?v=5.22"></script>
+<script src="konus.js?v=5.22"></script>
+<script src="settings.js?v=5.22"></script>
+<script src="gecmis.js?v=5.22"></script>
+<script src="yardim.js?v=5.22"></script>
+<script src="online.js?v=5.22"></script>
+<script src="pwa.js?v=5.22"></script>
+<script src="anasayfa.js?v=5.22"></script>
+<script src="sigdir.js?v=5.22"></script>
 </body>
 </html>
