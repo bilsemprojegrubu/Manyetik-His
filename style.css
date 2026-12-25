@@ -202,7 +202,7 @@ body {
 /* Oyulmuş kuyu gibi kareler */
 .cell {
   position: relative;
-  border-radius: 8px;
+  border-radius: min(8px, 14%); /* küçük karede de kare kalsın */
   background-color: var(--well);
   background-image: repeating-linear-gradient(90deg, rgba(150, 100, 50, 0.12) 0 2px, transparent 2px 8px);
   box-shadow: inset 0 3px 6px rgba(70, 38, 10, 0.55), inset 0 -1px 0 rgba(255, 240, 210, 0.5);
@@ -248,7 +248,7 @@ body {
   position: relative;
   width: var(--sz);
   aspect-ratio: 1;
-  border-radius: 7px;
+  border-radius: 14%; /* boyuta göre: küçülünce daireye dönmesin */
   color: #fff;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%),
@@ -287,13 +287,17 @@ body {
 .pawn {
   --pt: #9aa4ad;
   --pt2: #5d6770;
+  --pb: var(--pt);
+  --pb2: var(--pt2);
   width: 46px;
   height: 66px;
   pointer-events: none;
 }
-.pawn-N { --pt: var(--pawn-N); --pt2: var(--pawn-N2); }
-.pawn-Fe { --pt: var(--pawn-Fe); --pt2: var(--pawn-Fe2); }
-.pawn-S { --pt: var(--pawn-S); --pt2: var(--pawn-S2); }
+/* Fiziksel araçta olduğu gibi: alt (kareye değen) yüz aracın kutbu, üst yüz karşıt kutup.
+   N aracı: altı kırmızı, üstü mavi · S aracı: altı mavi, üstü kırmızı · Demir: gri */
+.pawn-N { --pt: var(--pawn-S); --pt2: var(--pawn-S2); --pb: var(--pawn-N); --pb2: var(--pawn-N2); }
+.pawn-S { --pt: var(--pawn-N); --pt2: var(--pawn-N2); --pb: var(--pawn-S); --pb2: var(--pawn-S2); }
+.pawn-Fe { --pt: var(--pawn-Fe); --pt2: var(--pawn-Fe2); --pb: var(--pawn-Fe); --pb2: var(--pawn-Fe2); }
 .pawn-fig {
   width: 100%;
   height: 100%;
@@ -304,33 +308,36 @@ body {
   filter: drop-shadow(0 4px 3px rgba(40, 20, 0, 0.4));
 }
 .p-head {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), linear-gradient(160deg, var(--pt), var(--pt2));
 }
 .p-body {
   width: 26px;
-  height: 26px;
+  height: 22px;
   margin-top: -2px;
   clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
   background: linear-gradient(90deg, var(--pt2), var(--pt) 45%, var(--pt2));
-  color: #fff;
-  font-size: 0.6rem;
-  font-weight: 900;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 3px;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 }
+/* Harf, aracın kutbunu gösteren alt yüzde durur (kutupla aynı renk) */
 .p-base {
-  width: 36px;
-  height: 12px;
+  width: 40px;
+  height: 22px;
   border-radius: 3px;
-  background: linear-gradient(180deg, var(--pt), var(--pt2));
+  background: linear-gradient(180deg, var(--pb), var(--pb2));
   border: 1px solid rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  flex-direction: column;
 }
+.p-base small { font-size: 0.55rem; font-weight: 700; line-height: 1; margin-top: 1px; }
 .pawn.flying {
   position: absolute;
   z-index: 60;
@@ -893,4 +900,120 @@ body { min-height: calc(100 * var(--vh)); }
 .sk-ben td { background: #ffe9a8; font-weight: bold; }
 .sk-bos { text-align: center; font-size: 0.8rem; margin: 6px 0; white-space: normal; }
 
-/* Ana menü düğmesi (ana sayfa) */#btn-menu{display:block;width:auto;margin:8px auto 0;padding:6px 14px;font-size:0.85rem;font-weight:bold;text-decoration:none;background:var(--paper2);color:var(--wood-darker);border:2px solid var(--wood-dark);border-radius:8px;cursor:pointer}
+/* Küçük ekranda kareler ve taşlar kare kalır, ince kenarlık */
+@media (max-width: 699px) {
+  .board-grid .cell { border-radius: 14%; }
+  .board-grid .stone { border-width: 1px; border-radius: 14%; }
+}
+
+/* Tahtadaki taşlar: kare boyuna göre ölçeklenir, her boyutta kare kalır */
+.board-grid .stone {
+  width: calc(var(--cs) * 0.66);
+  height: calc(var(--cs) * 0.66);
+  min-width: 0; min-height: 0;
+  aspect-ratio: auto;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.board-grid .stone .stone-letter { font-size: min(1.35rem, calc(var(--cs) * 0.38)); line-height: 1; }
+.board-grid .stone .stone-letter.long { font-size: min(0.95rem, calc(var(--cs) * 0.26)); }
+.board-grid .stone .stone-mark { font-size: min(0.55rem, calc(var(--cs) * 0.2)); right: 2px; bottom: 0; line-height: 1; }
+
+/* Telefon: ses düğmesi küçülür ve tahtanın üstüne binmez */
+@media (max-width: 699px) {
+  .sound-btn { width: 32px; height: 32px; font-size: 1rem; top: 4px; right: 4px; }
+  #game-screen { padding-top: calc(var(--pad-y) + 30px); }
+}
+
+/* Telefon yatay: kalabalık panelde birkaç piksel taşmayı önle */
+@media (max-height: 420px) {
+  #game-screen { --pad-y: 3px; }
+  .side-panel .box { margin-bottom: 3px; }
+  .lbl-score { margin: 1px 0; line-height: 1.15; }
+}
+
+/* ===== Telefon: araçlar ve taşlar tek satırda, orantılı; tahta mümkün olduğunca büyük ===== */
+.trays { display: block; }
+@media (max-width: 699px) {
+  .trays { display: flex; gap: 6px; align-items: stretch; margin-bottom: 4px; }
+  .trays .box { margin-bottom: 0; padding: 3px 5px; min-width: 0; }
+  .trays .box:first-child { flex: 0 0 auto; }
+  .trays .box:last-child { flex: 1 1 0; }
+  .trays .box-title { font-size: 0.7rem; margin-bottom: 1px; white-space: nowrap; }
+  .trays .tray { gap: 2px; justify-content: space-around; }
+  .trays .tray-item { padding: 1px 2px; gap: 1px; min-width: 0; }
+  .trays .tool-item { min-width: 0; }
+  .trays .tool-item .tray-count { display: none; }   /* peşin adı: piyonun üstünde N / S / Fe yazıyor */
+  .trays .tray-item .pawn { zoom: 0.8; transform: none; margin: 0; }
+  .trays .tray-item .stone { --sz: 38px; width: 38px; }
+  .trays .tray-item .stone-letter { font-size: 0.95rem; }
+  .trays .tray-item .stone-letter.long { font-size: 0.7rem; }
+  .trays .tray-count { font-size: 0.62rem; max-width: 56px; }
+  .board-grid {
+    --cs: calc(var(--shrink, 1) * min(var(--cs-max),
+      calc((100vw - 2 * var(--pad-x) - 14px - 6px - 22px - var(--n) * var(--gap)) / var(--n)),
+      calc((58 * var(--vh) - 14px - 24px - var(--r) * var(--gap)) / var(--r))));
+  }
+}
+
+/* Oyun geçişi: "Sonraki oyun" yeşil (ana sayfadaki Oyuna başla ile aynı renk) */
+.go-btn { color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.3); background: linear-gradient(#3fc46a, #1f9d4a); border: 2px solid #17803b; box-shadow: 0 4px 0 #11602c, 0 0 12px rgba(46, 204, 113, 0.45); }
+.go-btn:active { box-shadow: 0 1px 0 #11602c; }
+
+/* "Geri dön" düğmeleri: sakin gri-mavi (Ayarlar düğmesiyle aynı aile), yeşil "ilerle" düğmesinden ayrışır */
+.back-btn, .big-btn[data-back], #btn-settings-back, #btn-history-back, #btn-help-back, #btn-cards-back, #btn-online-back,
+#btn-menu, #btn-coklu-modes {
+  color: #fff !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  background: #6b7a8a !important;
+  background-image: none !important;
+  border: 2px solid #46525f !important;
+  box-shadow: 0 3px 0 #46525f, 0 5px 8px rgba(40, 50, 60, 0.3) !important;
+  border-radius: 10px;
+  text-decoration: none !important;
+}
+.back-btn:active, #btn-menu:active, #btn-coklu-modes:active { box-shadow: 0 1px 0 #46525f !important; transform: translateY(2px); }
+#btn-coklu-modes { display: block; width: auto; margin: 8px auto 0; padding: 8px 16px; font: inherit; font-weight: bold; cursor: pointer; }
+@media (max-width: 699px) { #btn-menu { padding: 5px 14px !important; margin: 2px auto 0 !important; font-size: 0.85rem; } }
+#btn-coklu-modes { padding: 4px 14px; margin: 4px auto 0; font-size: 0.85rem; }
+
+/* "Baştan başla": ilerlemeyi siler → krem zemin, kırmızı (tuğla) çerçeve ve yazı */
+.sifirla-btn { color: #a8201a; background: #e6c88f; background-image: none; border: 2px solid #b3261e; text-shadow: none; box-shadow: 0 3px 0 #8c1c16, 0 5px 8px rgba(120, 30, 20, 0.2); }
+.sifirla-btn:hover { background: #ecd3a0; }
+.sifirla-btn:active { box-shadow: 0 1px 0 #8c1c16; }
+/* "Deneme oyunu": isteğe bağlı → krem zemin, turuncu çerçeve ve yazı */
+.deneme-btn, .deneme-btn.deneme-soluk { color: #9a4a00; background: #e6c88f; background-image: none; border: 2px solid #e8831a; text-shadow: none; box-shadow: 0 3px 0 #b85a00, 0 5px 8px rgba(120, 60, 0, 0.2); opacity: 1; }
+.deneme-btn:hover { background: #ecd3a0; }
+.deneme-btn:active { box-shadow: 0 1px 0 #b85a00; }
+.deneme-btn.deneme-soluk { padding: 8px; font-size: 0.85rem; opacity: 0.9; }
+
+/* Ana sayfa: simgeler beyaz yuvarlak zeminde (mavi üstünde kaybolmasın) */
+.home-btn .ic { display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; margin-right: 8px; border-radius: 50%; background: #fff; font-size: 0.95em; line-height: 1; text-shadow: none; vertical-align: middle; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+/* Tekli: biraz daha sıcak tuğla kırmızısı (uyarı kırmızısından ayrışır) */
+#btn-home-tekli { background-color: #c9402f; border-color: #8a2a1c; box-shadow: 0 4px 0 #8a2a1c, 0 6px 10px rgba(110, 35, 20, 0.35); }
+/* İkincil işlemler: krem zemin, kahverengi çerçeve (ana düğmelerle yarışmaz) */
+.install-btn, #btn-shortcut { color: #5a3515; text-shadow: none; background: #e6c88f; background-image: none; border: 2px solid #8a5a2b; box-shadow: 0 3px 0 #8a5a2b, 0 5px 8px rgba(80, 45, 10, 0.2); }
+.install-btn:hover, #btn-shortcut:hover { background: #ecd3a0; }
+
+/* ===== Çoklu sayfası renkleri ===== */
+/* Seçili seçenek: Çoklu'nun mavisi (yeşil yalnızca "ilerle" düğmelerinde) */
+.opt-btn.on { color: #fff; background: #1e6fd9; border-color: #13478f; box-shadow: 0 2px 0 #13478f; }
+/* Çevrimiçi kutusu: koyu turkuaz */
+#btn-online { background-color: #0f8b8d; border-color: #0a5f61; box-shadow: 0 4px 0 #0a5f61, 0 6px 10px rgba(10, 70, 70, 0.35); }
+/* Üstteki dört bilgi düğmesi: sakin krem, mod kutuları öne çıksın */
+#btn-help, #btn-cards, #btn-settings, #btn-history { color: #5a3515; text-shadow: none; background: #e6c88f; background-image: none; border: 2px solid #8a5a2b; box-shadow: 0 3px 0 #8a5a2b, 0 5px 8px rgba(80, 45, 10, 0.2); }
+#btn-help:hover, #btn-cards:hover, #btn-settings:hover, #btn-history:hover { background: #ecd3a0; filter: none; }
+/* "Oyun türünü değiştir": Ana sayfaya dön ile aynı genişlikte */
+#btn-coklu-modes { width: 100%; padding: 12px; margin: 8px 0; font-size: 1rem; }
+/* Mod kutularındaki simgeler beyaz yuvarlak zeminde (mavide 👥 kaybolmasın) */
+.mode-box .mb-ico { display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.3); text-shadow: none; }
+
+/* Çoklu oyun (dikey telefon): panel içeriği (test sonucu, Pas düğmesi) çıkınca düzen değişmesin, tahta küçülmesin */
+@media (max-width: 699px) and (min-height: 561px) {
+  #game-screen.yer-ayir .lbl-msg:empty { display: block; visibility: hidden; }
+  #game-screen.yer-ayir .lbl-msg { min-height: 3.1em; box-sizing: border-box; }
+  #game-screen.yer-ayir #action-panel { min-height: 54px; }
+  #game-screen.yer-ayir.yer-bluf #action-panel { min-height: 132px; }
+}
+
+#btn-menu{display:block;width:auto;margin:8px auto 0;padding:6px 14px;font-size:0.85rem;font-weight:bold;text-decoration:none;background:var(--paper2);color:var(--wood-darker);border:2px solid var(--wood-dark);border-radius:8px;cursor:pointer}

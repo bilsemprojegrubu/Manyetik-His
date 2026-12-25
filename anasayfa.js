@@ -148,7 +148,7 @@
   info.className = "menu-note";
   const sifirla = document.createElement("button");
   sifirla.type = "button";
-  sifirla.className = "big-btn alt-btn";
+  sifirla.className = "big-btn alt-btn sifirla-btn";
   sifirla.textContent = "↺ Baştan başla";
   const denemeBtn = document.createElement("button");
   denemeBtn.type = "button";
@@ -213,7 +213,7 @@
   });
   sifirla.addEventListener("click", () => {
     if (!adAl()) return;
-    mhConfirm("İlerleme silinip Seviye 1 · N–S oyunundan başlansın mı?", () => { st = { i: 0, p: [] }; kaydetSt(); bilgiGuncelle(); oyunBaslat(0); });
+    mhConfirm("İlerleme silinip Seviye 1 · N–S oyunundan başlansın mı?", () => { st = { i: 0, p: [] }; kaydetSt(); bilgiGuncelle(); oyunBaslat(0); }, "Evet, baştan başla");
   });
   $("btn-home-tekli").addEventListener("click", bilgiGuncelle);
   bilgiGuncelle();
@@ -289,18 +289,38 @@
     }
      if (seviyeSatir) { const sk = kutuYap("Seviye skoru", seviyeSatir); sk.style.marginTop = "10px"; body.appendChild(sk); }
     if (ek.trim()) { const e = document.createElement("div"); e.style.cssText = "margin-top:10px;text-align:center;font-weight:bold;background:var(--paper2);border:2px solid var(--wood-dark);border-radius:8px;padding:8px"; e.textContent = ek.trim(); body.appendChild(e); }
+    if (!sonraki) {
+      // Son oyun: 30 oyunun genel toplamı ve genel sıra
+      const gk = document.createElement("div");
+      gk.style.cssText = "margin-top:10px;text-align:center;font-weight:bold;background:#ffe9a8;border:2px solid #c98a00;border-radius:8px;padding:8px;color:#5a3b00;white-space:pre-line";
+      gk.textContent = "Genel toplam hesaplanıyor…";
+      body.appendChild(gk);
+      const genelOzet = async () => {
+        const tum = await skorHepsiCek();
+        const liste = skorListele(tum, true, 0);
+        const i = liste.findIndex((o) => String(o.ad).trim().toLocaleLowerCase("tr") === akt);
+        if (i < 0) throw new Error("oyuncu yok");
+        return { toplam: liste[i].puan, oynanan: liste[i].oynanan, sira: i + 1, n: liste.length };
+      };
+      Promise.race([genelOzet(), new Promise((_, r) => setTimeout(() => r(new Error("zaman")), 4000))]).then((r) => {
+        gk.textContent = `🏆 Genel toplam: ${r.toplam} puan (${r.oynanan}/30 oyun)\n` + (r.sira === 1 && r.n > 1 ? "🥇 Genel sıralamada birincisin!" : `Genel sıran: ${r.sira}. / ${r.n} oyuncu`);
+      }).catch(() => {
+        const top = (st.p || []).reduce((a, b) => a + (b || 0), 0);
+        gk.textContent = `🏆 Genel toplam: ${top} puan (bu cihazda kayıtlı puanlara göre)`;
+      });
+    }
     box.appendChild(body);
     const kapat = () => { ov.remove(); $("modal-overlay").style.display = "none"; };
     if (sonraki) {
       const n = document.createElement("button");
-      n.className = "big-btn";
+      n.className = "big-btn go-btn";
       n.style.whiteSpace = "pre-line";
       n.textContent = `▶ Sonraki oyun\nSeviye ${sonraki.sev}\n${CIFTLER[sonraki.pair]}`;
       n.addEventListener("click", () => { kapat(); oyunBaslat(idx + 1); });
       box.appendChild(n);
     }
     const d = document.createElement("button");
-    d.className = "big-btn alt-btn";
+    d.className = "big-btn alt-btn back-btn";
     d.textContent = "Menüye dön";
     d.addEventListener("click", () => {
       kapat();
@@ -384,7 +404,7 @@
     tekrar.textContent = "↻ Tekrar dene";
     tekrar.addEventListener("click", () => { kapat(); denemeBaslat(); });
     const menu = document.createElement("button");
-    menu.className = "big-btn alt-btn";
+    menu.className = "big-btn alt-btn back-btn";
     menu.textContent = "Menüye dön";
     menu.addEventListener("click", menuyeDon);
     box.append(gercek, tekrar, menu);
@@ -410,7 +430,7 @@
 
 // Sayfa içi onay kutusu: tarayıcının confirm() penceresi bloke edilen yerlerde (gömülü önizleme gibi)
 // "Menüye dön" düğmesi sessizce çalışmaz hale geliyordu.
-function mhConfirm(mesaj, tamam) {
+function mhConfirm(mesaj, tamam, evetMetin) {
   const ov = document.createElement("div");
   ov.className = "modal-overlay";
   ov.style.display = "flex";
@@ -420,16 +440,17 @@ function mhConfirm(mesaj, tamam) {
   const body = document.createElement("div");
   body.className = "modal-body";
   body.textContent = mesaj;
+  // Güvenli seçenek (vazgeç) üstte ve yeşil; geri alınamayan seçenek (evet) altta, kırmızı çerçeveli
   const evet = document.createElement("button");
-  evet.className = "big-btn";
-  evet.textContent = "Evet";
+  evet.className = "big-btn alt-btn sifirla-btn";
+  evet.textContent = evetMetin || "Evet";
   const hayir = document.createElement("button");
-  hayir.className = "big-btn alt-btn";
+  hayir.className = "big-btn go-btn";
   hayir.textContent = "Vazgeç";
   const kapat = () => ov.remove();
   evet.addEventListener("click", () => { kapat(); tamam(); });
   hayir.addEventListener("click", kapat);
-  box.append(body, evet, hayir);
+  box.append(body, hayir, evet);
   ov.appendChild(box);
   document.body.appendChild(ov);
 }
