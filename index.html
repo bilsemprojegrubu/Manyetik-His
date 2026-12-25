@@ -19,7 +19,7 @@
 window.__bip = null;
 window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
 </script>
-<link rel="stylesheet" href="style.css?v=5.15">
+<link rel="stylesheet" href="style.css?v=5.16">
 
 </head>
 <body>
@@ -32,8 +32,8 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
 
   <div id="home-panel">
     <div class="home-row">
-    <button class="big-btn home-btn" id="btn-home-tekli">🎯 TEKLİ OYUN</button>
-    <button class="big-btn home-btn" id="btn-home-coklu">👥 ÇOKLU OYUN</button>
+    <button class="big-btn home-btn" id="btn-home-tekli"><span class="ic">🎯</span>TEKLİ OYUN</button>
+    <button class="big-btn home-btn" id="btn-home-coklu"><span class="ic">👥</span>ÇOKLU OYUN</button>
     </div>
   <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle (internetsiz de açılır)</button>
   <button class="big-btn alt-btn" id="btn-shortcut" style="display:none">🖥 Masaüstüne kısayol indir</button>
@@ -90,7 +90,7 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
 
   <div id="offline-note" class="offline-note" style="display:none">📴 Çevrimdışısın. Tek kişilik ve yapay zekâ oyunları çalışır; çevrimiçi mod ve skor tablosu için internet gerekir.</div>
-  <div class="version">v5.15</div>
+  <div class="version">v5.16</div>
 </div>
 
 <div id="settings-screen" class="screen" style="display:none">
@@ -147,13 +147,15 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
       <div id="lbl-msg" class="lbl-msg"></div>
       <div id="action-panel" class="action-panel"></div>
 
-      <div class="box">
-        <div class="box-title">Test araçları</div>
-        <div id="tool-tray" class="tray"></div>
-      </div>
-      <div class="box">
-        <div class="box-title">İşaret taşları <span class="hint">(sürükle ya da seç, sonra kareye dokun)</span></div>
-        <div id="stone-tray" class="tray"></div>
+      <div class="trays">
+        <div class="box">
+          <div class="box-title">Test araçları</div>
+          <div id="tool-tray" class="tray"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">İşaret taşları <span class="hint">(sürükle ya da seç, sonra kareye dokun)</span></div>
+          <div id="stone-tray" class="tray"></div>
+        </div>
       </div>
 
       <label class="chk-row">
@@ -176,17 +178,17 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
 </div>
 
-<script src="cards.js?v=5.15"></script>
-<script src="vendor/supabase.js?v=5.15"></script>
-<script src="ses.js?v=5.15"></script>
-<script src="script.js?v=5.15"></script>
-<script src="konus.js?v=5.15"></script>
-<script src="settings.js?v=5.15"></script>
-<script src="gecmis.js?v=5.15"></script>
-<script src="yardim.js?v=5.15"></script>
-<script src="online.js?v=5.15"></script>
-<script src="pwa.js?v=5.15"></script>
-<script src="anasayfa.js?v=5.15"></script>
-<script src="sigdir.js?v=5.15"></script>
+<script src="cards.js?v=5.16"></script>
+<script src="vendor/supabase.js?v=5.16"></script>
+<script src="ses.js?v=5.16"></script>
+<script src="script.js?v=5.16"></script>
+<script src="konus.js?v=5.16"></script>
+<script src="settings.js?v=5.16"></script>
+<script src="gecmis.js?v=5.16"></script>
+<script src="yardim.js?v=5.16"></script>
+<script src="online.js?v=5.16"></script>
+<script src="pwa.js?v=5.16"></script>
+<script src="anasayfa.js?v=5.16"></script>
+<script src="sigdir.js?v=5.16"></script>
 </body>
 </html>

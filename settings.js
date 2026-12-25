@@ -42,9 +42,6 @@ const Ayarlar = (() => {
       if (!s || typeof s !== "object") return;
       if (TEMALAR.some((t) => t.id === s.tema)) a.tema = s.tema;
       if (s.tasV === 2 && Array.isArray(s.tas)) s.tas.slice(0, 8).forEach((c, i) => { if (HEX.test(c)) a.tas[i] = c; });
-      if (HEX.test(s.N)) a.N = s.N;
-      if (HEX.test(s.Fe)) a.Fe = s.Fe;
-      if (HEX.test(s.S)) a.S = s.S;
       if (["Fe-N", "N-S", "Fe-S"].includes(s.araclar)) a.araclar = s.araclar;
       if (typeof s.anim === "boolean") a.anim = s.anim;
     } catch (e) { /* bozuk kayıt: varsayılanlar */ }
@@ -139,18 +136,6 @@ const Ayarlar = (() => {
     k.appendChild(el("p", "set-note", "Taşın rengi oyuncuyu gösterir; köşedeki şekil renk körlüğü için ek işarettir."));
     govde.appendChild(k);
 
-    k = el("div", "set-card");
-    k.appendChild(el("h2", "", "♟ Test aracı renkleri"));
-    r = el("div", "set-row");
-    ARAC_SETLERI.forEach((s) => r.appendChild(secenek(s.ad, s.N === a.N && s.S === a.S && s.Fe === a.Fe,
-      () => degistir(() => { a.N = s.N; a.S = s.S; a.Fe = s.Fe; }), [s.N, s.S, s.Fe])));
-    k.appendChild(r);
-    r = el("div", "set-row");
-    r.appendChild(renkSecici("N aracı", a.N, (v) => { a.N = v; kaydet(); uygula(); onizlemeYenile(); }));
-    r.appendChild(renkSecici("S-Kutbu aracı", a.S, (v) => { a.S = v; kaydet(); uygula(); onizlemeYenile(); }));
-    r.appendChild(renkSecici("Demir aracı", a.Fe, (v) => { a.Fe = v; kaydet(); uygula(); onizlemeYenile(); }));
-    k.appendChild(r);
-    govde.appendChild(k);
 
     k = el("div", "set-card");
     k.appendChild(el("h2", "", "🎞 Test animasyonu"));
