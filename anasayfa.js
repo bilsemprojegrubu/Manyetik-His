@@ -141,8 +141,61 @@
   const kaydetSt = () => {
     if (!akt) return;
     oyuncular[akt] = { ad: aktAd, i: st.i, p: st.p };
+    if (st.i === 0) oyuncular[akt].sifir = 1; // bilerek baştan başladı: eski puanlardan geri yükleme
     try { localStorage.setItem(KEY2, JSON.stringify(oyuncular)); } catch (e) {}
   };
+  // Bu cihazda kayıt yoksa (başka tarayıcı/cihaz ya da silinen veriler) ilerleme, sunucudaki
+  // skorlardan bulunur. Böylece aynı adla giren oyuncu kaldığı yerden sürdürür.
+  let arama = null; // { ad, soz }: süren arama
+  const arandi = new Set();
+  const ileri = {}; // sunucuda daha ileride kaydı bulunan oyuncular
+  async function sunucudanBul(k, adi) {
+    // Türkçe i/ı büyük-küçük harfi sunucuda eşleşmeyebilir: o harfler yerine "herhangi bir harf" sorulur
+    const kalip = adi.replace(/[iıİI*%_\\,()"]/g, "_") + " ·*";
+    const res = await supaFetch(`skorlar?select=oyuncu,puan&oyuncu=ilike.${encodeURIComponent(kalip)}&limit=2000`);
+    if (!res.ok) throw new Error(res.status);
+    const p = [];
+    (await res.json()).forEach((x) => {
+      const m = String(x.oyuncu).match(/^(.*?) ·(\d+)(NS|NF|SF)$/);
+      if (!m || anahtar(m[1]) !== k) return;
+      const idx = (parseInt(m[2], 10) - 1) * 3 + SKOR_CIFT.indexOf(m[3]);
+      if (idx < 0 || idx >= SIRA.length) return;
+      const puan = Number(x.puan);
+      if (typeof p[idx] !== "number" || puan > p[idx]) p[idx] = puan;
+    });
+    // Oyunlar sırayla açılır: en ileri oynanan oyunun bir sonrası, kaldığı yerdir (arada sunucuya ulaşmamış skor olabilir)
+    const i = p.length;
+    return { i, p: Array.from({ length: i }, (_, k2) => (typeof p[k2] === "number" ? p[k2] : null)) };
+  }
+  function kaydiAra() {
+    const k = akt, adi = aktAd, o = oyuncular[k];
+    if (!k || (o && o.sifir) || arandi.has(k)) return null;
+    if (arama && arama.k === k) return arama.soz;
+    const soz = sunucudanBul(k, adi).then((b) => {
+      arandi.add(k);
+      const v = oyuncular[k];
+      if (!b.i || (v && v.sifir)) return;
+      // Bu cihazda daha geride bir kayıt varsa kendiliğinden değiştirme: oyuncuya düğmeyle sor
+      if (v && v.i > 0) { if (b.i > v.i) ileri[k] = b; return; }
+      ileriYaz(k, adi, b);
+    }).catch(() => { /* internet yok: sonra yeniden denenir */ }).then(() => {
+      if (arama && arama.k === k) arama = null;
+      bilgiGuncelle();
+    });
+    arama = { k, soz };
+    bilgiGuncelle();
+    return soz;
+  }
+  function ileriYaz(k, adi, b) {
+    oyuncular[k] = { ad: adi, i: b.i, p: b.p };
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(oyuncular));
+      const T = JSON.parse(localStorage.getItem("mh_en2") || "{}"), E = T[k] || (T[k] = {});
+      b.p.forEach((x, n) => { if (typeof x === "number") E[n] = E[n] === undefined ? x : Math.max(E[n], x); });
+      localStorage.setItem("mh_en2", JSON.stringify(T));
+    } catch (e) {}
+    if (akt === k) yukle(adi);
+  }
   let aktif = null;
   const info = document.createElement("div");
   info.className = "menu-note";
@@ -157,9 +210,24 @@
   const denemeNot = document.createElement("div");
   denemeNot.className = "menu-note";
   denemeNot.textContent = "Ad gerekmez; puan, geçmiş ve ilerleme kaydedilmez.";
-  baslat.after(info, sifirla, denemeBtn, denemeNot);
+  const ileriBtn = document.createElement("button");
+  ileriBtn.type = "button";
+  ileriBtn.className = "big-btn alt-btn sifirla-btn";
+  ileriBtn.style.display = "none";
+  ileriBtn.addEventListener("click", () => {
+    const b = ileri[akt];
+    if (!b) return;
+    delete ileri[akt];
+    ileriYaz(akt, aktAd, b);
+    bilgiGuncelle();
+  });
+  baslat.after(info, ileriBtn, sifirla, denemeBtn, denemeNot);
   const ad = (o) => `Seviye ${o.sev} · ${CIFTLER[o.pair]}`;
   function bilgiGuncelle() {
+    const b = ileri[akt];
+    ileriBtn.style.display = b && b.i > st.i ? "" : "none";
+    if (b) ileriBtn.textContent = b.i < SIRA.length ? `⏩ Eski yerime dön: ${ad(SIRA[b.i])}` : "⏩ Eski kaydımı getir";
+    if (arama && arama.k === akt && !st.i) { info.textContent = `🔎 ${aktAd} için kayıtlı ilerleme aranıyor…`; return; }
     const selam = !aktAd ? "" : (oyuncular[akt] && oyuncular[akt].i > 0 ? `👤 ${oyuncular[akt].ad || aktAd} tanındı. ` : `👤 Yeni oyuncu: ${aktAd}. `);
     if (st.i >= SIRA.length) info.textContent = selam + "Tüm oyunlar tamamlandı. Başla'ya basarsan baştan oynarsın.";
     else info.textContent = `${selam}Sıradaki oyun: ${ad(SIRA[st.i])} (${SIRA[st.i].sev}×4 tahta)`;
@@ -184,7 +252,12 @@
   }
   adListesiYenile();
   yukle(adKutu.value);
-  ["input", "change", "keyup", "blur"].forEach((o) => adKutu.addEventListener(o, () => { yukle(adKutu.value); bilgiGuncelle(); }));
+  let araZaman = 0;
+  ["input", "change", "keyup", "blur"].forEach((o) => adKutu.addEventListener(o, () => {
+    yukle(adKutu.value); bilgiGuncelle();
+    clearTimeout(araZaman);
+    araZaman = setTimeout(kaydiAra, o === "blur" || o === "change" ? 0 : 700); // yazarken her harfte sorma
+  }));
   let oyuncuAdi = "";
   function oyunBaslat(idx) {
     aktif = idx;
@@ -206,8 +279,16 @@
     adListesiYenile();
     return true;
   }
-  baslat.addEventListener("click", () => {
-    if (!adAl()) return;
+  let bekliyor = false;
+  baslat.addEventListener("click", async () => {
+    if (bekliyor || !adAl()) return;
+    clearTimeout(araZaman);
+    const ara = kaydiAra();
+    if (ara && !st.i) { // eski kayıt aranıyorsa en çok 4 saniye bekle
+      bekliyor = true;
+      await Promise.race([ara, new Promise((c) => setTimeout(c, 4000))]);
+      bekliyor = false;
+    }
     if (st.i >= SIRA.length) { st = { i: 0, p: [] }; kaydetSt(); }
     oyunBaslat(st.i);
   });
@@ -215,7 +296,7 @@
     if (!adAl()) return;
     mhConfirm("İlerleme silinip Seviye 1 · N–S oyunundan başlansın mı?", () => { st = { i: 0, p: [] }; kaydetSt(); bilgiGuncelle(); oyunBaslat(0); }, "Evet, baştan başla");
   });
-  $("btn-home-tekli").addEventListener("click", bilgiGuncelle);
+  $("btn-home-tekli").addEventListener("click", () => { bilgiGuncelle(); kaydiAra(); });
   bilgiGuncelle();
   function sonDialog(idx, puan, g) {
     const o = SIRA[idx];
