@@ -153,29 +153,20 @@ const Ayarlar = (() => {
     if (typeof Konus === "undefined" || !Konus.destek) {
       k.appendChild(el("p", "set-note", "Bu tarayıcı sesli okumayı desteklemiyor."));
     } else {
-      const test = () => Konus.soyle("Sıra Oyuncu 2'de. A1 karesine demir taşı bırakıldı. Alüminyum nötr kabul edilir.");
+      const test = () => Konus.cal(["a_dene"]);
       r = el("div", "set-row");
       [["Kapalı", "kapali"], ["Otomatik", "otomatik"], ["Düğmeyle", "dugme"]].forEach(([ad, m]) =>
-        r.appendChild(secenek(ad, Konus.mod === m, () => { Konus.modAyarla(m); if (m !== "kapali") Konus.soyle(m === "otomatik" ? "Otomatik okuma açık." : "Okuma düğmesi açık."); ciz(); })));
+        r.appendChild(secenek(ad, Konus.mod === m, () => { Konus.modAyarla(m); if (m !== "kapali") Konus.cal([m === "otomatik" ? "a_otomatik" : "a_dugme"]); ciz(); })));
       k.appendChild(r);
       r = el("div", "set-row");
       [["Yavaş", 0.8], ["Normal", 1], ["Hızlı", 1.25]].forEach(([ad, h]) =>
         r.appendChild(secenek(ad, Math.abs(Konus.hiz - h) < 0.01, () => { Konus.hizAyarla(h); test(); ciz(); })));
       k.appendChild(r);
-      const sesler = Konus.sesler();
-      if (sesler.length > 1) {
-        k.appendChild(el("p", "set-note", "Ses seç (cihazındaki Türkçe sesler):"));
-        r = el("div", "set-row");
-        r.appendChild(secenek("Otomatik (en doğal)", !Konus.sesSecili, () => { Konus.sesAyarla(""); test(); ciz(); }));
-        sesler.forEach((ad) =>
-          r.appendChild(secenek(ad.replace(/^Microsoft\s+|\s*-\s*Turkish.*$|\s*\(Turkish.*\)$/gi, ""), Konus.sesSecili === ad, () => { Konus.sesAyarla(ad); test(); ciz(); })));
-        k.appendChild(r);
-      }
       k.appendChild(el("p", "set-note",
         "Otomatik: oyundaki mesajlar (sıra, test tepkisi, puan, sonuç) kendiliğinden okunur. " +
         "Düğmeyle: köşede 🔊 Oku düğmesi çıkar; basınca bulunduğun ekran okunur, tekrar basınca durur. " +
-        "Başka sayfaya geçince okuma durur. Sesi cihaz üretir: " +
-        (Konus.trSesVar() ? "Türkçe ses bulundu (" + Konus.sesAd + ")." : "Türkçe ses bulunamadı, ses robotik ya da yabancı aksanlı olabilir. Telefon ayarlarından Türkçe ses paketi indirebilirsin.")));
+        "Başka sayfaya geçince okuma durur. Videolardaki sesle okunur; Normal hız videodaki hızdır. " +
+        "Oyuncu adları \"Oyuncu 1\" gibi okunur. Geçmiş, skor tablosu ve çevrimiçi ekranı cihazının kendi sesiyle okunur."));
     }
     govde.appendChild(k);
 

@@ -13,12 +13,12 @@ import numpy as np, parselmouth, soundfile as sf, sherpa_onnx as so
 from parselmouth.praat import call
 
 D = os.environ["MODEL"]
-cikti = sys.argv[1]
-ses = int(sys.argv[2]) if len(sys.argv) > 2 else 7
-HEDEF = float(sys.argv[3]) if len(sys.argv) > 3 else 6.3  # konuşma hızı: hece/sn, bütün cümlelerde aynı
+ANA = __name__ == "__main__"  # okuma_uret.py bu dosyadaki işlevleri kullanır
+ses = int(sys.argv[2]) if ANA and len(sys.argv) > 2 else 7
+HEDEF = float(sys.argv[3]) if ANA and len(sys.argv) > 3 else 6.3  # konuşma hızı: hece/sn, bütün cümlelerde aynı
 ADAY = 5     # her cümle parçası için denenecek okuma sayısı; en dengelisi seçilir
+YETER = 0.0  # puanı bundan iyi olan okuma bulununca aramayı bırak (0: bütün adayları dene)
 ARA = 0.42   # cümleler arasındaki duraklama (sn)
-os.makedirs(cikti, exist_ok=True)
 tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(
     supertonic=so.OfflineTtsSupertonicModelConfig(
         duration_predictor=f"{D}/duration_predictor.int8.onnx", text_encoder=f"{D}/text_encoder.int8.onnx",
@@ -104,21 +104,33 @@ def bol(metin):
 
 def parca(metin):
     """Tek cümleyi hedef hızda, içi en dengeli okumayla üretir"""
-    a, hiz, eniyi = kucuk(metin), 0.9, None
+    a, hiz, eniyi, zayif = kucuk(metin), 0.9, None, None
     for n in range(ADAY * 3):
         x, sr = uret(metin, hiz)
         b, z = coz(x, sr)
         yer = e_yerleri(a, b, z)
         benzer = difflib.SequenceMatcher(None, re.sub(r"[^\w ]", "", a), b, autojunk=False).ratio()
-        if yer is None or benzer < 0.8: continue
+        if yer is None: continue
+        if benzer < 0.8:  # hizalayıcı kısa sayı cümlelerini kaçırabilir; "ne/se" yoksa en yakın okuma yedek tutulur
+            if not yer and (zayif is None or benzer > zayif[0]): zayif = (benzer, x, sr)
+            if n >= 6 and not re.search(r"\b[ns]e\b", a): break
+            continue
         v, deng = olc(b, z)
         oran = 1.0
-        if v:
+        if not v:  # kısa parçada hız, toplam süreden bulunur
+            hece = sum(h in UNLU for h in a)
+            kisa = (hece / HEDEF + 0.12) / (len(x) / sr - 0.09)
+            oran = float(np.clip(kisa, 0.8, 1.3))
+        else:
             oran = v / HEDEF
             hiz = float(np.clip(hiz / oran, 0.6, 1.25))  # sonraki okuma hedefe daha yakın olsun
         puan = 3 * abs(np.log(oran)) + deng + 2 * (1 - benzer)
         if eniyi is None or puan < eniyi[0]: eniyi = (puan, x, sr, yer, float(np.clip(oran, 0.85, 1.18)), v, deng)
-        if n + 1 >= ADAY: break
+        if n + 1 >= ADAY or eniyi[0] < YETER: break
+    if eniyi is None and zayif:
+        _, x, sr = zayif
+        eniyi = (9, x, sr, [], float(np.clip((sum(h in UNLU for h in a) / HEDEF + 0.12) / (len(x) / sr - 0.09), 0.85, 1.18)), None, 0.0)
+        print("  DİNLE:", metin, flush=True)
     if eniyi is None: sys.exit("okunamadı: " + metin)
     _, x, sr, yer, oran, v, deng = eniyi
     x = esnet(x, sr, yer, oran)
@@ -127,20 +139,26 @@ def parca(metin):
     return x, sr
 
 
-yalniz = os.environ.get("YALNIZ", "").split()
-yol = f"{cikti}/sureler.json"
-sureler = json.load(open(yol)) if yalniz and os.path.exists(yol) else {}
-for video, satirlar in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "anlatim.json"))).items():
-    if yalniz and video not in yalniz: continue
-    for s in satirlar:
-        if os.environ.get("DEVAM") and os.path.exists(f"{cikti}/{video}_{s[0]}.wav"):  # yarıda kalan üretimi sürdür
-            x, sr = sf.read(f"{cikti}/{video}_{s[0]}.wav"); sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2); continue
-        P = []
-        for c in bol(s[-1]):
-            x, sr = parca(c)
-            P += [x, np.zeros(int(sr * ARA), dtype="float32")]
-        x = np.concatenate(P[:-1])
-        sf.write(f"{cikti}/{video}_{s[0]}.wav", np.clip(x, -0.99, 0.99), sr)
-        sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2)
-json.dump(sureler, open(yol, "w"))
-print(len(sureler), "cümle,", round(sum(sureler.values())), "sn")
+def videolar():
+    cikti = sys.argv[1]
+    os.makedirs(cikti, exist_ok=True)
+    yalniz = os.environ.get("YALNIZ", "").split()
+    yol = f"{cikti}/sureler.json"
+    sureler = json.load(open(yol)) if yalniz and os.path.exists(yol) else {}
+    for video, satirlar in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "anlatim.json"))).items():
+        if yalniz and video not in yalniz: continue
+        for s in satirlar:
+            if os.environ.get("DEVAM") and os.path.exists(f"{cikti}/{video}_{s[0]}.wav"):  # yarıda kalan üretimi sürdür
+                x, sr = sf.read(f"{cikti}/{video}_{s[0]}.wav"); sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2); continue
+            P = []
+            for c in bol(s[-1]):
+                x, sr = parca(c)
+                P += [x, np.zeros(int(sr * ARA), dtype="float32")]
+            x = np.concatenate(P[:-1])
+            sf.write(f"{cikti}/{video}_{s[0]}.wav", np.clip(x, -0.99, 0.99), sr)
+            sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2)
+    json.dump(sureler, open(yol, "w"))
+    print(len(sureler), "cümle,", round(sum(sureler.values())), "sn")
+
+
+if ANA: videolar()
