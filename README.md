@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.34** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.35** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.35** | 29 Ara 2026 | **Ad yerine kod:** Tekli oyunda gerçek ad yerine kod yazılır (1-2 harf + 2-3 rakam, ör. B07; kodu olmayana 🎲 Kod ver). Adla oynamış oyuncunun ilerlemesi yazdığı koda taşınır. Skor Tablosu eski adları açık göstermez. |
 | **v5.34** | 28 Ara 2026 | Büyük tahta artık alçak bilgisayar ekranlarında da çalışır (Windows ölçeği %125–150 iken büyümüyordu). Yan panel boş yere göre daha çok büyür. **Kendiliğinden güncelleme:** yüklü uygulama ya da açık kalan sayfa, ana sayfadayken yeni sürüme geçer; oyun bölünmez. |
 | **v5.33** | 28 Ara 2026 | **Bilgisayarda büyük tahta:** tahta ekrana sığan en büyük boya gelir (kare en çok 170 px); taşlar, test aracı ve yan panel de büyür, hepsi ekranda ortalanır. 🔊 düğmesi ⓘ düğmesinin üstüne binmez. |
 | **v5.32** | 28 Ara 2026 | Ana sayfa ekranda dikey olarak ortalanır (Tekli ve Çoklu sayfaları yukarıdan başlar). |
@@ -137,7 +138,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | **v5.14** | 20 Ara 2026 | **Ekran düzeni:** "Tespit taşları" yerine "İşaret taşları"; test araçları üstte, işaret taşları altta; oyun açıklaması ⓘ düğmesinin içinde (ekranda yer kaplamaz); nötr taş her yerde "Cu/Al"; oyuncu taşları kırmızı, mavi ve gri olmayan renklerde (araç renkleriyle karışmaz). |
 | **v5.13** | 19 Ara 2026 | **Sesli okuma:** üç mod (Kapalı / Otomatik / Düğmeyle; düğmede köşede 🔊 Oku), cümle aralarında nefes payı, cihazdaki en doğal Türkçe sesi otomatik seçme ve Ayarlar'dan ses seçimi. Ekran/sayfa değişince konuşma ve video durur. "Alüminyum" yanlış okunuyordu (harf sınırı hatası), düzeltildi. |
 | **v5.12** | 19 Ara 2026 | Nasıl oynanır videoları Kart 0 kurallarına göre yeniden kaydedildi (Tekli seviyeler, hamle −10, Çoklu seviyeler); Uzman videosu kaldırıldı. |
-| **v5.11** | 28 Kas 2026 | **Oyun Kart 0'a göre yeniden düzenlendi.** Tekli: 3 seviye (2×4 N–S, 3×4 N–Demir, 4×4 S–Demir; tam puan 170/250/330), doğru +20, yanlış −5, her hamle −10, hepsi doğruysa +10 bonus. Çoklu: 2–4 oyuncu, hep 4×4, seviye 1 = N+S, 2 = Demir + kurayla N/S, 3 = N+S+Demir. Uzman modu ve araç çifti ayarı kaldırıldı. Kartlara **Kart 0** eklendi. Skor tablosu yalnızca Tekli Seviye 3 içindir. |
+| **v5.11** | 28 Kas 2026 | **Oyun Kart 0'a göre yeniden düzenlendi.** Tekli: 3 seviye (2×4 N–S, 3×4 N–Demir, 4×4 S–Demir; tam puan 170/250/330), doğru +20, yanlış −5, her test −10, hepsi doğruysa +10 bonus. Çoklu: 2–4 oyuncu, hep 4×4, seviye 1 = N+S, 2 = Demir + kurayla N/S, 3 = N+S+Demir. Uzman modu ve araç çifti ayarı kaldırıldı. Kartlara **Kart 0** eklendi. Skor tablosu yalnızca Tekli Seviye 3 içindir. |
 | **v5.10** | 27 Kas 2026 | **3. test aracı: S-Kutbu** (Ayarlar'dan 2 araç seçilir: Demir+N, N+S, Demir+S). **Tahta boyutları** 2×2, 2×4, 4×4, 4×6, 6×6, 6×8, 8×8; çok oyunculuda 2 kişi 16 kare, her yeni oyuncu +4 kare. **Hata analizi**: oyun sonunda ve Geçmiş ekranında nedenleriyle birlikte barlar. Kare adları (A1, B2…) karelerin içinden kenara taşındı. Animasyon sürerken hamle yapma tüm yerel modlara (yapay zekâ, çok oyunculu) genişletildi. Skor tablosu yalnızca 4×4 + Demir/N oyunlarını kapsar; çevrimiçi mod Demir+N ve kare tahtayla kalır. |
 | **v5.9** | 14 Kas 2026 | Kullanım kolaylığı: Ayarlar'a **🎞 Test animasyonu (Açık/Kapalı)**. Tek kişilik oyunda test animasyonu sürerken beklemeden taş seçip koyma ve başka kareyi test etme (sonuç hemen işlenir). |
 | **v5.8** | 13 Kas 2026 | Bilgisayarda menüye **🖥 Masaüstüne kısayol indir** düğmesi: Windows `.url`, Mac `.webloc`, Linux `.desktop` kısayol dosyası indirir; masaüstüne taşınır. |

@@ -405,6 +405,11 @@ async function saveScore(name, puan, dogru, sure) {
 }
 
 // Skor tablosu: her seviye ve araç çifti için ayrı. Oyuncu adının sonuna " ·4SF" gibi bir etiket eklenir.
+// Oyuncu adı yerine kod kullanılır (kişisel veri toplanmasın): 1-2 harf + 2-3 rakam, ör. B07
+const kodDuzelt = (a) => String(a || "").toLocaleUpperCase("tr").replace(/[\s.\-_]/g, "");
+const kodMu = (a) => /^[A-ZÇĞİÖŞÜ]{1,2}\d{2,3}$/.test(kodDuzelt(a));
+// Kod düzeninden önce yazılmış adlar tabloda açık gösterilmez
+const tabloAdi = (a) => { const t = String(a || "").trim(); return kodMu(t) ? kodDuzelt(t) : /^(Oyun|Oyuncu) \d+$/.test(t) ? t : (Array.from(t)[0] || "?").toLocaleUpperCase("tr") + "•••"; };
 const SKOR_CIFT = ["NS", "NF", "SF"];
 const SKOR_CIFT_AD = ["N–S", "N–Fe", "S–Fe"];
 const skorEtiket = (sev, pair) => ` ·${sev}${SKOR_CIFT[pair || 0]}`;
@@ -588,8 +593,8 @@ function skorCiz(out, sonuc) {
     return d;
   };
   ozet.append(
-    kutu("Senin skorun", benIdx >= 0 ? `${liste[benIdx].puan}` : "–", benIdx >= 0 ? `${benIdx + 1}. sıradasın · ${liste[benIdx].ad}` : (ben ? `${ben} henüz oynamadı` : "Ad yazıp oyna")),
-    kutu("En iyi skor", liste.length ? `${liste[0].puan}` : "–", liste.length ? `${liste[0].ad}` : "henüz kimse oynamadı"));
+    kutu("Senin skorun", benIdx >= 0 ? `${liste[benIdx].puan}` : "–", benIdx >= 0 ? `${benIdx + 1}. sıradasın · ${tabloAdi(liste[benIdx].ad)}` : (ben ? `${tabloAdi(ben)} henüz oynamadı` : "Kodunu yazıp oyna")),
+    kutu("En iyi skor", liste.length ? `${liste[0].puan}` : "–", liste.length ? tabloAdi(liste[0].ad) : "henüz kimse oynamadı"));
   out.appendChild(ozet);
   if (!liste.length) {
     const bos = document.createElement("div"); bos.className = "sk-bos";
@@ -606,7 +611,7 @@ function skorCiz(out, sonuc) {
     const tr = document.createElement("tr");
     if (i === benIdx) tr.className = "sk-ben";
     const hucre = (x, cls) => { const td = document.createElement("td"); td.textContent = x; if (cls) td.className = cls; tr.appendChild(td); };
-    hucre(`${i + 1}.`, "sk-n"); hucre(o.ad, "sk-ad");
+    hucre(`${i + 1}.`, "sk-n"); hucre(tabloAdi(o.ad), "sk-ad");
     hucre(String(o.puan), "sk-p");
     if (genel) hucre(`${o.oynanan}/${sonuc.length}`, "sk-k");
     else if (toplamMi) o.p.forEach((x) => hucre(x === null ? "–" : String(x), "sk-k"));
@@ -1628,7 +1633,7 @@ function refreshScores() {
 
 chkHistory.addEventListener("change", () => game && refresh());
 
-// Skor tablosu için isim: oyuncu isterse yazar, istemezse "Oyun 1", "Oyun 2"... diye otomatik gider
+// Kodsuz oyunun skoru "Oyun 1", "Oyun 2"... diye otomatik adla gider (ad sorulmaz)
 function nextAutoName() {
   let n = 0;
   try { n = parseInt(localStorage.getItem("oyunSayaci"), 10) || 0; } catch (e) { /* yoksay */ }
@@ -1637,18 +1642,7 @@ function nextAutoName() {
   return `Oyun ${n}`;
 }
 
-function askScoreName() {
-  let saved = "";
-  try { saved = localStorage.getItem("oyuncuAdi") || ""; } catch (e) { /* yoksay */ }
-  if (confirm("Skor tablosuna isim girmek ister misin?\n\n(İstemezsen skorun 'Oyun 1', 'Oyun 2' gibi otomatik bir adla kaydedilir.)")) {
-    const name = (prompt("Adını yaz:", saved) || "").trim().slice(0, 20);
-    if (name) {
-      try { localStorage.setItem("oyuncuAdi", name); } catch (e) { /* yoksay */ }
-      return name;
-    }
-  }
-  return nextAutoName();
-}
+function askScoreName() { return nextAutoName(); }
 
 function finish() {
   const g = game;
@@ -1719,7 +1713,7 @@ function finish() {
       const name = (g.players[0] && g.players[0] !== "Oyuncu") ? g.players[0] : askScoreName();
       saveScore(name + skorEtiket(g.sev, g.pair), s[0], correct, finalTime).then((ok) =>
         showModal("Oyun bitti",
-          msg + (ok ? `\n\n✅ Skorun "${name}" adıyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
+          msg + (ok ? `\n\n✅ Skorun "${name}" koduyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
     }
   }
   lblInfo.textContent = "Oyun bitti. Menüye dönüp tekrar oynayabilirsin.";

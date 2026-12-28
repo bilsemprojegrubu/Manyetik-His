@@ -169,6 +169,7 @@
   }
   function kaydiAra() {
     const k = akt, adi = aktAd, o = oyuncular[k];
+    if (!kodMu(adi)) return null; // yazılan ad sunucuya sorulmaz
     if (!k || (o && o.sifir) || arandi.has(k)) return null;
     if (arama && arama.k === k) return arama.soz;
     const soz = sunucudanBul(k, adi).then((b) => {
@@ -209,7 +210,7 @@
   denemeBtn.textContent = "🧪 Deneme oyunu";
   const denemeNot = document.createElement("div");
   denemeNot.className = "menu-note";
-  denemeNot.textContent = "Ad gerekmez; puan, geçmiş ve ilerleme kaydedilmez.";
+  denemeNot.textContent = "Kod gerekmez; puan, geçmiş ve ilerleme kaydedilmez.";
   const ileriBtn = document.createElement("button");
   ileriBtn.type = "button";
   ileriBtn.className = "big-btn alt-btn sifirla-btn";
@@ -224,9 +225,16 @@
   baslat.after(info, ileriBtn, sifirla, denemeBtn, denemeNot);
   const ad = (o) => `Seviye ${o.sev} · ${CIFTLER[o.pair]}`;
   function bilgiGuncelle() {
-    const b = ileri[akt];
+    const b = kodMu(aktAd) ? ileri[akt] : null;
     ileriBtn.style.display = b && b.i > st.i ? "" : "none";
     if (b) ileriBtn.textContent = b.i < SIRA.length ? `⏩ Eski yerime dön: ${ad(SIRA[b.i])}` : "⏩ Eski kaydımı getir";
+    if (aktAd && !kodMu(aktAd)) {
+      info.textContent = "Kod 1-2 harf ve 2-3 rakamdan oluşur, ör. B07.";
+      baslat.textContent = "▶ Oyuna başla";
+      sifirla.style.display = "none";
+      denemeBtn.classList.remove("deneme-soluk");
+      return;
+    }
     if (arama && arama.k === akt && !st.i) { info.textContent = `🔎 ${aktAd} için kayıtlı ilerleme aranıyor…`; return; }
     const selam = !aktAd ? "" : (oyuncular[akt] && oyuncular[akt].i > 0 ? `👤 ${oyuncular[akt].ad || aktAd} tanındı. ` : `👤 Yeni oyuncu: ${aktAd}. `);
     if (st.i >= SIRA.length) info.textContent = selam + "Tüm oyunlar tamamlandı. Başla'ya basarsan baştan oynarsın.";
@@ -248,13 +256,20 @@
   adKutu.after(adListe);
   function adListesiYenile() {
     adListe.textContent = "";
-    Object.keys(oyuncular).forEach((k) => { const o = document.createElement("option"); o.value = oyuncular[k].ad || k; adListe.appendChild(o); });
+    Object.keys(oyuncular).filter((k) => kodMu(oyuncular[k].ad || k)).forEach((k) => { const o = document.createElement("option"); o.value = oyuncular[k].ad || k; adListe.appendChild(o); });
   }
   adListesiYenile();
   yukle(adKutu.value);
   let araZaman = 0;
+  // "Kod ver": kodu olmayan oyuncuya rastgele kod (2 harf + 3 rakam)
+  $("btn-kod-ver").addEventListener("click", () => {
+    const H = "ABCDEFGHJKLMNPRSTUVYZ", r = (n) => Math.floor(Math.random() * n);
+    adKutu.value = H[r(H.length)] + H[r(H.length)] + (100 + r(900));
+    adKutu.classList.remove("name-missing");
+    yukle(adKutu.value); bilgiGuncelle(); kaydiAra();
+  });
   ["input", "change", "keyup", "blur"].forEach((o) => adKutu.addEventListener(o, () => {
-    yukle(adKutu.value); bilgiGuncelle();
+    yukle(kodMu(adKutu.value) ? kodDuzelt(adKutu.value) : adKutu.value); bilgiGuncelle();
     clearTimeout(araZaman);
     araZaman = setTimeout(kaydiAra, o === "blur" || o === "change" ? 0 : 700); // yazarken her harfte sorma
   }));
@@ -263,17 +278,44 @@
     aktif = idx;
     startGame(1, [oyuncuAdi], SIRA[idx]);
   }
-  // Ad yazılmışsa kaydeder ve true döner; boşsa kutuyu işaretler
+  // Kod düzeninden önce adla oynayan oyuncu: ilerlemesi yazacağı koda taşınır
+  let tasinacak = "";
+  function kodaAktar(eski, kod) {
+    const o = oyuncular[eski], y = anahtar(kod);
+    if (!o) return;
+    oyuncular[y] = { ad: kod, i: o.i, p: o.p };
+    delete oyuncular[eski];
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(oyuncular));
+      const T = JSON.parse(localStorage.getItem("mh_en2") || "{}");
+      if (T[eski]) { T[y] = T[eski]; delete T[eski]; localStorage.setItem("mh_en2", JSON.stringify(T)); }
+    } catch (e) {}
+  }
+  function eskiAdiTasi(ad) {
+    yukle(ad);
+    const k = akt;
+    const kayitli = oyuncular[k] && oyuncular[k].i > 0; // yalnızca bu cihaza bakılır; ad internete gönderilmez
+    if (kayitli) tasinacak = k;
+    adKutu.value = "";
+    try { if (anahtar(localStorage.getItem("oyuncuAdi")) === k) localStorage.removeItem("oyuncuAdi"); } catch (e) {}
+    yukle(""); bilgiGuncelle();
+    showModal("Ad yerine kod", (kayitli ? "Artık ad yerine kod kullanıyoruz. İlerlemen silinmedi: şimdi yazacağın koda taşınacak.\n\n" : "Oyunda gerçek ad kullanılmaz.\n\n") +
+      "Öğretmeninin verdiği kodu yaz (ör. B07). Kodun yoksa 🎲 Kod ver düğmesine bas ve kodu bir yere not et.");
+  }
+  // Kod yazılmışsa kaydeder ve true döner; boşsa kutuyu işaretler
   function adAl() {
-    const ad = adKutu.value.trim().slice(0, 20);
-    if (!ad) {
+    const ad = kodDuzelt(adKutu.value);
+    if (!kodMu(ad)) {
       adKutu.classList.add("name-missing");
-      adKutu.placeholder = "Adını yaz ya da Deneme oyunu oyna";
-      adKutu.focus();
+      if (ad) eskiAdiTasi(adKutu.value.trim().slice(0, 20));
+      else adKutu.focus();
       return false;
     }
     adKutu.classList.remove("name-missing");
     oyuncuAdi = ad;
+    adKutu.value = ad;
+    if (tasinacak && !oyuncular[anahtar(ad)]) kodaAktar(tasinacak, ad);
+    tasinacak = "";
     try { localStorage.setItem("oyuncuAdi", ad); } catch (e) {}
     yukle(ad);
     adListesiYenile();
@@ -422,7 +464,7 @@
   // ---- Deneme oyunu: Seviye 2 (2×4), N–S; hiçbir yere kaydedilmez ----
   function denemeBaslat() {
     aktif = null;
-    startGame(1, [adKutu.value.trim().slice(0, 20) || "Deneme"], { sev: 2, pair: 0, deneme: true });
+    startGame(1, [kodMu(adKutu.value) ? kodDuzelt(adKutu.value) : "Deneme"], { sev: 2, pair: 0, deneme: true });
   }
   denemeBtn.addEventListener("click", denemeBaslat);
   function denemeDialog(g) {
