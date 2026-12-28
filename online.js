@@ -400,7 +400,7 @@ function olViewRoom() {
       olEl("h2", {}, `Oyuncular (${n}/8)`),
       list,
       olEl("p", { class: "ol-muted" }, (r.blof ? "Blöf modu açık. " : "Blöf modu kapalı. ") +
-        (n > 4 ? `${n} oyuncuda tabla ${n}×${n} olur.` : "2–4 oyuncuda tabla 4×4 olur."))),
+        (n > 4 ? `${n} oyuncuda tahta ${n}×${n} olur.` : "2–4 oyuncuda tahta 4×4 olur."))),
     r.durum === "bitti"
       ? olEl("div", { class: "ol-card ol-center" },
           olEl("p", {}, "Oyun bitti."),
@@ -727,13 +727,13 @@ function olShowResults(g) {
   const s = g.scores();
   const order = s.map((_, p) => p).sort((a, b) => s[b] - s[a]);
   let msg = order.map((p, k) => `${k + 1}. ${g.players[p]}: ${s[p]} puan`).join("\n");
-  msg += `\n\nKazanan: ${g.players[order[0]]}`;
-  if (order.length > 1 && s[order[0]] === s[order[1]]) msg += " (beraberlik!)";
+  const birinci = order.filter((p) => s[p] === s[order[0]]).map((p) => g.players[p]);
+  msg += birinci.length > 1 ? `\n\nBerabere: ${birinci.join(" ve ")}` : `\n\nKazanan: ${birinci[0]}`;
   msg += "\n\nKurucu, \"Menüye dön\" ile odaya dönüp yeni oyun açabilir.";
   if (typeof Gecmis !== "undefined") Gecmis.kaydet(g, 0);
   say("OYUN BİTTİ!\n" + s.map((v, p) => `${g.players[p]}: ${v}`).join("\n"));
   lblInfo.textContent = "Oyun bitti.";
-  showModal("Oyun bitti - Showdown", msg);
+  showModal("Oyun bitti", msg);
 }
 
 // Test ettim ama sayfa yenilendi: gerçek tepkimi sunucudan geri al

@@ -14,9 +14,9 @@ const CARDS = [
       title: "Nasıl Oynanır?",
       sections: [
         { h: "Amaç",
-          p: "Tahtanın karelerinde dört çeşit gizli malzeme vardır: **N, S, Fe** ve **Nötr** (bakır ya da alüminyum). Her oyunda malzemeler yeniden karıştırılır ve oyun bitene kadar gizli kalır. " +
+          p: "Tahtanın karelerinde dört çeşit gizli madde vardır: **N, S, Fe** ve **Nötr** (bakır ya da alüminyum). Her oyunda maddeler yeniden karıştırılır ve oyun bitene kadar gizli kalır. " +
              "Test araçlarını karelere bırakıp tepkiyi izle, mantıkla çıkar, kareyi işaret taşıyla işaretle." },
-        { h: "Araç gizli malzemeye ne yapar?",
+        { h: "Araç gizli maddeye ne yapar?",
           list: ["**N aracı:** N → iter · S → çeker · Fe → çeker · Nötr → tepki yok",
                  "**S aracı:** N → çeker · S → iter · Fe → çeker · Nötr → tepki yok",
                  "**Demir aracı:** N → çeker · S → çeker · Fe → tepki yok · Nötr → tepki yok"] },
@@ -34,23 +34,19 @@ const CARDS = [
       label: "Kart 0 · Arka yüz · Kurallar",
       title: "Oyun Grupları ve Puanlama",
       sections: [
-        { h: "Tekli · tek oyuncu, zamana karşı",
-          p: "On seviye vardır; Seviye n tahtası n×4'tür. Her seviyede N–S, N–Fe ve S–Fe araçlarıyla üç oyun oynanır (toplam 30 oyun). İstersen önce 🧪 Deneme oyunu'nu oyna; hiçbir şey kaydedilmez.",
-          list: ["Doğru taş **+20**, yanlış taş **−5** puan.",
-                 "Her **hamle** (araç koymak) **−10**; taş koymak hamle sayılmaz.",
-                 "Tüm kareler doğruysa **+10 bonus**. Eşit puanda kısa süre kazanır.",
-                 "**Kuramsal en yüksek puan** = kare sayısı × 20 + 10 (ör. Seviye 4 = 330); hiç hamle yapmadan hepsi doğru demektir, pratikte ulaşılamaz.",
-                 "**Skor Tablosu:** her oyunun tablosu ve 30 oyunun en iyi puanlarının toplamı olan **Genel** sıralama vardır."] },
-        { h: "Çoklu · yapay zekâya karşı, aynı cihazda ya da çevrimiçi",
-          list: ["**Tahta** 2×4 – 10×4. **Araçlar:** N–S, N–Fe, S–Fe, N–S–Fe ya da kurayla. İlk başlayan kurayla belirlenir.",
-                 "Sırası gelen, bir araç seçip bir kareyi test eder (zorunlu); herkes tepkiyi izler.",
-                 "Emin olan kendi taşını koyar; **ilk taş kareyi kilitler**. Doğru **+10**, yanlış **−10**.",
-                 "Taş koymayan “pas” der; art arda iki tam tur pas gelirse zorunlu tespit turu başlar.",
-                 "**Blöf modu** açıksa test eden tepkiyi gizlice görür, doğruyu ya da başka bir tepkiyi söyler; rakip itiraz edebilir."] },
+        { h: "Tekli · tek oyuncu",
+          p: "10 seviye var, her seviyede N–S, N–Fe ve S–Fe araçlarıyla 3 oyun oynanır. İlk kez oynuyorsan 🧪 Deneme oyunu ile başla.",
+          list: ["Doğru taş **+20**, yanlış taş **−5**.",
+                 "Her test **−10**; taş koymak puan düşürmez.",
+                 "Hepsi doğruysa **+10**. Puan eşitse süresi kısa olan önde olur."] },
+        { h: "Çoklu · sırayla",
+          list: ["Sırası gelen bir kareyi test eder (zorunlu).",
+                 "Emin olan kendi taşını koyar, olmayan pas geçer. **İlk taş kareyi kilitler.**",
+                 "Doğru taş **+10**, yanlış taş **−10**.",
+                 "Herkes üst üste iki tur pas geçerse test biter, sırayla herkes taş koyar.",
+                 "**Blöf modunda** tepkiyi yalnızca testi yapan görür; rakibi itiraz edebilir."] },
         { h: "Oyun sonu",
-          p: "Tüm kareler işaretlenince malzemeler görünür, puanlar hesaplanır. Yanlış taşların nedeni Geçmiş ve Analiz bölümünde açıklanır; ilgili Bilgi Kartı'nı okuyarak tekrar edebilirsin. Cu/Al taşı, kare bakır da olsa alüminyum da olsa doğrudur." },
-        { h: "His ipucu",
-          p: "Demir aracını yavaşça indir: ağırlığın yanında ek bir çekim hissediyorsan kare mıknatıstır." },
+          p: "Kareler dolunca maddeler görünür, puanlar hesaplanır. Cu/Al taşı, kare bakır da olsa alüminyum da olsa doğrudur." },
       ],
     },
   },
@@ -64,11 +60,11 @@ const CARDS = [
           p: "Gizli N ve S kutbu kareleri; N ve S test araçları." },
         { h: "Oyun Tepkileri",
           list: ["N aracı + N kare: **İTER** (araç oturmaz)",
-                 "N aracı + S kare: **ÇEKER** (araç yapışır)",
+                 "N aracı + S kare: **ÇEKER** (araç kareye çekilir)",
                  "S aracı için tersi geçerlidir.",
                  "Demir aracı: N ve S karesini **ÇEKER**"] },
         { h: "Stratejik Kullanım",
-          p: "İtme kesin veridir; hissedildiği an kutup belli olur ve işaret taşı yerleştirilir. " +
+          p: "İtme kesin bilgidir; görüldüğü an kutup belli olur ve işaret taşı konur. " +
              "N aracıyla çekimde kare S veya Fe'dir; Demir aracı ayırt eder (S çeker, Fe tepki vermez)." },
       ],
     },
@@ -79,10 +75,10 @@ const CARDS = [
         { h: "Temel",
           p: "Mıknatıs çevresinde manyetik alan oluşturur. Zıt kutuplar çeker, aynı kutuplar iter. " +
              "Tek bir kutup başına bulunamaz: mıknatıs ne kadar küçük parçalara bölünürse bölünsün " +
-             "her parçanın bir ucu N (kuzey), diğer ucu S (güney) kutbu olur." },
+             "her parçanın bir yanı N (kuzey), öbür yanı S (güney) kutbu olur." },
         { h: "Çeşitler",
-          p: "**Doğal** (manyetit Fe₃O₄, maghemait, pirotit), " +
-             "**yapay** (neodyum, alniko, ferit, samaryum-kobalt), " +
+          p: "**Doğal** (manyetit Fe₃O₄, maghemit, pirotit), " +
+             "**yapay** (neodim, alniko, ferrit, samaryum-kobalt), " +
              "**elektromıknatıs** (solenoid, vinç, röle)." },
         { h: "Güvenlik",
           p: "Güçlü neodim mıknatıslar yutulmamalı; parmak sıkışmasına dikkat edilmelidir." },
@@ -125,7 +121,7 @@ const CARDS = [
     front: {
       label: "Kart 3 · Ön yüz · Oyun içi etkisi",
       title: "Diyamanyetik Maddeler",
-      sub: "Nötr malzeme: Bakır",
+      sub: "Nötr madde: Bakır",
       sections: [
         { h: "Oyundaki Rolü",
           p: "Nötr kareler bakır ya da alüminyumdur; oyunda ikisi aynı davranır ve Cu/Al taşıyla işaretlenir. Bakır diyamanyetiktir." },
@@ -139,7 +135,7 @@ const CARDS = [
     back: {
       label: "Kart 3 · Arka yüz · Fizik bilgisi",
       title: "Diyamanyetik Maddeler",
-      sub: "Nötr malzeme: Bakır",
+      sub: "Nötr madde: Bakır",
       sections: [
         { h: "Temel",
           p: "Bakır, altın ve su mıknatısa yapışmaz; mıknatıs onları çok hafifçe iter." },
@@ -157,7 +153,7 @@ const CARDS = [
     front: {
       label: "Kart 4 · Ön yüz · Oyun içi etkisi",
       title: "Paramanyetik Maddeler",
-      sub: "Nötr malzeme: Alüminyum",
+      sub: "Nötr madde: Alüminyum",
       sections: [
         { h: "Oyundaki Rolü",
           p: "Nötr kareler bakır ya da alüminyumdur; alüminyum paramanyetiktir. Oyunda bakırla aynı davranır ve Cu/Al taşıyla işaretlenir." },
@@ -171,7 +167,7 @@ const CARDS = [
     back: {
       label: "Kart 4 · Arka yüz · Fizik bilgisi",
       title: "Paramanyetik Maddeler",
-      sub: "Nötr malzeme: Alüminyum",
+      sub: "Nötr madde: Alüminyum",
       sections: [
         { h: "Temel",
           p: "Alüminyum mıknatısa yapışmaz; mıknatıs onu çok hafifçe çeker." },
@@ -197,7 +193,8 @@ const CARDS = [
                  "Aynı mıknatısı metal boruya bırak, süreyi ölç.",
                  "İki süreyi karşılaştır."] },
         { h: "Güvenlik",
-          p: "Öğretmen gözetiminde yapın; önce plastik boruyla deneyin, mıknatıs sıkışabilir." },
+          p: "Bu deneyi öğretmen yapar, öğrenci mıknatısı eline almaz. Neodim mıknatıs çok güçlüdür, yutulması çok tehlikelidir. " +
+             "Önce plastik boruyla deneyin, mıknatıs sıkışabilir. Kalp pili gibi tıbbi cihazı olanlar uzak durmalıdır." },
       ],
     },
     back: {
@@ -212,6 +209,37 @@ const CARDS = [
         { h: "İleri",
           p: "Hareket, iletken boruda girdap akımları oluşturur; bu akımların alanı hareketi engeller " +
              "(Lenz yasası). Bu etki dia/paramanyetizma değil, iletkenlikten kaynaklanır." },
+      ],
+    },
+  },
+  {
+    id: 6, title: "Kart 6 — Kapanış Soruları", text: "", image: "", color: "#a8301f",
+    front: {
+      label: "Kart 6 · Ön yüz · Sorular",
+      title: "Kapanış Soruları",
+      sections: [
+        { h: "Önce cevapla, sonra arka yüze bak",
+          list: ["**1.** N aracı bir kareyi itiyor. Kare nedir?",
+                 "**2.** N aracı çekiyor, Demir aracı tepki vermiyor. Kare nedir?",
+                 "**3.** N aracı çekiyor, S aracı itiyor. Kare nedir?",
+                 "**4.** Demir aracı bir kareyi çekiyor. Kare demir olabilir mi?",
+                 "**5.** N (veya S) aracı tepkisiz. Kare nedir? Taşta neden Cu/Al yazıyor?",
+                 "**6.** Demir, mıknatısın her iki kutbu tarafından da neden çekilir?",
+                 "**7. (İleri)** Diyamanyetik ve paramanyetik maddeler arasındaki fark nedir?"] },
+      ],
+    },
+    back: {
+      label: "Kart 6 · Arka yüz · Cevaplar",
+      title: "Kapanış Soruları",
+      sections: [
+        { h: "Cevaplar",
+          list: ["**1.** N kutup mıknatıs. İtme yalnızca iki mıknatıs arasında olur.",
+                 "**2.** Demir (Fe). Demir aracı demire tepki vermez, N aracı onu çeker.",
+                 "**3.** S kutup mıknatıs. N aracı S'yi çeker (Fe de çekerdi); S aracı yalnızca S'yi iter.",
+                 "**4.** Hayır. Demir aracı yalnızca mıknatısı (N veya S) çeker.",
+                 "**5.** Nötr (bakır veya alüminyum). Araçlar ikisine de tepki vermediği için ayıramaz.",
+                 "**6.** Mıknatısın alanında mıknatıslanır (ferromanyetik); bu yüzden her iki kutup da onu çeker.",
+                 "**7.** Diyamanyetikler alana zıt yönde (μᵣ < 1), paramanyetikler aynı yönde (μᵣ > 1) zayıfça mıknatıslanır."] },
       ],
     },
   },

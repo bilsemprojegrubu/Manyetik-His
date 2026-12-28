@@ -218,9 +218,9 @@ const Gecmis = (() => {
     const satir = [];
     if (adaylar.length && adaylar[0][1] < 0.8) {
       satir.push(`En çok ${malAd(adaylar[0][0])} taşında yanılıyorsun (%${Math.round(adaylar[0][1] * 100)} doğru). ` +
-        "Bu malzemenin test tepkilerini Bilgi Kartları bölümünden tekrar et.");
+        "Bu maddenin tepkilerine Bilgi Kartları'ndan yeniden bak.");
     } else if (adaylar.length) {
-      satir.push("Tüm malzemelerde başarılısın. Uzman modu ya da yapay zekâ karşı oynamayı dene.");
+      satir.push("Bütün maddelerde başarılısın. Daha büyük tahtayı ya da yapay zekâyı dene.");
     }
     const uz = liste.filter((k) => k.mod === "tek" && k.sure);
     if (uz.length >= 3) {
@@ -339,7 +339,7 @@ const Gecmis = (() => {
       govde.appendChild(k);
 
       k = el("div", "set-card");
-      k.appendChild(el("h2", "", "🧲 Malzeme bazında doğruluk"));
+      k.appendChild(el("h2", "", "🧲 Hangi maddeyi ne kadar doğru buldun?"));
       const mal = {};
       for (const o of kisisel) for (const [s, [dg, nt]] of Object.entries(o.mal || {})) {
         mal[s] = mal[s] || [0, 0];

@@ -703,7 +703,17 @@ body {
 #help-screen h1 { color: var(--title); }
 .help-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .help-video { width: 100%; max-height: 62vh; border-radius: 8px; background: #000; display: block; margin: 4px 0 6px; }
-.help-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.95rem; line-height: 1.45; }
+.help-list { margin: 4px 0 0; padding-left: 24px; font-size: 1.02rem; line-height: 1.5; }
+.help-not { margin-top: 10px; font-size: 0.92rem; }
+.help-amac { margin: 10px 0 0; font-size: 1.08rem; font-weight: 700; line-height: 1.4; }
+.set-card h3 { margin: 14px 0 4px; font-size: 1rem; }
+.help-ipucu { margin: 6px 0 0; font-size: 0.95rem; font-weight: 700; }
+.help-tepki { width: 100%; border-collapse: collapse; background: #fffaf0; color: #3b2410; font-size: 0.95rem; }
+.help-tepki th, .help-tepki td { border: 1px solid #d9bd90; padding: 6px 3px; text-align: center; }
+.help-tepki .iter { color: #b3261e; font-weight: 700; }
+.help-tepki .ceker { color: #1b49b8; font-weight: 700; }
+.help-puan { display: flex; flex-wrap: wrap; gap: 6px; }
+.help-p { background: #fffaf0; color: #3b2410; border: 1px solid #d9bd90; border-radius: 999px; padding: 4px 12px; font-size: 0.95rem; }
 
 /* Geçmiş ve analiz ekranı */
 .gc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

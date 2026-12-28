@@ -48,7 +48,7 @@ const PLAYER_STYLES = [
 const SUPABASE_URL = "https://hprkdnuuipqxnazonpvh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zVnmiFTsKag_FphlK5anxg_e7ugmZwi";
 
-const TOOL_NAMES = { Fe: "Demir Test Aracı", N: "N-Kutbu Test Aracı", S: "S-Kutbu Test Aracı" };
+const TOOL_NAMES = { Fe: "Demir aracı", N: "N aracı", S: "S aracı" };
 const TOOLS = ["Fe", "N", "S"];
 // Hangi araçların kullanılacağı seviyeye göre belirlenir (Kart 0). Çevrimiçi oyunda her zaman Demir + N.
 const toolsOf = (g) => (g && g.tools) || ["Fe", "N"];
@@ -56,9 +56,9 @@ const toolsOf = (g) => (g && g.tools) || ["Fe", "N"];
 const PULL = "cekme", PUSH = "itme", NONE = "yok";
 const REACTIONS = [PULL, PUSH, NONE];
 const REACTION_TEXT = {
-  [PULL]: "⬇ ÇEKME - taş yuvaya yapıştı",
-  [PUSH]: "⬆ İTME - taş havada kaldı, oturmadı",
-  [NONE]: "• TEPKİ YOK - taş serbestçe oturdu",
+  [PULL]: "⬇ ÇEKTİ: araç kareye çekildi",
+  [PUSH]: "⬆ İTTİ: araç havada kaldı",
+  [NONE]: "• TEPKİ YOK: araç serbest duruyor",
 };
 const REACTION_SHORT = { [PULL]: "çeker", [PUSH]: "iter", [NONE]: "yok" };
 const REACTION_BUBBLE = { [PULL]: "⬇ ÇEKME", [PUSH]: "⬆ İTME", [NONE]: "• TEPKİ YOK" };
@@ -680,25 +680,25 @@ document.getElementById("btn-ai").addEventListener("click", () => {
 });
 function showRulesText() {
   showModal("Kuralların yazılı özeti",
-    "GİZLİ MADDELER: Tahtanın karelerinde N mıknatıs, S mıknatıs, Demir (Fe) ve Nötr (bakır ya da alüminyum; oyunda ikisi aynı davranır, Cu/Al taşıyla işaretlenir) vardır. Dördü de eşit sayıdadır (4×4 tahtada dörder adet).\n\n" +
-    "TEST ARAÇLARI: Bir aracı sürükleyip kareye bırak, tepkiye bak.\n" +
-    " • N aracı: N'yi İTER; S'yi ve Fe'yi ÇEKER; Nötr'e tepki vermez.\n" +
-    " • S aracı: S'yi İTER; N'yi ve Fe'yi ÇEKER; Nötr'e tepki vermez.\n" +
-    " • Demir aracı: N'yi ve S'yi ÇEKER; Fe'ye ve Nötr'e tepki vermez.\n\n" +
-    "ÇIKARIM: N ya da S aracı itiyorsa kare o kutuptur. N veya S aracıyla tepki yoksa kare Nötr'dür. Demir aracı çekiyorsa kare mıknatıstır (N veya S). N veya S aracı çekiyorsa kare zıt kutup ya da Fe'dir; ikinci araçla ayır. Emin olduğun kareye işaret taşı koy.\n\n" +
-    "Sütunlar üstte A B C D, satırlar yanda 1, 2, 3 … diye adlanır (B3 gibi). Tahta 5×4 ve daha büyükse harfler yanda, sayılar üstte olur.\n\n" +
-    "TEKLİ (tek oyuncu, zamana karşı): Doğru taş +20, yanlış taş −5, her hamle (araç koymak) −10; taş koymak hamle sayılmaz. Hepsi doğruysa +10 bonus. Eşit puanda kısa süre kazanır.\n" +
-    " • 10 seviye var; Seviye n tahtası n×4'tür. Her seviyede N–S, N–Fe ve S–Fe araçlarıyla üç oyun oynanır (toplam 30 oyun).\n" +
-    " • Oyunlar sırayla açılır. Oyuna devam et kaldığın yerden sürdürür, Baştan başla ilerlemeyi siler.\n" +
-    " • Başlamadan önce oyuncu adı yazılır; skor bu adla kaydedilir. Skor Tablosu'nda her oyunun kendi tablosu ve 30 oyunun en iyi puanlarını toplayan Genel sıralama vardır.\n" +
-    " • Kuramsal en yüksek puan kare sayısı × 20 + 10'dur (hiç hamle yapmadan hepsi doğru); pratikte ulaşılamaz.\n" +
-    " • Deneme oyunu (2×4, N–S): ad gerekmez; puan, geçmiş ve ilerleme kaydedilmez.\n\n" +
-    "ÇOKLU: Yapay Zekâya Karşı, Aynı Cihazda (2–6 kişi) ya da Arkadaşlarla Çevrimiçi. Tahta (2×4 – 10×4), araçlar (N–S, N–Fe, S–Fe, N–S–Fe ya da kurayla) ve blöf modu kutulardan seçilir; oyuncu sayısı yalnızca aynı cihazda seçilir. Çevrimiçi oyunda tahta ve araçlar sabittir, yalnızca blöf modu seçilir. İlk başlayan kurayla belirlenir.\n" +
-    " • Sırası gelen bir araç seçip bir kareyi test eder (zorunlu); herkes tepkiyi izler.\n" +
-    " • Emin olan kendi taşını koyar; ilk taş kareyi kilitler. Doğru +10, yanlış −10.\n" +
-    " • Taş koymayan pas der. Art arda iki tam tur pas gelirse zorunlu tespit turu başlar: test yok, herkes taş koyar. Tüm kareler dolunca oyun biter.\n\n" +
-    "BLÖF MODU: Test eden tepkiyi gizlice görür, sonra doğruyu ya da başka bir tepkiyi açıklar. Sıradaki oyuncu itiraz edebilir: blöfü yakalarsa +10 (blöfçü −10), haksız çıkarsa −10.\n\n" +
-    "📲 Uygulama olarak yükle: Chrome/Edge'de menüdeki \"Uygulamayı yükle\" düğmesine bas; iPhone'da Safari'de Paylaş > Ana Ekrana Ekle. Açmak için internet gerekir.");
+    "AMAÇ\nTahtanın altında dört madde saklı: N, S, demir (Fe) ve nötr (bakır ya da alüminyum). Her birinden eşit sayıda var. Hangisi nerede, bul.\n\n" +
+    "TEST ARAÇLARI\n" +
+    "• N aracı: N'yi iter, S'yi ve demiri çeker.\n" +
+    "• S aracı: S'yi iter, N'yi ve demiri çeker.\n" +
+    "• Demir aracı: N'yi ve S'yi çeker, demire tepki vermez.\n" +
+    "• Nötr hiçbir araca tepki vermez.\n\n" +
+    "İPUCU\nİtme kesin bilgidir. Çekme tek başına yetmez, ikinci aracı dene.\n\n" +
+    "TEKLİ\n" +
+    "• 10 seviye, her seviyede 3 oyun var. Seviye arttıkça tahta büyür.\n" +
+    "• Doğru taş +20, yanlış taş −5, her test −10. Hepsi doğruysa +10.\n" +
+    "• Puanlar eşitse süresi kısa olan önde olur.\n\n" +
+    "ÇOKLU\n" +
+    "• Sıran gelince bir kareyi test et. Emin olduğun kareye taş koy ya da pas geç.\n" +
+    "• İlk konan taş kareyi kilitler. Doğru taş +10, yanlış taş −10.\n" +
+    "• Herkes üst üste iki tur pas geçerse test biter, sırayla herkes taş koyar.\n" +
+    "• Puanı en yüksek olan kazanır. Eşitse oyun berabere biter.\n\n" +
+    "BLÖF MODU\n" +
+    "• Tepkiyi yalnızca testi yapan görür. Doğruyu söyler ya da blöf yapar.\n" +
+    "• Sıradaki oyuncu itiraz edebilir. Blöfü yakalarsa +10 alır, blöf yapan −10. Haksız itiraz −10.");
 }
 document.getElementById("btn-menu").addEventListener("click", () => {
   if (game && game.remote) { remoteLeaveGame(); return; }
@@ -846,7 +846,7 @@ function startGame(level, names, opts = {}) {
   gameScreen.dataset.fitKey = String((window.__fitSeq = (window.__fitSeq || 0) + 1));
   gameScreen.classList.toggle("yer-bluf", level === 2 && !!game.bluff);
   setDesc(level === 1
-    ? `Tekli · Seviye ${game.sev}: ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nBir test aracını sürükleyip kareye bırak. Her hamle −${-L1_MOVE} puan.`
+    ? `Tekli · Seviye ${game.sev}: ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nBir test aracını sürükleyip kareye bırak. Her test −${-L1_MOVE} puan.`
     : `Çoklu · ${game.rows}×${game.cols} tahta, araçlar: ${araclar}.\nSırayla oynayın. Bir test aracını sürükleyip kareye bırak.`);
   lblInfo.textContent = "";
   if (level === 1) { refresh(); updateActions(); }
@@ -1119,7 +1119,7 @@ function finishTest(g, i, tool, real) {
     const who = g.level === 2 ? `${g.players[p]} - ` : "";
     say(`${who}${cellName(i, g.size)} karesi, ${TOOL_NAMES[tool]}:\n${REACTION_TEXT[real]}`);
     refresh();
-    if (g.level === 1) say(lblMsg.textContent + `\n(Hamle ${g.testCount}: −${-L1_MOVE} puan)`);
+    if (g.level === 1) say(lblMsg.textContent + `\n(${g.testCount}. test: −${-L1_MOVE} puan)`);
     autoEndTurn();
     return;
   }
@@ -1408,9 +1408,9 @@ async function aiTurn() {
 
 // ---------------- Animasyonlar ----------------
 const REACTION_SUB = {
-  [PULL]: "taş yuvaya yapıştı",
-  [PUSH]: "taş havada kaldı",
-  [NONE]: "taş serbestçe oturdu",
+  [PULL]: "araç kareye çekildi",
+  [PUSH]: "araç havada kaldı",
+  [NONE]: "araç serbest duruyor",
 };
 
 // Piyon sayfa koordinatında (absolute) uçar, kareye varınca karenin içine yerleşir:
@@ -1527,7 +1527,7 @@ function refreshTimer() {
   const m = Math.floor(t / 60);
   const s = (t % 60).toFixed(1).padStart(4, "0");
   let txt = `⏱ Süre: ${String(m).padStart(2, "0")}:${s}`;
-  txt += `\nHamle: ${game.testCount} (her hamle −${-L1_MOVE} puan)`;
+  txt += `\nTest: ${game.testCount} (her test −${-L1_MOVE} puan)`;
   lblInfo.textContent = txt;
 }
 
@@ -1671,14 +1671,14 @@ function finish() {
     const tam = correct === g.cellCount;
     msg = `Doğru: ${correct}/${g.cellCount}  (+${correct * L1_CORRECT})\n` +
       `Yanlış: ${g.cellCount - correct}  (${(g.cellCount - correct) * L1_WRONG})\n` +
-      `Hamle: ${g.testCount}  (${g.testCount * L1_MOVE})\n` +
+      `Test: ${g.testCount}  (${g.testCount * L1_MOVE})\n` +
       (tam ? `Hepsi doğru bonusu: +${L1_BONUS}\n` : "") +
       `Süre: ${finalTime.toFixed(1)} sn (eşit puanda kısa süre kazanır)\nPUAN: ${s[0]}`;
   } else {
     const order = s.map((_, p) => p).sort((a, b2) => s[b2] - s[a]);
     msg = order.map((p, k) => `${k + 1}. ${g.players[p]}: ${s[p]} puan`).join("\n");
-    msg += `\n\nKazanan: ${g.players[order[0]]}`;
-    if (order.length > 1 && s[order[0]] === s[order[1]]) msg += " (beraberlik!)";
+    const birinci = order.filter((p) => s[p] === s[order[0]]).map((p) => g.players[p]);
+    msg += birinci.length > 1 ? `\n\nBerabere: ${birinci.join(" ve ")}` : `\n\nKazanan: ${birinci[0]}`;
   }
   const ozet = msg;
   // Hata analizi: yanlış taşların nedeni (tek kişilik ve yapay zekâya karşı; yerel çok oyunculuda yok)
@@ -1687,7 +1687,7 @@ function finish() {
     if (ana) msg += "\n\n" + ana;
   }
   say("OYUN BİTTİ!\n" + ozet);
-  showModal("Oyun bitti - Showdown", msg);
+  showModal("Oyun bitti", msg);
   if (g.deneme) { lblInfo.textContent = "Deneme oyunu bitti."; return; }
   if (typeof Gecmis !== "undefined") Gecmis.kaydet(g, g.level === 1 ? finalTime : 0);
   window.mhRekorHazir = null;
@@ -1709,14 +1709,14 @@ function finish() {
     // Skor tablosu yalnızca Tekli Seviye 4, S–Fe oyunu için (4×4 tahta, S + Demir araçları, tam puan 330)
     const standart = true; // her seviye ve araç çifti kendi tablosuna yazılır
     if (!standart) {
-      showModal("Oyun bitti - Showdown", msg +
+      showModal("Oyun bitti", msg +
         "\n\nℹ️ Skor tablosu yalnızca Tekli Seviye 4'ün S–Fe oyunu içindir (4×4 tahta). " +
         "Bu oyun Geçmiş ve Analiz ekranına kaydedildi.");
     } else {
       // Ad oyun başlarken yazıldıysa tekrar sorulmaz
       const name = (g.players[0] && g.players[0] !== "Oyuncu") ? g.players[0] : askScoreName();
       saveScore(name + skorEtiket(g.sev, g.pair), s[0], correct, finalTime).then((ok) =>
-        showModal("Oyun bitti - Showdown",
+        showModal("Oyun bitti",
           msg + (ok ? `\n\n✅ Skorun "${name}" adıyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
     }
   }
