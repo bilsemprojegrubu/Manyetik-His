@@ -11,7 +11,7 @@
 // ----------------------------------------------------------------------------
 const Konus = (() => {
   const KEY = "mh_konus";
-  const SURUM = "5.31";
+  const SURUM = "5.32";
   const cihaz = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const destek = typeof Audio !== "undefined" && typeof fetch !== "undefined";
   let mod = "kapali"; // kapali | otomatik | dugme
