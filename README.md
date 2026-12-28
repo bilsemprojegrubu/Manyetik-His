@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.30** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.31** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -26,7 +26,7 @@ Oyun telefona ya da bilgisayara **uygulama gibi eklenebilir**: ana ekranda, masa
 | Cihaz | Nasıl yüklenir? |
 |---|---|
 | **Android (Chrome)** | Menüdeki **📲 Uygulamayı yükle** düğmesine bas (ya da ⋮ → *Uygulamayı yükle* / *Ana ekrana ekle*). |
-| **Bilgisayar (Chrome / Edge)** | **📲 Uygulamayı yükle** düğmesine bas; istersen **🖥 Masaüstüne kısayol indir** ile bir kısayol dosyası al. |
+| **Bilgisayar (Chrome / Edge)** | **📲 Uygulamayı yükle** düğmesine bas; **Uygulama olarak yükle** ya da **🖥 Masaüstüne kısayol indir** seçeneğini seç. |
 | **iPhone / iPad (Safari)** | **Paylaş** ⬆️ → **Ana Ekrana Ekle**. |
 
 ## 🕹️ Nasıl oynanır? (web sürümü)
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.31** | 28 Ara 2026 | Bilgisayarda ana ekran sadeleşti: **📲 Uygulamayı yükle**ye basınca "Uygulama olarak yükle" ve "Masaüstüne kısayol indir" seçenekleri çıkar. Telefonda değişiklik yok. |
 | **v5.30** | 28 Ara 2026 | "Dene bakalım!" masası düğmelerden ayrılıp biraz aşağı indi (boş yere göre; küçük ekranda az). |
 | **v5.29** | 28 Ara 2026 | "Dene bakalım!" masasında hareket hâlindeki araç tutulunca parmaktan kaymıyor. |
 | **v5.28** | 28 Ara 2026 | **Dene bakalım!** Ana sayfada küçük deneme masası: üç test aracı ve içi görünen dört kare. Dokunulmazsa sessizce kendi kendine gösterir; araç sürüklenince çekme ve itme elde hissedilir. Puan tutulmaz. Sığmayan küçük ekranda sıkışır ya da gizlenir. |

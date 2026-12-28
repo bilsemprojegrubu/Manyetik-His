@@ -771,7 +771,6 @@ body {
 .top-help { margin-top: 0; margin-bottom: 6px; }
 #btn-home-tekli { color: #fff; background-color: #d33a2c; border-color: #8f2218; box-shadow: 0 4px 0 #8f2218, 0 6px 10px rgba(110,30,20,0.35); text-shadow: 0 1px 0 rgba(0,0,0,0.3); }
 #btn-home-coklu { color: #fff; background-color: #1e6fd9; border-color: #13478f; box-shadow: 0 4px 0 #13478f, 0 6px 10px rgba(20,50,110,0.35); text-shadow: 0 1px 0 rgba(0,0,0,0.3); }
-#btn-shortcut { color: #fff; background-color: #6b7a8a; border-color: #46525f; box-shadow: 0 3px 0 #46525f, 0 5px 8px rgba(40,50,60,0.3); }
 
 /* Tekli: 10 seviye x 3 oyun */
 .lvl-row { margin-bottom: 10px; }
@@ -1002,8 +1001,8 @@ body { min-height: calc(100 * var(--vh)); }
 /* Tekli: biraz daha sıcak tuğla kırmızısı (uyarı kırmızısından ayrışır) */
 #btn-home-tekli { background-color: #c9402f; border-color: #8a2a1c; box-shadow: 0 4px 0 #8a2a1c, 0 6px 10px rgba(110, 35, 20, 0.35); }
 /* İkincil işlemler: krem zemin, kahverengi çerçeve (ana düğmelerle yarışmaz) */
-.install-btn, #btn-shortcut { color: #5a3515; text-shadow: none; background: #e6c88f; background-image: none; border: 2px solid #8a5a2b; box-shadow: 0 3px 0 #8a5a2b, 0 5px 8px rgba(80, 45, 10, 0.2); }
-.install-btn:hover, #btn-shortcut:hover { background: #ecd3a0; }
+.install-btn { color: #5a3515; text-shadow: none; background: #e6c88f; background-image: none; border: 2px solid #8a5a2b; box-shadow: 0 3px 0 #8a5a2b, 0 5px 8px rgba(80, 45, 10, 0.2); }
+.install-btn:hover { background: #ecd3a0; }
 
 /* ===== Çoklu sayfası renkleri ===== */
 /* Seçili seçenek: Çoklu'nun mavisi (yeşil yalnızca "ilerle" düğmelerinde) */

@@ -69,32 +69,59 @@
     showModal("Yüklendi", "Manyetik-His uygulaması yüklendi. Artık ana ekranından, masaüstünden ya da başlat menüsünden açabilirsin.");
   });
 
-  if (btn) {
-    btn.addEventListener("click", async () => {
-      deferred = deferred || window.__bip || null;
-      if (deferred) {
-        deferred.prompt();
-        try { await deferred.userChoice; } catch (e) { /* yoksay */ }
-        deferred = null;
-        window.__bip = null;
-        refresh();
-      } else if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
-        // Bilgisayardaki .html dosyası (file://) ya da önizleme: tarayıcılar böyle sayfaları uygulama olarak yüklemez.
-        showModal("Uygulamayı yükle",
-          "Bu sayfa bilgisayardaki bir HTML dosyası ya da önizleme olarak açık; tarayıcılar böyle sayfaları uygulama olarak yüklemez.\n\n" +
-          "• HTML dosyasını açmak için dosyaya çift tıklaman yeter.\n" +
-          "• Ayrı uygulama olarak yüklemek için oyunu internet adresinden Chrome ya da Edge ile aç ve orada \"📲 Uygulamayı yükle\"ye bas: " +
-          "https://bilsemprojegrubu.github.io/Manyetik-His/");
-      } else {
-        const [baslik, metin] = yonerge();
-        showModal(baslik, metin);
-      }
-    });
+  async function yukle() {
+    deferred = deferred || window.__bip || null;
+    if (deferred) {
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) { /* yoksay */ }
+      deferred = null;
+      window.__bip = null;
+      refresh();
+    } else if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
+      // Bilgisayardaki .html dosyası (file://) ya da önizleme: tarayıcılar böyle sayfaları uygulama olarak yüklemez.
+      showModal("Uygulamayı yükle",
+        "Bu sayfa bilgisayardaki bir HTML dosyası ya da önizleme olarak açık; tarayıcılar böyle sayfaları uygulama olarak yüklemez.\n\n" +
+        "• HTML dosyasını açmak için dosyaya çift tıklaman yeter.\n" +
+        "• Ayrı uygulama olarak yüklemek için oyunu internet adresinden Chrome ya da Edge ile aç ve orada \"📲 Uygulamayı yükle\"ye bas: " +
+        "https://bilsemprojegrubu.github.io/Manyetik-His/");
+    } else {
+      const [baslik, metin] = yonerge();
+      showModal(baslik, metin);
+    }
   }
 
+  // Bilgisayarda iki seçenek sorulur; telefonda doğrudan yükleme başlar (kısayol dosyası telefonda işe yaramaz)
+  function secenekSor() {
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.style.display = "flex";
+    ov.style.zIndex = "9999";
+    const box = document.createElement("div");
+    box.className = "modal-box";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Uygulamayı yükle");
+    const baslik = document.createElement("div");
+    baslik.className = "modal-title";
+    baslik.textContent = "Uygulamayı yükle";
+    const metin = document.createElement("div");
+    metin.className = "modal-body";
+    metin.textContent = "Uygulama kendi penceresinde açılır. Kısayol ise oyunu tarayıcıda açar.";
+    box.append(baslik, metin);
+    [["📲 Uygulama olarak yükle", "big-btn go-btn", yukle], ["🖥 Masaüstüne kısayol indir", "big-btn alt-btn", kisayolIndir], ["Vazgeç", "big-btn alt-btn back-btn", null]].forEach(([yazi, sinif, is]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = sinif;
+      b.textContent = yazi;
+      b.addEventListener("click", () => { ov.remove(); if (is) is(); });
+      box.appendChild(b);
+    });
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  }
+  if (btn) btn.addEventListener("click", () => (isIos() || isAndroid() ? yukle() : secenekSor()));
+
   // Masaüstü kısayolu: tarayıcı doğrudan masaüstüne dosya bırakamaz; işletim sistemine uygun
-  // bir kısayol dosyası indirilir, oyuncu onu masaüstüne taşır. Telefonda gösterilmez.
-  const kisayolBtn = document.getElementById("btn-shortcut");
+  // bir kısayol dosyası indirilir, oyuncu onu masaüstüne taşır.
   function kisayolIndir() {
     const url = location.origin + location.pathname.replace(/[^/]*$/, "");
     const u = ua();
@@ -122,13 +149,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     showModal("Kısayol indirildi",
       `"${ad}" dosyası indirilenler klasörüne indi.\n\nOnu masaüstüne sürükle; çift tıklayınca oyun tarayıcıda açılır.\n\n` +
-      "Gerçek uygulama olarak eklemek için \"📲 Uygulamayı yükle\" düğmesini kullan.");
+      "Gerçek uygulama olarak eklemek için \"📲 Uygulamayı yükle\"ye basıp \"Uygulama olarak yükle\"yi seç.");
   }
-  if (kisayolBtn) {
-    if (!isIos() && !isAndroid() && !standalone()) kisayolBtn.style.display = "block";
-    kisayolBtn.addEventListener("click", kisayolIndir);
-  }
-
   refresh();
 
   window.__pwa = { refresh }; // testler için

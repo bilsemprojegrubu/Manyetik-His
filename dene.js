@@ -194,7 +194,7 @@
     ekran.style.zoom = "";
     masa.className = "dene";
     masa.style.marginTop = "";
-    const tasiyor = () => kok.scrollHeight > window.innerHeight + 1;
+    const tasiyor = () => kok.scrollHeight > window.innerHeight;
     if (tasiyor()) masa.classList.add("dar");
     if (tasiyor()) masa.classList.add("yok");
     // Düğmelerden ayrı dursun: altta kalan boş yerin yarısı kadar (en çok 50 px) aşağı iner
