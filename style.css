@@ -1039,3 +1039,30 @@ body { min-height: calc(100 * var(--vh)); }
   .trays .tray-item .stone-sub { font-size: 0.5rem; }
   .trays .tray-item .stone-N .stone-mark, .trays .tray-item .stone-S .stone-mark { bottom: 0; line-height: 1; }
 }
+
+/* ---------- Kutlama (kutla.js) ---------- */
+.kutla-kanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10002; }
+.kutla-yildizlar { text-align: center; margin-bottom: 8px; line-height: 1; }
+.kutla-yildiz { display: inline-block; font-size: 2.3rem; margin: 0 4px; color: #d9c6a3; -webkit-text-stroke: 1px #b89a6a; }
+.kutla-yildiz.dolu { color: #f6b91a; -webkit-text-stroke: 1px #a86c00; }
+.canli .kutla-yildiz.dolu { animation: kutla-parla 0.5s both cubic-bezier(.2, 1.7, .5, 1); }
+.kutla-ipucu { font-size: 0.9rem; margin-top: 6px; color: var(--wood-darker); line-height: 1.3; }
+.kutla-serit { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: bold; font-size: 1.1rem;
+  line-height: 1.25; background: #e3f3df; border: 2px solid #3a8a48; border-radius: 8px; padding: 6px; margin-bottom: 8px; color: #1f4d28; }
+.kutla-serit.altin { background: linear-gradient(180deg, #fff0b8, #ffd65c); border-color: #c98a00; color: #5a3b00; font-size: 1.3rem; }
+.kutla-serit.sade { background: var(--paper2); border-color: var(--wood-dark); color: var(--wood-darker); }
+.kutla-serit.altin .kutla-simge { font-size: 1.7rem; line-height: 1; }
+.kutla-serit.canli { animation: kutla-gel 0.45s both cubic-bezier(.2, 1.5, .5, 1); }
+.kutla-belge { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(30, 14, 4, 0.82); }
+.kutla-kagit { width: 100%; max-width: 420px; max-height: 94vh; overflow-y: auto; box-sizing: border-box; text-align: center; padding: 20px; color: #3b2412;
+  background: #fff8e6; border: 6px double #c98a00; border-radius: 12px; }
+.kutla-kagit h2 { margin: 4px 0 12px; font-size: 1.8rem; color: #b3261e; }
+.kutla-kagit p { margin: 10px 0; }
+.kutla-kupa { font-size: 4rem; line-height: 1.1; }
+.kutla-ust { font-weight: bold; letter-spacing: 0.04em; }
+.kutla-ad { font-size: 1.5rem; font-weight: bold; overflow-wrap: anywhere; border-bottom: 2px solid #c98a00; padding-bottom: 6px; }
+.kutla-puan { font-size: 1.2rem; font-weight: bold; }
+.kutla-tarih { margin: 6px 0 14px; font-size: 0.95rem; }
+.kutla-belge.canli .kutla-kagit { animation: kutla-gel 0.6s both cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes kutla-parla { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes kutla-gel { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }

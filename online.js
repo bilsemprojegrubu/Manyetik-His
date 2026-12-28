@@ -734,6 +734,7 @@ function olShowResults(g) {
   say("OYUN BİTTİ!\n" + s.map((v, p) => `${g.players[p]}: ${v}`).join("\n"));
   lblInfo.textContent = "Oyun bitti.";
   showModal("Oyun bitti", msg);
+  Kutla.coklu(s, g.me);
 }
 
 // Test ettim ama sayfa yenilendi: gerçek tepkimi sunucudan geri al
