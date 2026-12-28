@@ -1098,3 +1098,36 @@ body { min-height: calc(100 * var(--vh)); }
 .dene.dar .dene-malzeme { width: 42px; height: 42px; }
 .dene.dar .dene-kutu > small { font-size: 0.7rem; margin-top: 2px; }
 .dene.dar .dene-sonuc { margin-top: 3px; font-size: 0.88rem; }
+
+/* ===== Bilgisayar ve tablet: tahta ekrana sığan en büyük boyda (kare en çok 170 px) =====
+   --pz (yan panel büyütmesi) ve --kk (kare boyuna göre araç büyütmesi) sigdir.js'te hesaplanır. */
+@media (min-width: 1000px) and (min-height: 561px) {
+  :root { --sag: 16px; } /* sağ üstteki ses düğmesinin yeri: dar ekranda yalnızca başlık satırında */
+  #game-screen { padding-right: var(--sag); }
+  .head-row { padding-right: 50px; }
+  .game-layout { max-width: none; gap: 28px; }
+  .side-panel { zoom: var(--pz, 1); }
+  .board-grid {
+    --cs: calc(var(--shrink, 1) * min(170px,
+      calc((100vw - var(--pad-x) - var(--sag) - 310px * var(--pz, 1) - 28px - 40px - 24px - var(--n) * var(--gap)) / var(--n)),
+      calc((100 * var(--vh) - 2 * var(--pad-y) - 34px - 26px - var(--r) * var(--gap)) / var(--r))));
+  }
+  .axis { font-size: clamp(0.8rem, calc(var(--cs) * 0.14), 1.2rem); }
+  .board-grid .stone .stone-letter { font-size: calc(var(--cs) * 0.26); }
+  .board-grid .stone .stone-letter.long { font-size: calc(var(--cs) * 0.18); }
+  .board-grid .stone .stone-sub { font-size: calc(var(--cs) * 0.105); }
+  .board-grid .stone .stone-mark { font-size: calc(var(--cs) * 0.1); right: 5%; bottom: 3%; }
+  .cell-hist, .cell-real { font-size: clamp(0.62rem, calc(var(--cs) * 0.11), 1.05rem); }
+  .cell-lock { font-size: clamp(0.7rem, calc(var(--cs) * 0.12), 1.1rem); }
+  .pawn.flying, .pawn.in-cell, .pawn.ghost { scale: var(--kk, 1); transform-origin: 0 0; }
+  .stone.ghost { scale: var(--kk, 1); transform-origin: 0 0; }
+  .cell .bubble { top: calc(-50px * var(--kk, 1)); padding: 6px 14px; }
+  .cell .bubble.below { top: calc(100% + 6px); }
+  .cell .bubble strong { font-size: calc(0.55rem + 0.45rem * var(--kk, 1)); }
+  .cell .bubble span { font-size: calc(0.4rem + 0.3rem * var(--kk, 1)); }
+}
+@media (min-width: 1200px) and (min-height: 561px) {
+  :root { --sag: 66px; }
+  .head-row { padding-right: 0; }
+}
+@media (min-width: 700px) and (max-width: 999px) { .head-row { padding-right: 50px; } }
