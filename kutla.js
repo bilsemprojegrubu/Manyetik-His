@@ -95,7 +95,7 @@ const Kutla = (() => {
   }
   function soyle(ad) {
     if (!ad) return;
-    const benim = tur, hazir = Ses.yukle(`sesler/${ad}.mp3?v=5.32`);
+    const benim = tur, hazir = Ses.yukle(`sesler/${ad}.mp3?v=5.33`);
     const dene = (kalan) => {
       if (benim !== tur || !Ses.enabled) return;
       if (typeof Konus !== "undefined" && Konus.konusuyor && kalan > 0) { setTimeout(() => dene(kalan - 1), 400); return; }

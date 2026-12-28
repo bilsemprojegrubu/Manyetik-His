@@ -3,6 +3,7 @@
   const IDS = ["menu-screen", "game-screen", "online-screen"];
   const ZOOMLU = ["menu-screen", "online-screen"];
   const MIN = 0.5;
+  const GENIS = window.matchMedia("(min-width: 1000px) and (min-height: 561px)"); // style.css'teki geniş ekran kuralıyla aynı
   let raf = 0;
   // Oyun ekranı: tahta boyutu oyun başladıktan kısa süre sonra kilitlenir; test sonucu, Pas düğmesi gibi
   // panel değişiklikleri tahtayı küçültüp büyütmesin. Yalnızca pencere boyutu değişince yeniden sığdırılır.
@@ -31,9 +32,26 @@
         zorla = false;
         const g = document.getElementById("board-grid");
         g.style.removeProperty("--shrink");
+        const kok = document.documentElement.style, panel = el.querySelector(".side-panel"), duzen = el.querySelector(".game-layout");
+        const genisEkran = GENIS.matches;
+        duzen.style.marginTop = "";
+        // Oyun sırasında panele eklenecek yazı ve düğmelere pay (sonradan taşmasın)
+        const pay = el.classList.contains("yer-bluf") ? 175 : el.classList.contains("yer-ayir") ? 70 : 30;
+        let pz = genisEkran ? Math.max(1, Math.min(1.45, window.innerWidth / 1200, bazH / 680)) : 1;
+        kok.setProperty("--pz", String(pz));
+        while (pz > 1 && panel.getBoundingClientRect().bottom + window.scrollY + pay > bazH) {
+          pz = Math.max(1, pz - 0.05); kok.setProperty("--pz", String(pz));
+        }
         let s = 1;
         while ((el.scrollHeight > bazH + 1 || el.scrollWidth > window.innerWidth + 1) && s > 0.4) {
           s = Math.round((s - 0.06) * 100) / 100; g.style.setProperty("--shrink", String(s));
+        }
+        const kare = g.querySelector(".cell");
+        kok.setProperty("--kk", String(genisEkran && kare ? Math.max(1, Math.min(1.9, kare.getBoundingClientRect().width / 90)) : 1));
+        if (genisEkran) { // tahta ve panel birlikte dikey ortalanır; oyun sürerken yerinden oynamaz
+          const t = el.querySelector(".board-wrap").getBoundingClientRect(), p = panel.getBoundingClientRect(), ust = Math.min(t.top, p.top) + window.scrollY;
+          const bos = bazH - Math.max(t.bottom, p.bottom + pay) - window.scrollY - ust;
+          if (bos > 1) duzen.style.marginTop = Math.floor(bos / 2) + "px";
         }
         return;
       }
