@@ -197,7 +197,7 @@ body {
   user-select: none;
 }
 .board-pick-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; justify-content: center; }
-.board-pick-row select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid #8a5a2b; background: #fff8e8; }
+.board-pick-row select { flex: 1 1 0; min-width: 0; font: inherit; padding: 6px 8px; text-overflow: ellipsis; border-radius: 8px; border: 1px solid #8a5a2b; background: #fff8e8; }
 .gc-err { margin: 4px 0; font-size: 0.85rem; line-height: 1.35; }
 /* Oyulmuş kuyu gibi kareler */
 .cell {
