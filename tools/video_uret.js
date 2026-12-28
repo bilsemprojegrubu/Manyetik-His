@@ -52,7 +52,7 @@ class Rec {
   // Cümleyi söyle, altyazısını göster; is verilirse konuşurken o hareketi de yap
   async soyle(k, is) {
     const s = this.satir(k), sure = SURE[`${this.ad}_${k}`];
-    this.cues.push({ t: Date.now() / 1000, dosya: path.join(SES, `${this.ad}_${k}.wav`) });
+    this.cues.push({ t: Date.now() / 1000, sure, dosya: path.join(SES, `${this.ad}_${k}.wav`) });
     await this.p.evaluate((t) => window.__cap(t), s.length === 4 ? "" : s[1]);
     if (s.length === 4) await this.f.evaluate(([h, l]) => window.__title(h, l), [s[1], [s[2]]]);
     await Promise.all([wait(sure * 1000 + 350), is ? is() : null]);
@@ -148,18 +148,24 @@ async function kayit(ad, fn) {
   const son = Date.now() / 1000;
   await cdp.send("Page.stopScreencast");
   await browser.close();
-  const t0 = kareler[0].t;
-  const liste = kareler.map((k, i) => `file '${k.n}'\nduration ${(Math.max(0.001, (i + 1 < kareler.length ? kareler[i + 1].t : son) - k.t)).toFixed(4)}`);
+  // Konuşma aralarındaki uzun beklemeleri hızlandır: görüntü akar ama sessizlik en çok ENCOK sn sürer
+  const ENCOK = 1.1, t0 = kareler[0].t, bosluk = [];
+  r.cues.forEach((c, i) => {
+    const b = c.t + 0.12 + c.sure, s = i + 1 < r.cues.length ? r.cues[i + 1].t + 0.12 : son;
+    if (s - b > ENCOK) bosluk.push([b, s, Math.max(ENCOK, (s - b) / 3)]);
+  });
+  const yeniT = (t) => { let x = t - t0; for (const [b, s, d] of bosluk) x -= Math.max(0, Math.min(t, s) - b) * (1 - d / (s - b)); return x; };
+  const liste = kareler.map((k, i) => `file '${k.n}'\nduration ${(Math.max(0.0005, yeniT(i + 1 < kareler.length ? kareler[i + 1].t : son) - yeniT(k.t))).toFixed(4)}`);
   liste.push(`file '${kareler[kareler.length - 1].n}'`);
   fs.writeFileSync(path.join(TMP, "liste.txt"), liste.join("\n"));
   const hedef = path.join(OUT, ad + ".mp4");
   const girdi = r.cues.map((c) => `-i "${c.dosya}"`).join(" ");
-  const gec = r.cues.map((c, i) => { const ms = Math.max(0, Math.round((c.t - t0) * 1000)) + 120; return `[${i + 1}:a]adelay=${ms}:all=1[a${i}]`; }).join(";");
+  const gec = r.cues.map((c, i) => { const ms = Math.max(0, Math.round(yeniT(c.t + 0.12) * 1000)); return `[${i + 1}:a]adelay=${ms}:all=1[a${i}]`; }).join(";");
   const karis = r.cues.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${r.cues.length}:normalize=0,highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=44100,apad[ses]`;
   execSync(`ffmpeg -y -loglevel error -f concat -safe 0 -i "${path.join(TMP, "liste.txt")}" ${girdi} -filter_complex "${gec};${karis}" ` +
-    `-map 0:v -map "[ses]" -vf "scale=${W}:${H},fps=25" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -ac 1 -t ${(son - t0).toFixed(2)} -movflags +faststart "${hedef}"`);
+    `-map 0:v -map "[ses]" -vf "scale=${W}:${H},fps=25" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -ac 1 -t ${yeniT(son).toFixed(2)} -movflags +faststart "${hedef}"`);
   execSync(`ffmpeg -y -loglevel error -ss 1 -i "${hedef}" -frames:v 1 -vf scale=1280:-2 -q:v 4 "${path.join(OUT, ad + ".jpg")}"`);
-  console.log(ad, (son - t0).toFixed(0) + " sn", kareler.length + " kare", (fs.statSync(hedef).size / 1e6).toFixed(2) + " MB", errs.length ? "HATA: " + errs.join(" | ") : "hatasız");
+  console.log(ad, yeniT(son).toFixed(0) + " sn", kareler.length + " kare", (fs.statSync(hedef).size / 1e6).toFixed(2) + " MB", errs.length ? "HATA: " + errs.join(" | ") : "hatasız");
 }
 
 // Çoklu oyunda videonun hep aynı oyuncuyla başlaması için kura sabitlenir
@@ -186,7 +192,8 @@ const SENARYOLAR = {
     await r.soyle("sTest", () => r.tool("N", s, 200));
     await r.soyle("sCeker", async () => { await wait(1800); await r.tool("S", s, 100); });
     await r.soyle("sIter", async () => { await wait(1200); await r.stone("S", s, 300); });
-    await r.soyle("feTest", async () => { await r.tool("N", fe, 100); await r.tool("S", fe, 200); });
+    await r.soyle("feTest", () => r.tool("N", fe, 100));
+    await r.soyle("feTest2", async () => { await wait(700); await r.tool("S", fe, 100); });
     await r.soyle("feSonuc", async () => { await wait(900); await r.stone("Fe", fe, 300); });
     await r.soyle("puan");
     await r.soyle("son");
@@ -209,7 +216,7 @@ const SENARYOLAR = {
   },
   async yzblof(r, p) {
     await r.soyle("bas");
-    await r.click("#btn-home-coklu", 700); await r.click("#btn-mode-ai", 500);
+    await r.click("#btn-home-coklu", 400); await r.click("#btn-mode-ai", 200);
     await r.soyle("sec", async () => { await r.click(sec("opt-bluff", "Açık"), 700); await baslat(r, p); });
     const fe = await r.cellOf("Fe");
     await r.soyle("test", () => r.tool("N", fe, 200));

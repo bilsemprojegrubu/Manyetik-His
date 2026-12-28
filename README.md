@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.25** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.26** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.26** | 28 Ara 2026 | **Konuşma hızı dengelendi:** videolarda ve uzun sesli okumalarda (yardım, bilgi kartları, kurallar) her kelime eşit hızda, duraklamalar eşit uzunlukta. Videolardaki uzun sessiz beklemeler kısaltıldı. |
 | **v5.25** | 28 Ara 2026 | **Sesli okuma yenilendi:** oyun mesajları, bilgi kartları ve yardım artık videolardaki aynı erkek sesle ve aynı hızda okunuyor (`sesler/` klasöründeki kayıtlar). Yazılan oyuncu adları "Oyuncu 1" gibi okunur; geçmiş, skor tablosu ve çevrimiçi ekranı cihazın kendi sesiyle okunur. |
 | **v5.24** | 28 Ara 2026 | **İlerleme kaybolmuyor:** cihazda kayıt yoksa oyun, aynı adla sunucuya yazılmış skorlardan kaldığın yeri bulur ("Baştan başla" diyen oyuncuda eski yer geri getirilmez). Cihazda daha geride bir kayıt varsa "Eski yerime dön" düğmesi çıkar. Skor Tablosu'nun seçim kutuları telefonda taşmıyor. |
 | **v5.23** | 28 Ara 2026 | **Nasıl oynanır yenilendi:** kısa ve net adımlar, araç–madde tepki tablosu. **Yeni sesli videolar:** doğal Türkçe anlatım videonun içinde (cihazın robot sesi kullanılmaz), altyazı ayrı şeritte, içerik güncel kurallara göre. Beraberlikte tek kazanan gösterilmez. Kart 6 (Kapanış Soruları) eklendi, Kart 5'in güvenlik uyarıları tamamlandı. "N aracı, S aracı, Demir aracı", "madde" ve "tahta" adları her yerde aynı. |
