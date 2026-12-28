@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.27** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.28** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.28** | 28 Ara 2026 | **Dene bakalım!** Ana sayfada küçük deneme masası: üç test aracı ve içi görünen dört kare. Dokunulmazsa sessizce kendi kendine gösterir; araç sürüklenince çekme ve itme elde hissedilir. Puan tutulmaz. Sığmayan küçük ekranda sıkışır ya da gizlenir. |
 | **v5.27** | 28 Ara 2026 | **Kutlamalar:** tekli oyunda 1–3 yıldız (1: bitirdi, 2: hepsi doğru, 3: hepsi doğru ve kare başına en çok 1,5 test), seviye bitince konfeti, rekorda havai fişek ve kupa, 10 seviye bitince "Kutupların Ustası" belgesi. Melodiler ve sesli tebrikler 🔊 ile kapanır; test animasyonu kapalıysa yalnızca yazı ve yıldız görünür. |
 | **v5.26** | 28 Ara 2026 | **Konuşma hızı dengelendi:** videolarda ve uzun sesli okumalarda (yardım, bilgi kartları, kurallar) her kelime eşit hızda, duraklamalar eşit uzunlukta. Videolardaki uzun sessiz beklemeler kısaltıldı. |
 | **v5.25** | 28 Ara 2026 | **Sesli okuma yenilendi:** oyun mesajları, bilgi kartları ve yardım artık videolardaki aynı erkek sesle ve aynı hızda okunuyor (`sesler/` klasöründeki kayıtlar). Yazılan oyuncu adları "Oyuncu 1" gibi okunur; geçmiş, skor tablosu ve çevrimiçi ekranı cihazın kendi sesiyle okunur. |
@@ -171,6 +172,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 | [`yardim.js`](yardim.js), [`videolar/`](videolar/) | Nasıl oynanır ekranı ve 4 öğretici video (mp4, sesli ve altyazılı) |
 | [`tools/anlatim.json`](tools/anlatim.json), [`tools/ses_uret.py`](tools/ses_uret.py), [`tools/video_uret.js`](tools/video_uret.js) | Video metinleri, seslendirme (Supertonic 3 yapay sesi; N ve S "nee", "see" okunur) ve videoları oyundan otomatik kaydeden betik (Playwright + ffmpeg) |
 | [`ses.js`](ses.js) | Ses efektleri (tarayıcıda üretilir, ses dosyası yok) |
+| [`dene.js`](dene.js) | Ana sayfadaki "Dene bakalım!" deneme masası |
 | [`kutla.js`](kutla.js) | Kutlamalar: yıldızlar, konfeti, havai fişek, "Kutupların Ustası" belgesi |
 | [`online.js`](online.js) | Çevrimiçi mod: giriş, onay, yönetim paneli, odalar, oyunun sunucuyla bağlantısı |
 | [`supabase/`](supabase/) | Sunucu kurulumu: `01_cevrimici_oyun.sql` ve adım adım rehber |

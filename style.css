@@ -1066,3 +1066,36 @@ body { min-height: calc(100 * var(--vh)); }
 .kutla-belge.canli .kutla-kagit { animation: kutla-gel 0.6s both cubic-bezier(.2, 1.4, .5, 1); }
 @keyframes kutla-parla { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes kutla-gel { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Dene bakalım! (dene.js) ---------- */
+.dene { margin: 14px 0 0; padding: 8px 10px; background: rgba(255, 248, 230, 0.72); border: 2px solid rgba(110, 66, 28, 0.55); border-radius: 12px; text-align: center; user-select: none; -webkit-user-select: none; }
+.dene.yok { display: none; }
+.dene-baslik { color: var(--wood-darker); line-height: 1.25; }
+.dene-baslik b { font-size: 1.05rem; margin-right: 8px; }
+.dene-baslik span { font-size: 0.9rem; }
+.dene-ust, .dene-alt { display: flex; justify-content: space-around; }
+.dene-ust { margin: 8px 8% 34px; position: relative; z-index: 2; }
+.dene-yuva > small, .dene-kutu > small { display: block; font-size: 0.78rem; font-weight: bold; color: var(--wood-darker); line-height: 1.15; margin-top: 4px; }
+.dene-yuva { width: 72px; }
+.dene-arac { position: relative; display: block; width: 46px; height: 66px; margin: 0 auto; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; border-radius: 8px; will-change: transform; }
+.dene-arac.ustte { z-index: 5; }
+.dene-arac.secili { outline: 3px solid var(--gold); outline-offset: 3px; background: rgba(255, 220, 110, 0.5); }
+.dene-arac .pawn { position: relative; }
+.dene-kutu { width: 25%; }
+.dene-kare { width: 64px; height: 64px; margin: 0 auto; padding: 0; border: 0; font: inherit; }
+.dene-malzeme { width: 48px; height: 48px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); box-shadow: 0 2px 4px rgba(40, 20, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.dene-N { background: linear-gradient(180deg, var(--pawn-N), var(--pawn-N2)); }
+.dene-S { background: linear-gradient(180deg, var(--pawn-S), var(--pawn-S2)); }
+.dene-Fe { background: linear-gradient(180deg, #7d868e, #4a535b); }
+.dene-Cu { background: linear-gradient(115deg, #b8662f 0 50%, #8f999f 50%); font-size: 0.85rem; }
+.dene-sonuc { min-height: 1.5em; margin-top: 6px; font-size: 0.95rem; font-weight: bold; line-height: 1.5; border-radius: 8px; color: var(--wood-darker); }
+.dene-sonuc.dene-cekme { background: #1b8a3a; color: #fff; }
+.dene-sonuc.dene-itme { background: #c0301f; color: #fff; }
+.dene-sonuc.dene-yok { background: #6d5a45; color: #fff; }
+.dene.dar { margin-top: 8px; padding: 5px 8px; }
+.dene.dar .dene-ust { margin: 4px 8% 22px; }
+.dene.dar .dene-yuva > small { display: none; }
+.dene.dar .dene-kare { width: 54px; height: 54px; }
+.dene.dar .dene-malzeme { width: 42px; height: 42px; }
+.dene.dar .dene-kutu > small { font-size: 0.7rem; margin-top: 2px; }
+.dene.dar .dene-sonuc { margin-top: 3px; font-size: 0.88rem; }
