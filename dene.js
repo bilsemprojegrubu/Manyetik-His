@@ -193,9 +193,17 @@
     const ekran = document.getElementById("menu-screen"), kok = document.documentElement;
     ekran.style.zoom = "";
     masa.className = "dene";
+    masa.style.marginTop = "";
     const tasiyor = () => kok.scrollHeight > window.innerHeight + 1;
     if (tasiyor()) masa.classList.add("dar");
     if (tasiyor()) masa.classList.add("yok");
+    // Düğmelerden ayrı dursun: altta kalan boş yerin yarısı kadar (en çok 50 px) aşağı iner
+    const bos = window.innerHeight - ekran.querySelector(".version").getBoundingClientRect().bottom;
+    const inis = Math.min(50, Math.floor(bos / 2));
+    if (inis > 0) {
+      masa.style.marginTop = parseFloat(getComputedStyle(masa).marginTop) + inis + "px";
+      if (tasiyor()) masa.style.marginTop = "";
+    }
   }
   let genis = window.innerWidth, yuksek = window.innerHeight;
   window.addEventListener("resize", () => {
