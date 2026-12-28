@@ -1145,3 +1145,7 @@ body { min-height: calc(100 * var(--vh)); }
   .lbl-info { margin-bottom: 4px; }
   .chk-row { font-size: 0.78rem; margin: 2px 0; }
 }
+
+/* Oyuncu kodu */
+.kod-ver { flex: 0 0 auto; font: inherit; font-weight: bold; padding: 8px 10px; border: 2px solid var(--wood-dark); border-radius: 8px; background: #fffaf0; color: var(--wood-darker); cursor: pointer; }
+.name-row #inp-oyuncu { min-width: 0; }

@@ -205,7 +205,7 @@ function olViewAuth() {
   } },
     olField("E-posta veya kullanıcı adı", user),
     olField("Şifre (en az 6 karakter)", pass),
-    reg ? olField("Görünen ad (arkadaşların bunu görür)", name) : null,
+    reg ? olField("Takma ad (gerçek adını yazma; arkadaşların bunu görür)", name) : null,
     reg ? olField("Davet kodu (isteğe bağlı)", code) : null,
     olEl("button", { type: "submit", class: "big-btn", disabled: ol.working }, reg ? "Kayıt ol" : "Giriş yap"));
   olAdd(
