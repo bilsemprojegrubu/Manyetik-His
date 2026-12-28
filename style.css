@@ -1101,15 +1101,15 @@ body { min-height: calc(100 * var(--vh)); }
 
 /* ===== Bilgisayar ve tablet: tahta ekrana sığan en büyük boyda (kare en çok 170 px) =====
    --pz (yan panel büyütmesi) ve --kk (kare boyuna göre araç büyütmesi) sigdir.js'te hesaplanır. */
-@media (min-width: 1000px) and (min-height: 561px) {
-  :root { --sag: 16px; } /* sağ üstteki ses düğmesinin yeri: dar ekranda yalnızca başlık satırında */
+@media (min-width: 1000px) {
+  :root { --sag: 16px; --pw: 310px; } /* sağ üstteki ses düğmesinin yeri: dar ekranda yalnızca başlık satırında */
   #game-screen { padding-right: var(--sag); }
   .head-row { padding-right: 50px; }
   .game-layout { max-width: none; gap: 28px; }
-  .side-panel { zoom: var(--pz, 1); }
+  .side-panel { zoom: var(--pz, 1); flex-basis: var(--pw); }
   .board-grid {
     --cs: calc(var(--shrink, 1) * min(170px,
-      calc((100vw - var(--pad-x) - var(--sag) - 310px * var(--pz, 1) - 28px - 40px - 24px - var(--n) * var(--gap)) / var(--n)),
+      calc((100vw - var(--pad-x) - var(--sag) - var(--pw) * var(--pz, 1) - 28px - 40px - 24px - var(--n) * var(--gap)) / var(--n)),
       calc((100 * var(--vh) - 2 * var(--pad-y) - 34px - 26px - var(--r) * var(--gap)) / var(--r))));
   }
   .axis { font-size: clamp(0.8rem, calc(var(--cs) * 0.14), 1.2rem); }
@@ -1126,8 +1126,22 @@ body { min-height: calc(100 * var(--vh)); }
   .cell .bubble strong { font-size: calc(0.55rem + 0.45rem * var(--kk, 1)); }
   .cell .bubble span { font-size: calc(0.4rem + 0.3rem * var(--kk, 1)); }
 }
-@media (min-width: 1200px) and (min-height: 561px) {
+@media (min-width: 1200px) {
   :root { --sag: 66px; }
   .head-row { padding-right: 0; }
 }
 @media (min-width: 700px) and (max-width: 999px) { .head-row { padding-right: 50px; } }
+/* Alçak bilgisayar ekranı (Windows ölçeği %125-150): tahta yine büyür, tepsideki taşlar kare kalır */
+@media (min-width: 1000px) and (max-height: 560px) {
+  :root { --pw: 280px; }
+  .tray-item .stone { --sz: 38px; width: 38px; height: 38px; box-sizing: border-box; }
+  .tray-item .stone-letter { font-size: 0.95rem; line-height: 1; }
+  .tray-item .stone-letter.long { font-size: 0.7rem; }
+  .tray-item .stone-sub { font-size: 0.5rem; }
+  .tray-item .pawn { transform: none; zoom: 0.72; margin-bottom: 0; }
+}
+@media (min-width: 1000px) and (max-height: 700px) {
+  .box .hint { display: none; }
+  .lbl-info { margin-bottom: 4px; }
+  .chk-row { font-size: 0.78rem; margin: 2px 0; }
+}

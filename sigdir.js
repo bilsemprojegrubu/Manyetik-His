@@ -3,7 +3,7 @@
   const IDS = ["menu-screen", "game-screen", "online-screen"];
   const ZOOMLU = ["menu-screen", "online-screen"];
   const MIN = 0.5;
-  const GENIS = window.matchMedia("(min-width: 1000px) and (min-height: 561px)"); // style.css'teki geniş ekran kuralıyla aynı
+  const GENIS = window.matchMedia("(min-width: 1000px)"); // style.css'teki geniş ekran kuralıyla aynı
   let raf = 0;
   // Oyun ekranı: tahta boyutu oyun başladıktan kısa süre sonra kilitlenir; test sonucu, Pas düğmesi gibi
   // panel değişiklikleri tahtayı küçültüp büyütmesin. Yalnızca pencere boyutu değişince yeniden sığdırılır.
@@ -36,11 +36,20 @@
         const genisEkran = GENIS.matches;
         duzen.style.marginTop = "";
         // Oyun sırasında panele eklenecek yazı ve düğmelere pay (sonradan taşmasın)
-        const pay = el.classList.contains("yer-bluf") ? 175 : el.classList.contains("yer-ayir") ? 70 : 30;
-        let pz = genisEkran ? Math.max(1, Math.min(1.45, window.innerWidth / 1200, bazH / 680)) : 1;
+        const pay = el.classList.contains("yer-bluf") ? 175 : el.classList.contains("yer-ayir") ? 100 : 80;
+        // Panel, tahtanın yanında kalan boş yere göre büyür; tahtayı küçültmez
+        let pz = 1;
+        if (genisEkran) {
+          const px = (ad, e) => parseFloat(getComputedStyle(e || document.documentElement).getPropertyValue(ad)) || 0;
+          const n = px("--n", g), satir = px("--r", g), ara = px("--gap", g), yanlar = px("--pad-x") + px("--sag") + 28 + 64;
+          const kareEn = Math.min(170, (bazH - 2 * px("--pad-y") - 60 - satir * ara) / satir);
+          pz = Math.max(1, Math.min(1.5, Math.max((window.innerWidth - yanlar - n * (kareEn + ara)) / px("--pw"), Math.min(window.innerWidth / 1200, bazH / 680))));
+        }
         kok.setProperty("--pz", String(pz));
-        while (pz > 1 && panel.getBoundingClientRect().bottom + window.scrollY + pay > bazH) {
-          pz = Math.max(1, pz - 0.05); kok.setProperty("--pz", String(pz));
+        const altBosluk = genisEkran ? parseFloat(getComputedStyle(el).paddingBottom) || 0 : 0;
+        const sigmaz = (ek) => panel.getBoundingClientRect().bottom + window.scrollY + ek > bazH;
+        while (genisEkran && ((pz > 0.85 && sigmaz(pay * pz)) || (pz > 0.75 && sigmaz(altBosluk)))) {
+          pz = Math.max(0.75, pz - 0.05); kok.setProperty("--pz", String(pz));
         }
         let s = 1;
         while ((el.scrollHeight > bazH + 1 || el.scrollWidth > window.innerWidth + 1) && s > 0.4) {
@@ -50,7 +59,7 @@
         kok.setProperty("--kk", String(genisEkran && kare ? Math.max(1, Math.min(1.9, kare.getBoundingClientRect().width / 90)) : 1));
         if (genisEkran) { // tahta ve panel birlikte dikey ortalanır; oyun sürerken yerinden oynamaz
           const t = el.querySelector(".board-wrap").getBoundingClientRect(), p = panel.getBoundingClientRect(), ust = Math.min(t.top, p.top) + window.scrollY;
-          const bos = bazH - Math.max(t.bottom, p.bottom + pay) - window.scrollY - ust;
+          const bos = bazH - Math.max(t.bottom, p.bottom + pay * pz) - window.scrollY - ust;
           if (bos > 1) duzen.style.marginTop = Math.floor(bos / 2) + "px";
         }
         return;

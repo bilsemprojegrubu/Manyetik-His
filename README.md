@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.33** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.34** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.34** | 28 Ara 2026 | Büyük tahta artık alçak bilgisayar ekranlarında da çalışır (Windows ölçeği %125–150 iken büyümüyordu). Yan panel boş yere göre daha çok büyür. **Kendiliğinden güncelleme:** yüklü uygulama ya da açık kalan sayfa, ana sayfadayken yeni sürüme geçer; oyun bölünmez. |
 | **v5.33** | 28 Ara 2026 | **Bilgisayarda büyük tahta:** tahta ekrana sığan en büyük boya gelir (kare en çok 170 px); taşlar, test aracı ve yan panel de büyür, hepsi ekranda ortalanır. 🔊 düğmesi ⓘ düğmesinin üstüne binmez. |
 | **v5.32** | 28 Ara 2026 | Ana sayfa ekranda dikey olarak ortalanır (Tekli ve Çoklu sayfaları yukarıdan başlar). |
 | **v5.31** | 28 Ara 2026 | Bilgisayarda ana ekran sadeleşti: **📲 Uygulamayı yükle**ye basınca "Uygulama olarak yükle" ve "Masaüstüne kısayol indir" seçenekleri çıkar. Telefonda değişiklik yok. |
