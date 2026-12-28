@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.31** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.32** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.32** | 28 Ara 2026 | Ana sayfa ekranda dikey olarak ortalanır (Tekli ve Çoklu sayfaları yukarıdan başlar). |
 | **v5.31** | 28 Ara 2026 | Bilgisayarda ana ekran sadeleşti: **📲 Uygulamayı yükle**ye basınca "Uygulama olarak yükle" ve "Masaüstüne kısayol indir" seçenekleri çıkar. Telefonda değişiklik yok. |
 | **v5.30** | 28 Ara 2026 | "Dene bakalım!" masası düğmelerden ayrılıp biraz aşağı indi (boş yere göre; küçük ekranda az). |
 | **v5.29** | 28 Ara 2026 | "Dene bakalım!" masasında hareket hâlindeki araç tutulunca parmaktan kaymıyor. |

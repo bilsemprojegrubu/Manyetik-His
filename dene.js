@@ -188,9 +188,13 @@
   }));
 
   // ---- yer: masa sığmıyorsa önce sıkışır, yine sığmazsa gizlenir (düğmeler hiç küçülmesin) ----
+  // Ana sayfa ekranda dikey ortalanır; Tekli/Çoklu sayfaları yukarıdan başlar (ad yazarken klavye düğmeleri kapatmasın)
+  const ekran = document.getElementById("menu-screen"), kok = document.documentElement, logo = ekran.querySelector(".logo-h1");
+  const acik = () => getComputedStyle(ekran).display !== "none";
   function yerles() {
-    if (panel.style.display === "none" || !document.getElementById("menu-screen").offsetParent && getComputedStyle(document.getElementById("menu-screen")).display === "none") return;
-    const ekran = document.getElementById("menu-screen"), kok = document.documentElement;
+    if (!acik()) return;
+    logo.style.marginTop = "";
+    if (panel.style.display === "none") return;
     ekran.style.zoom = "";
     masa.className = "dene";
     masa.style.marginTop = "";
@@ -204,6 +208,12 @@
       masa.style.marginTop = parseFloat(getComputedStyle(masa).marginTop) + inis + "px";
       if (tasiyor()) masa.style.marginTop = "";
     }
+    const ust = logo.getBoundingClientRect().top, alt = window.innerHeight - ekran.querySelector(".version").getBoundingClientRect().bottom;
+    const kay = Math.floor((alt - ust) / 2);
+    if (kay > 0) {
+      logo.style.marginTop = parseFloat(getComputedStyle(logo).marginTop) + kay + "px";
+      if (tasiyor()) logo.style.marginTop = "";
+    }
   }
   let genis = window.innerWidth, yuksek = window.innerHeight;
   window.addEventListener("resize", () => {
@@ -213,7 +223,9 @@
     yerles();
   });
   new MutationObserver(yerles).observe(panel, { attributes: true, attributeFilter: ["style"] });
-  new MutationObserver(yerles).observe(document.getElementById("menu-screen"), { attributes: true, attributeFilter: ["class"] });
+  // Oyundan dönünce yeniden yerleş (arada ekran dönmüş olabilir)
+  let acikti = acik();
+  new MutationObserver(() => { const a = acik(); if (a !== acikti) { acikti = a; yerles(); } }).observe(ekran, { attributes: true, attributeFilter: ["style", "class"] });
   window.addEventListener("load", yerles);
   yerles();
 })();
