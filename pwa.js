@@ -153,5 +153,37 @@
   }
   refresh();
 
+  // ---- Yeni sürüme kendiliğinden geçiş ----
+  // Yüklü uygulama günlerce açık kalabilir ya da tarayıcı eski sayfayı saklayabilir. Açılışta, pencereye dönünce
+  // ve arada bir siteye bakılır; yeni sürüm varsa sayfa yalnızca ana sayfadayken (oyun bölünmeden) yenilenir.
+  const surum = () => (document.querySelector(".version") || {}).textContent || "";
+  let sonBakis = 0, sonDokunus = 0, yeniSurum = "";
+  document.addEventListener("pointerdown", () => { sonDokunus = Date.now(); }, true);
+  async function surumeBak() {
+    if (!location.protocol.startsWith("http") || document.hidden || Date.now() - sonBakis < 60000) return;
+    sonBakis = Date.now();
+    try {
+      const y = await fetch("index.html?t=" + sonBakis, { cache: "no-store" });
+      const m = y.ok && (await y.text()).match(/class="version">(v[\d.]+)</);
+      if (m && m[1] !== surum()) yeniSurum = m[1];
+    } catch (e) { /* internet yok: sonra bakılır */ }
+    yenile();
+  }
+  function yenile() {
+    if (!yeniSurum) return;
+    const ana = document.getElementById("home-panel"), acik = Array.from(document.querySelectorAll(".modal-overlay")).some((e) => getComputedStyle(e).display !== "none");
+    if (!ana || ana.offsetParent === null || acik || Date.now() - sonDokunus < 3000) return;
+    try { // aynı sürüm için bir kez dene: sunucu eski sayfayı verirse sonsuz yenileme olmasın
+      if (sessionStorage.getItem("mh_yenilendi") === yeniSurum) { yeniSurum = ""; return; }
+      sessionStorage.setItem("mh_yenilendi", yeniSurum);
+    } catch (e) { return; }
+    location.reload();
+  }
+  window.addEventListener("load", surumeBak);
+  window.addEventListener("focus", surumeBak);
+  document.addEventListener("visibilitychange", surumeBak);
+  setInterval(surumeBak, 5 * 60000);
+  setInterval(yenile, 2000);
+
   window.__pwa = { refresh }; // testler için
 })();
