@@ -234,7 +234,7 @@
     const bonus = tahta.length && dogru === tahta.length ? "+10" : "yok";
     let m = `${ad(o)} bitti.`; let ek = ""; let seviyeSatir = null;
     const puanSatir = [["Şimdiye kadarki en yüksek", en], ["Senin puanın", puan]];
-    const hesapSatir = [[`Doğru sayısı: ${dogru} (×20)`, `+${dogru * 20}`], [`Yanlış sayısı: ${yanlis} (×5)`, `−${yanlis * 5}`], [`Hamle sayısı: ${hamle} (×10)`, `−${hamle * 10}`], ["Hepsi tam bonusu", bonus]];
+    const hesapSatir = [[`Doğru sayısı: ${dogru} (×20)`, `+${dogru * 20}`], [`Yanlış sayısı: ${yanlis} (×5)`, `−${yanlis * 5}`], [`Test sayısı: ${hamle} (×10)`, `−${hamle * 10}`], ["Hepsi tam bonusu", bonus]];
     if (o.pair === 2) {
       const b = idx - 2;
       let top = 0, tam = 0;
@@ -379,7 +379,7 @@
     };
     satirEl.append(
       kutuYap("Puan", [["Senin puanın", puan]]),
-      kutuYap("Hesaplama", [[`Doğru sayısı: ${dogru} (×20)`, `+${dogru * 20}`], [`Yanlış sayısı: ${yanlis} (×5)`, `−${yanlis * 5}`], [`Hamle sayısı: ${hamle} (×10)`, `−${hamle * 10}`], ["Hepsi tam bonusu", bonus]])
+      kutuYap("Hesaplama", [[`Doğru sayısı: ${dogru} (×20)`, `+${dogru * 20}`], [`Yanlış sayısı: ${yanlis} (×5)`, `−${yanlis * 5}`], [`Test sayısı: ${hamle} (×10)`, `−${hamle * 10}`], ["Hepsi tam bonusu", bonus]])
     );
     const notEl = document.createElement("div");
     notEl.style.cssText = kutuStil + "margin-top:10px;text-align:center;font-size:0.9rem";

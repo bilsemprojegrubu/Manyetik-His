@@ -1,0 +1,58 @@
+{
+ "tek": [
+  ["bas", "Tekli oyun", "Tahtanın altında gizli maddeler var. Hangisi nerede, bul!", "Merhaba! Tekli oyunda tahtanın altında gizli maddeler var. Hangisi nerede, bulalım."],
+  ["menu", "Tekli Oyun'a bas.", "Önce tekli oyuna basıyoruz."],
+  ["deneme", "İlk kez oynuyorsan Deneme oyunu ile başla.", "İlk kez oynuyorsan deneme oyunuyla başla."],
+  ["madde", "Dört madde var: N, S, demir (Fe) ve nötr (Cu/Al).", "Dört madde var: ne kutbu, se kutbu, demir ve nötür."],
+  ["nTest", "N aracını bir kareye sürükle.", "Şimdi ne aracını bir kareye sürükleyelim."],
+  ["nIter", "İtti! İtme kesin bilgidir: burası N.", "İtti! İtme kesin bilgidir. Burası ne kutbu."],
+  ["nTas", "N taşını koy.", "O zaman ne taşını buraya koyuyoruz."],
+  ["cuTest", "Başka bir kareyi dene.", "Şimdi başka bir kareyi deneyelim."],
+  ["cuYok", "Tepki yok. Burası nötr: Cu/Al taşını koy.", "Tepki yok. Burası nötür. Bakır alüminyum taşını koy."],
+  ["sTest", "Bir kare daha.", "Bir kare daha deneyelim."],
+  ["sCeker", "Çekti. S olabilir, demir de olabilir. İkinci aracı dene.", "Çekti. Se olabilir, demir de olabilir. İkinci aracı dene."],
+  ["sIter", "S aracı itti: burası S.", "Se aracı itti. Demek ki burası se kutbu."],
+  ["feTest", "Bu kareyi iki araç da çekiyor.", "Bakalım, bu kareyi iki araç da çekiyor."],
+  ["feSonuc", "İkisi de çekiyorsa burası demir (Fe).", "İkisi de çekiyorsa burası demirdir."],
+  ["puan", "Doğru taş +20, yanlış taş −5, her test −10. Az test yap, çok puan al!", "Doğru taş yirmi puan kazandırır. Yanlış taş beş, her test on puan götürür. Az test yap, çok puan al!"],
+  ["son", "Bütün kareler dolunca oyun biter. Kolay gelsin!", "Bütün kareler dolunca oyun biter. Kolay gelsin!"]
+ ],
+ "yz": [
+  ["bas", "Yapay zekâya karşı", "Sırayla oynarsınız. Puanı yüksek olan kazanır.", "Merhaba! Bu oyunda rakibin yapay zekâ. Sırayla oynarsınız, puanı yüksek olan kazanır."],
+  ["menu", "Çoklu Oyun'a, sonra Yapay Zekâya Karşı'ya bas.", "Çoklu oyuna, sonra yapay zekâya karşı düğmesine bas."],
+  ["sec", "Tahtayı ve araçları seç, oyunu başlat.", "Tahtayı ve araçları seç, oyunu başlat."],
+  ["test", "Sıra sende. Önce test aracını bir kareye koy.", "Sıra sende. Önce test aracını bir kareye koy."],
+  ["tas", "İtti: burası N. Taşını koy.", "İtti! Burası ne kutbu. Taşını koy."],
+  ["izle", "Sıra yapay zekâda. Onun testini izle, sana ipucu verir.", "Sıra yapay zekâda. Onun testini izle, sana da ipucu verir."],
+  ["kilit", "İlk konan taş kareyi kilitler. Doğru taş +10, yanlış taş −10.", "İlk konan taş kareyi kilitler. Doğru taş on puan kazandırır, yanlış taş on puan götürür."],
+  ["test2", "Sıra yine sende.", "Sıra yine sende."],
+  ["pas", "Çekti ama emin değilsin. O zaman pas geç.", "Çekti, ama emin değilsin. O zaman pas geç."],
+  ["zorunlu", "Herkes üst üste iki tur pas geçerse artık test yapılmaz, sırayla taş konur.", "Herkes üst üste iki tur pas geçerse artık test yapılmaz. Herkes sırayla taş koyar."],
+  ["son", "Kareler dolunca puanı yüksek olan kazanır. Kolay gelsin!", "Kareler dolunca puanı yüksek olan kazanır. Kolay gelsin!"]
+ ],
+ "yzblof": [
+  ["bas", "Blöf modu", "Testin sonucunu yalnızca testi yapan görür.", "Merhaba! Blöf modunda testin sonucunu yalnızca testi yapan görür."],
+  ["sec", "Blöf modunu Açık yap, oyunu başlat.", "Blöf modunu açık yap ve oyunu başlat."],
+  ["test", "Test aracını bir kareye koy.", "Test aracını bir kareye koy."],
+  ["gor", "Gerçek tepkiyi yalnızca sen görürsün: çekti.", "Gerçek tepkiyi yalnızca sen görürsün. Bak, çekti."],
+  ["karar", "Doğruyu söyle ya da blöf yap. Biz blöf yapalım!", "Doğruyu söyleyebilir ya da blöf yapabilirsin. Biz blöf yapalım!"],
+  ["itiraz", "Rakibin itiraz edebilir. Blöfü yakalarsa o +10 alır, sen −10.", "Rakibin itiraz edebilir. Blöfünü yakalarsa rakibin on puan kazanır, sen on puan kaybedersin."],
+  ["pas", "Şimdi pas geçelim, sıra rakibe geçsin.", "Şimdi pas geçelim, sıra rakibe geçsin."],
+  ["inan", "Rakibin bir tepki söyledi. Sence doğru mu?", "Rakibin bir tepki söyledi. Sence doğru mu söylüyor?"],
+  ["kabul", "İnanıyorsan kabul et, inanmıyorsan itiraz et. Haksız itiraz −10.", "İnanıyorsan kabul et, inanmıyorsan itiraz et. Ama haksız itiraz on puan götürür."],
+  ["son", "Dikkat: karelerde yazan tepkiler blöf olabilir!", "Dikkat et: Karelerde yazan tepkiler blöf olabilir!"]
+ ],
+ "cok": [
+  ["bas", "Arkadaşlarla oyna", "Aynı cihazda 2–6 kişi, internetten 2–8 kişi.", "Merhaba! Şimdi arkadaşlarınla oynayalım. Aynı cihazda altı kişiye kadar oynayabilirsiniz."],
+  ["menu", "Çoklu Oyun'a, sonra Aynı Cihazda'ya bas.", "Önce çoklu oyuna, sonra aynı cihazda düğmesine basıyoruz."],
+  ["sec", "Kişi sayısını ve araçları seç, oyunu başlat.", "Kişi sayısını ve araçları seç, oyunu başlat."],
+  ["renk", "Herkesin taşı ayrı renkte. Sıra kimdeyse adı üstte yazar.", "Herkesin taşı ayrı renktedir. Sıra kimdeyse adı üstte yazar."],
+  ["o1", "Sırası gelen bir kareyi test eder.", "Sırası gelen bir kareyi test eder."],
+  ["o1tas", "Eminse kendi taşını koyar.", "Eminse kendi taşını koyar."],
+  ["o2", "Şimdi ikinci oyuncu.", "Şimdi sıra ikinci oyuncuda."],
+  ["o2pas", "Emin olmayan pas geçer.", "Emin olmayan pas geçer."],
+  ["son", "Kareler dolunca puanı en yüksek olan kazanır.", "Kareler dolunca puanı en yüksek olan kazanır."],
+  ["cevrim", "Arkadaşın uzaktaysa Arkadaşlarla Oyna'ya bas.", "Arkadaşın uzaktaysa arkadaşlarla oyna düğmesine bas."],
+  ["oda", "Hesap aç, oda kur, kodu arkadaşına gönder. Kolay gelsin!", "Hesap aç, oda kur ve kodu arkadaşına gönder. Kolay gelsin!"]
+ ]
+}

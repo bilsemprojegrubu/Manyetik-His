@@ -1,6 +1,7 @@
 // Nasıl oynanır videolarını üretir: oyunu tarayıcıda kendisi oynar, ekranı kaydeder, altyazı ekler.
 // Kullanım (Playwright ve ffmpeg gerekir; site "python3 -m http.server 8123" ile açık olmalı):
-//   node tools/video_uret.js [tek|yz|yzblof|cok ...]   → videolar/*.mp4
+//   1) MODEL=<ses modeli> python3 tools/ses_uret.py /tmp/mh_ses      (metinler: tools/anlatim.json)
+//   2) node tools/video_uret.js [tek|yz|yzblof|cok ...]              → videolar/*.mp4 (sesli)
 // Kurallar değişirse bu dosyayı güncelleyip videoları yeniden üretin.
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
 const fs = require("fs");
@@ -11,17 +12,14 @@ const URL = process.env.SITE || "http://localhost:8123/index.html";
 const OUT = path.join(__dirname, "..", "videolar");
 const TMP = path.join(process.env.TMPDIR || "/tmp", "mh_video_tmp");
 const W = 1920, H = 1080;
-const ZOOM = W / 1100; // sayfa düzeni 1100 genişlikteki gibi kalsın, görüntü 1080p olsun
+const CW = 1280, CH = 720, BAR = 78; // sayfa düzeni 1280×720; altta yalnızca altyazıya ayrılan şerit var
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const OVERLAY = `
 (() => {
+  if (window === window.top) return;
   const css = document.createElement("style");
   css.textContent = \`
-  #vcap{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;z-index:99999;
-    background:rgba(25,12,3,.88);color:#fff6dc;font:700 21px/1.35 Arial,sans-serif;padding:11px 20px;border-radius:12px;
-    text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:opacity .25s;pointer-events:none}
-  #vcap:empty{opacity:0}
   #vcur{position:fixed;width:22px;height:22px;border-radius:50%;background:rgba(255,230,90,.85);border:3px solid #7a4b00;
     z-index:99998;pointer-events:none;transform:translate(-50%,-50%);left:-50px;top:-50px;transition:transform .08s}
   #vcur.down{transform:translate(-50%,-50%) scale(.7);background:rgba(255,120,60,.9)}
@@ -30,12 +28,10 @@ const OVERLAY = `
   #vtitle h1{font-size:44px;margin:0 0 14px} #vtitle p{font-size:24px;margin:6px 0;max-width:760px;line-height:1.4}
   \`;
   document.head.appendChild(css);
-  const cap = document.createElement("div"); cap.id = "vcap"; document.body.appendChild(cap);
-  const cur = document.createElement("div"); cur.id = "vcur"; document.body.appendChild(cur);
+    const cur = document.createElement("div"); cur.id = "vcur"; document.body.appendChild(cur);
   document.addEventListener("mousemove", (e) => { cur.style.left = e.clientX + "px"; cur.style.top = e.clientY + "px"; }, true);
   document.addEventListener("mousedown", () => cur.classList.add("down"), true);
   document.addEventListener("mouseup", () => cur.classList.remove("down"), true);
-  window.__cap = (t) => { cap.textContent = t || ""; };
   window.__title = (h, lines) => {
     let t = document.getElementById("vtitle");
     if (!h) { if (t) t.remove(); return; }
@@ -45,18 +41,26 @@ const OVERLAY = `
   };
 })();`;
 
+// Seslendirme: önce tools/ses_uret.py çalıştırılır, cümleler SES klasöründeki .wav dosyalarıdır.
+const SES = process.env.SES || "/tmp/mh_ses";
+const ANLATIM = JSON.parse(fs.readFileSync(path.join(__dirname, "anlatim.json"), "utf8"));
+const SURE = JSON.parse(fs.readFileSync(path.join(SES, "sureler.json"), "utf8"));
+
 class Rec {
-  constructor(page) { this.p = page; this.x = 40; this.y = 40; this.t0 = Date.now(); this.cues = []; }
-  cue(m) { this.cues.push({ t: Math.round((Date.now() - this.t0) / 100) / 10, m }); }
-  async cap(t, ms = 2500) { this.cue(t); await this.p.evaluate((t) => window.__cap(t), t); await wait(ms); }
-  async title(h, lines, ms = 3200) {
-    this.cue([h].concat(lines || []).join(". "));
-    await this.p.evaluate(([h, l]) => window.__title(h, l), [h, lines || []]); await wait(ms);
-    await this.p.evaluate(() => window.__title(null)); await wait(300);
+  constructor(page, ad) { this.p = page; this.f = page.frames().find((f) => f.name() === "oyun"); this.ad = ad; this.x = 40; this.y = 40; this.cues = []; }
+  satir(k) { const s = ANLATIM[this.ad].find((x) => x[0] === k); if (!s) throw new Error("anlatım yok: " + k); return s; }
+  // Cümleyi söyle, altyazısını göster; is verilirse konuşurken o hareketi de yap
+  async soyle(k, is) {
+    const s = this.satir(k), sure = SURE[`${this.ad}_${k}`];
+    this.cues.push({ t: Date.now() / 1000, dosya: path.join(SES, `${this.ad}_${k}.wav`) });
+    await this.p.evaluate((t) => window.__cap(t), s.length === 4 ? "" : s[1]);
+    if (s.length === 4) await this.f.evaluate(([h, l]) => window.__title(h, l), [s[1], [s[2]]]);
+    await Promise.all([wait(sure * 1000 + 350), is ? is() : null]);
+    if (s.length === 4) { await this.f.evaluate(() => window.__title(null)); await wait(300); }
   }
   async box(sel) {
-    await this.p.locator(sel).first().scrollIntoViewIfNeeded().catch(() => {});
-    const b = await this.p.locator(sel).first().boundingBox();
+    await this.f.locator(sel).first().scrollIntoViewIfNeeded().catch(() => {});
+    const b = await this.f.locator(sel).first().boundingBox();
     if (!b) throw new Error("yok: " + sel);
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   }
@@ -67,14 +71,9 @@ class Rec {
     await this.p.mouse.down(); await wait(90); await this.p.mouse.up(); await wait(after);
   }
   async menuyeDon() {
-    const c = await this.box("#btn-menu");
-    await this.move(c.x, c.y); await wait(250);
-    await this.p.evaluate(() => {
-      const m = document.getElementById("modal-overlay");
-      if (m && m.style.display !== "none") document.getElementById("modal-close").click();
-      document.getElementById("btn-menu").click();
-    });
-    await wait(900);
+    await this.closeModal();
+    await this.click("#btn-menu", 500);
+    await this.click(".modal-overlay .sifirla-btn", 700); // "Evet"
   }
   async drag(from, to) {
     const a = await this.box(from);
@@ -86,7 +85,7 @@ class Rec {
   }
   async idle() { // animasyon bitene kadar
     for (let i = 0; i < 80; i++) {
-      if (!(await this.p.evaluate(() => busy))) break;
+      if (!(await this.f.evaluate(() => busy || animCells.size > 0))) break;
       await wait(150);
     }
     await wait(300);
@@ -94,10 +93,10 @@ class Rec {
   cell(i) { return `#board-grid .cell[data-i="${i}"]`; }
   async tool(t, i, bekle = 1400) { await this.drag(`#tool-tray .tray-item:has(.pawn-${t})`, this.cell(i)); await this.idle(); await wait(bekle); }
   async stone(s, i, bekle = 1200) { await this.drag(`#stone-tray .tray-item:has(.stone-${s})`, this.cell(i)); await wait(bekle); }
-  async board() { return this.p.evaluate(() => game.board.slice()); }
+  async board() { return this.f.evaluate(() => game.board.slice()); }
   async cellOf(m, skip = []) { const b = await this.board(); return b.findIndex((x, i) => x === m && !skip.includes(i)); }
   async closeModal() {
-    if (await this.p.evaluate(() => document.getElementById("modal-overlay").style.display !== "none")) {
+    if (await this.f.evaluate(() => document.getElementById("modal-overlay").style.display !== "none")) {
       await this.click("#modal-close", 400);
     }
   }
@@ -105,7 +104,7 @@ class Rec {
   async myTurn(onChallenge) {
     for (let i = 0; i < 200; i++) {
       await this.closeModal();
-      const st = await this.p.evaluate(() => ({ cur: game.current, ph: game.phase, busy, over: game.over }));
+      const st = await this.f.evaluate(() => ({ cur: game.current, ph: game.phase, busy, over: game.over }));
       if (st.over) return false;
       if (st.ph === "challenge") { if (onChallenge) await onChallenge(); continue; }
       if (st.cur === 0 && st.ph === "play" && !st.busy) return true;
@@ -119,147 +118,127 @@ async function kayit(ad, fn) {
   fs.rmSync(TMP, { recursive: true, force: true });
   fs.mkdirSync(TMP, { recursive: true });
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({
-    viewport: { width: W, height: H }, recordVideo: { dir: TMP, size: { width: W, height: H } },
-  });
-  await ctx.addInitScript(`window.addEventListener("DOMContentLoaded",()=>{document.documentElement.style.zoom=${ZOOM};${OVERLAY}});`);
+  const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+  await ctx.route((u) => u.hostname !== "localhost", (r) => r.abort()); // kayıt sırasında sunucuya bir şey yazılmasın
+  await ctx.addInitScript(`window.addEventListener("DOMContentLoaded",()=>{${OVERLAY}});`);
   await ctx.addInitScript(() => { try { localStorage.setItem("mh_ses", "0"); } catch (e) {} });
   const page = await ctx.newPage();
-  const r = new Rec(page);
-  r.t0 = Date.now();
   const errs = [];
   page.on("pageerror", (e) => errs.push(e.message));
   page.on("dialog", (d) => d.accept());
-  await page.goto(URL); await wait(800);
+  // Dış sayfa: üstte oyun, altta altyazı şeridi (altyazı oyunun hiçbir yerini kapatmaz)
+  await ctx.route("**/__video.html", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: `<!doctype html><style>
+    html{overflow:hidden} body{margin:0;background:#26160f;width:${CW}px;height:${CH}px;transform:scale(${W / CW});transform-origin:0 0} iframe{display:block;border:0;width:${CW}px;height:${CH - BAR}px}
+    #vcap{height:${BAR}px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff6dc;font:700 27px/1.2 Arial,sans-serif;padding:0 30px;box-sizing:border-box}
+    </style><iframe name="oyun" src="${URL}"></iframe><div id="vcap"></div><script>window.__cap=(t)=>{document.getElementById("vcap").textContent=t||""}</script>` }));
+  await page.goto(URL.replace(/[^/]*$/, "__video.html")); await wait(1500);
+  const r = new Rec(page, ad);
+  // Ekranı kare kare al: her karenin zamanı bilinir, ses tam yerine oturur
+  const cdp = await ctx.newCDPSession(page);
+  const kareler = [];
+  cdp.on("Page.screencastFrame", (f) => {
+    const n = path.join(TMP, `k${String(kareler.length).padStart(5, "0")}.jpg`);
+    fs.writeFileSync(n, Buffer.from(f.data, "base64"));
+    kareler.push({ n, t: f.metadata.timestamp });
+    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: W, maxHeight: H });
   await fn(r, page);
-  await wait(600);
-  await ctx.close(); await browser.close();
-  const webm = fs.readdirSync(TMP).find((f) => f.endsWith(".webm"));
+  await wait(900);
+  const son = Date.now() / 1000;
+  await cdp.send("Page.stopScreencast");
+  await browser.close();
+  const t0 = kareler[0].t;
+  const liste = kareler.map((k, i) => `file '${k.n}'\nduration ${(Math.max(0.001, (i + 1 < kareler.length ? kareler[i + 1].t : son) - k.t)).toFixed(4)}`);
+  liste.push(`file '${kareler[kareler.length - 1].n}'`);
+  fs.writeFileSync(path.join(TMP, "liste.txt"), liste.join("\n"));
   const hedef = path.join(OUT, ad + ".mp4");
-  execSync(`ffmpeg -y -loglevel error -i "${path.join(TMP, webm)}" -vf "scale=1920:-2,fps=25" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an "${hedef}"`);
-  fs.writeFileSync(path.join(OUT, ad + ".json"), JSON.stringify(r.cues));
-  execSync(`ffmpeg -y -loglevel error -ss 6 -i "${hedef}" -frames:v 1 -q:v 4 "${path.join(OUT, ad + ".jpg")}"`);
-  console.log(ad, (fs.statSync(hedef).size / 1e6).toFixed(2) + " MB", errs.length ? "HATA: " + errs.join(" | ") : "hatasız");
+  const girdi = r.cues.map((c) => `-i "${c.dosya}"`).join(" ");
+  const gec = r.cues.map((c, i) => { const ms = Math.max(0, Math.round((c.t - t0) * 1000)) + 120; return `[${i + 1}:a]adelay=${ms}:all=1[a${i}]`; }).join(";");
+  const karis = r.cues.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${r.cues.length}:normalize=0,highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=44100,apad[ses]`;
+  execSync(`ffmpeg -y -loglevel error -f concat -safe 0 -i "${path.join(TMP, "liste.txt")}" ${girdi} -filter_complex "${gec};${karis}" ` +
+    `-map 0:v -map "[ses]" -vf "scale=${W}:${H},fps=25" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -ac 1 -t ${(son - t0).toFixed(2)} -movflags +faststart "${hedef}"`);
+  execSync(`ffmpeg -y -loglevel error -ss 1 -i "${hedef}" -frames:v 1 -vf scale=1280:-2 -q:v 4 "${path.join(OUT, ad + ".jpg")}"`);
+  console.log(ad, (son - t0).toFixed(0) + " sn", kareler.length + " kare", (fs.statSync(hedef).size / 1e6).toFixed(2) + " MB", errs.length ? "HATA: " + errs.join(" | ") : "hatasız");
 }
 
+// Çoklu oyunda videonun hep aynı oyuncuyla başlaması için kura sabitlenir
+async function baslat(r, p) {
+  await r.f.evaluate(() => { window.__mr = Math.random; Math.random = () => 0.01; });
+  await r.click("#btn-coklu-go", 60);
+  await r.f.evaluate(() => { Math.random = window.__mr; });
+  await wait(700);
+}
+const sec = (kap, ad) => `#${kap} .opt-btn:text-is("${ad}")`;
+
 const SENARYOLAR = {
-  // ------------------------------------------------------------------ 1
   async tek(r) {
-    await r.title("Tekli (Tek Oyunculu)", ["Zamana karşı: gizli kareleri az hamleyle ve kısa sürede doğru tespit et."]);
-    await r.cap("Ana menüde üç seviye var. Seviye 1: 2×4 tahta, N ve S araçları. Önce onu seçelim.", 3500);
-    await r.click("#btn-level1", 900);
-    await r.cap("Tabloda 8 gizli kare var: 2 N, 2 S, 2 demir (Fe), 2 bakır (Cu). Süre hemen başlar.", 3800);
-    await r.cap("Doğru taş +20, yanlış taş −5. Her hamle (araç koymak) −10 puan; taş koymak hamle sayılmaz.", 4200);
+    await r.soyle("bas");
+    await r.soyle("menu", () => r.click("#btn-home-tekli", 300));
+    await r.soyle("deneme", async () => { await wait(1200); await r.click(".deneme-btn", 400); });
+    await r.soyle("madde");
+    const n = await r.cellOf("N"), cu = await r.cellOf("Cu"), s = await r.cellOf("S"), fe = await r.cellOf("Fe");
+    await r.soyle("nTest", () => r.tool("N", n, 200));
+    await r.soyle("nIter");
+    await r.soyle("nTas", () => r.stone("N", n, 300));
+    await r.soyle("cuTest", () => r.tool("N", cu, 200));
+    await r.soyle("cuYok", async () => { await wait(1300); await r.stone("Cu", cu, 300); });
+    await r.soyle("sTest", () => r.tool("N", s, 200));
+    await r.soyle("sCeker", async () => { await wait(1800); await r.tool("S", s, 100); });
+    await r.soyle("sIter", async () => { await wait(1200); await r.stone("S", s, 300); });
+    await r.soyle("feTest", async () => { await r.tool("N", fe, 100); await r.tool("S", fe, 200); });
+    await r.soyle("feSonuc", async () => { await wait(900); await r.stone("Fe", fe, 300); });
+    await r.soyle("puan");
+    await r.soyle("son");
+  },
+  async yz(r, p) {
+    await r.soyle("bas");
+    await r.soyle("menu", async () => { await r.click("#btn-home-coklu", 900); await r.click("#btn-mode-ai", 300); });
+    await r.soyle("sec", async () => { await r.click(sec("opt-tools", "N–S"), 500); await baslat(r, p); });
     const n = await r.cellOf("N");
-    await r.cap("N aracı bir karede İTME hissederse orası kesin N mıknatısıdır. Tek hamle yeter.", 2800);
-    await r.tool("N", n, 1500);
-    await r.stone("N", n, 1500);
-    const cu = await r.cellOf("Cu");
-    await r.cap("N aracıyla tepki YOKSA kare kesin bakırdır (Cu): demir de, mıknatıs da tepki verirdi.", 3500);
-    await r.tool("N", cu, 1500);
-    await r.stone("Cu", cu, 1500);
-    const s = await r.cellOf("S");
-    await r.cap("N aracı ÇEKTİ: kare S mıknatıs ya da demir olabilir. İkinci araç gerek.", 3200);
-    await r.tool("N", s, 1300);
-    await r.cap("S aracı İTTİ: kare kesin S mıknatıs. Demir olsaydı S aracı da çekerdi.", 3500);
-    await r.tool("S", s, 1300);
-    await r.stone("S", s, 1500);
+    await r.soyle("test", () => r.tool("N", n, 200));
+    await r.soyle("tas", async () => { await wait(900); await r.stone("N", n, 0); });
+    await r.soyle("izle", () => r.myTurn());
+    await r.soyle("kilit");
+    const dolu = await r.f.evaluate(() => [...game.flags.keys()]);
+    const fe = await r.cellOf("Fe", dolu);
+    await r.soyle("test2", () => r.tool("N", fe, 200));
+    await r.soyle("pas", async () => { await wait(1600); await r.click("#action-panel button:has-text('Pas')", 200); });
+    await r.soyle("zorunlu");
+    await r.soyle("son");
+  },
+  async yzblof(r, p) {
+    await r.soyle("bas");
+    await r.click("#btn-home-coklu", 700); await r.click("#btn-mode-ai", 500);
+    await r.soyle("sec", async () => { await r.click(sec("opt-bluff", "Açık"), 700); await baslat(r, p); });
     const fe = await r.cellOf("Fe");
-    await r.cap("İki araç da ÇEKİYORSA: kare demir (Fe).", 2800);
-    await r.tool("N", fe, 1000); await r.tool("S", fe, 1000);
-    await r.stone("Fe", fe, 1500);
-    await r.cap("Az hamle = çok puan. Hepsi doğruysa +10 bonus; eşit puanda kısa süre kazanır.", 3800);
-    await r.cap("Seviye 2: 3×4 tahta, N ve Demir araçları (tam puan 250). Seviye 3: 4×4, S ve Demir araçları (tam puan 330).", 4800);
-    await r.cap("Skor Tablosu'na yalnızca Seviye 3 puanları yazılır. İyi şanslar!", 3000);
+    await r.soyle("test", () => r.tool("N", fe, 200));
+    await r.soyle("gor");
+    await r.soyle("karar", async () => { await wait(2200); await r.click("#action-panel button:text-is('🤥 Blöf yap')", 900); });
+    await r.click("#action-panel button >> nth=0", 700);
+    await r.soyle("itiraz");
+    await r.soyle("pas", () => r.click("#action-panel button:has-text('Pas')", 200));
+    for (let i = 0; i < 100 && !(await r.f.evaluate(() => game.phase === "challenge")); i++) { await r.closeModal(); await wait(200); }
+    await r.soyle("inan");
+    await r.soyle("kabul", async () => { await wait(2600); await r.click("#action-panel button:has-text('Doğru söylüyor')", 300); });
+    await r.soyle("son");
   },
-  // ------------------------------------------------------------------ 3
-  async yz(r) {
-    await r.title("Yapay Zekâya Karşı", ["Sırayla oynanır. Her tur: bir zorunlu test + isteğe bağlı bir taş."]);
-    await r.cap("Çoklu bölümünde seviyeyi seç (burada Seviye 1: N ve S araçları). Blöf kutusu BOŞ iken \"Yapay Zekâya Karşı\"ya bas.", 3500);
-    await r.click("#btn-ai", 1000);
-    await r.cap("Sırayla oynanır. Her turda önce bir test yaparsın. Test araçlarından birini seçersin.", 3300);
-    const n = await r.cellOf("N");
-    await r.tool("N", n, 1200);
-    await r.cap("Tepkiyi herkes görür. İtme: kare kesin N. Şimdi taş yerleştirebilirsin.", 2800);
-    await r.cap("Doğru taş +10, yanlış taş −10. İlk konan taş kareyi KİLİTLER.", 3300);
-    await r.stone("N", n, 1500);
-    await r.cap("Taşı koyunca sıra yapay zekâya geçer: o da test yapar ve taş koyabilir.", 2500);
-    await r.myTurn();
-    await r.cap("Yapay zekâ oynadı. Sıra sende! Rakibin testlerini kareler üstünde görebilirsin.", 3000);
-    const fe = await r.cellOf("Fe");
-    await r.tool("N", fe, 1200);
-    await r.cap("Emin değilsen taş koymak zorunda değilsin: \"Taş koymadan bitir (Pas)\" düğmesi.", 3200);
-    await r.click("#action-panel button", 1500);
-    await r.myTurn();
-    await r.cap("Herkes art arda 2 tam tur pas geçerse ZORUNLU TESPİT TURU başlar:", 3000);
-    await r.cap("Test yapılmaz; herkes sırayla bir taş yerleştirmek zorundadır. Tahmin et!", 3200);
-    await r.cap("Tüm kareler dolunca oyun biter; en yüksek puanlı kazanır.", 3000);
-  },
-  // ------------------------------------------------------------------ 4
-  async yzblof(r) {
-    await r.title("Yapay Zekâ + Blöf", ["Tepkiyi yalnızca testi yapan görür. Doğruyu söyleyebilir ya da blöf yapabilirsin!"]);
-    await r.cap("Menüde \"Blöf modu\" kutusunu işaretle, sonra \"Yapay Zekâya Karşı\"ya bas.", 1500);
-    await r.click("#chk-bluff", 800);
-    await r.click("#btn-ai", 1000);
-    const n = await r.cellOf("N"), fe = await r.cellOf("Fe");
-    await r.cap("Test yap: bu modda tepkiyi ekranda yalnızca SEN görürsün.", 3000);
-    await r.tool("N", n, 600);
-    await r.cap("Şimdi rakibine tepkiyi açıklarsın: doğruyu söyle ya da blöf yap.", 3000);
-    await r.click("#action-panel button:has-text('Blöf yapma')", 1200);
-    await r.cap("Bu kez doğruyu söyledik. Taşı koyalım.", 2000);
-    await r.stone("N", n, 1500);
-    await r.cap("Sıra yapay zekâda. O da açıklama yapar: doğru söyleyebilir ya da blöf yapabilir.", 3200);
-    await r.myTurn(async () => {
-      await r.cap("Yapay zekâ bir test açıkladı. Sana itiraz hakkı geldi: blöf yapıyor mu?", 3500);
-      await r.click("#action-panel button:has-text('Doğru söylüyor')", 1000);
-    });
-    await r.cap("Şimdi bir blöf deneyelim: gerçek tepkiyi sakla, başka bir tepki söyle.", 3000);
-    await r.tool("N", fe, 600);
-    await r.click("#action-panel button:text-is('🤥 Blöf yap')", 900);
-    await r.cap("Gerçekte olmayan bir tepki seçiyoruz.", 1800);
-    await r.click("#action-panel button:has-text('de')", 1200);
-    await r.cap("Rakip itiraz ederse ve blöfü yakalarsa: yakalayan +10, blöfçü −10.", 3500);
-    await r.cap("Haksız itiraz eden ise −10 kaybeder. Yapay zekâ da blöf yapıp itiraz edebilir!", 3500);
-    await r.myTurn(async () => {
-      await r.cap("Yapay zekânın tepkisine itiraz edebilirsin. Emin değilsen kabul et.", 3200);
-      await r.click("#action-panel button:has-text('Doğru söylüyor')", 1000);
-    });
-    await r.cap("Test geçmişi karelerde açıklanan tepkileri gösterir; blöf olabileceğini unutma!", 3200);
-  },
-  // ------------------------------------------------------------------ 5
   async cok(r, p) {
-    await r.title("Çoklu Oyuncu", ["Aynı cihazda sırayla (2–4 kişi, tahta 4×4) ya da arkadaşlarınla çevrimiçi."]);
-    await r.cap("Çoklu bölümünde seviyeyi seç: 1 = N ve S araçları, 2 = Demir + kurayla N ya da S, 3 = N, S ve Demir.", 4800);
-    await r.click("label:has(input[name=csev][value='3'])", 900);
-    await r.cap("Seviye 3'ü seçtik: üç araç da var. Oyuncu sayısını (2–4) seç.", 2800);
-    await r.click("label:has(input[name=pcount][value='4'])", 700);
-    await r.cap("Oyuncu adlarını yazabilirsin, sonra \"Oyunu Başlat\".", 2200);
-    await r.click("#btn-level2", 1000);
-    await r.cap("Herkes aynı ekrandan sırayla oynar. Sıra kimdeyse onun adı ve rengi yazar.", 3300);
-    await r.cap("Her tur: bir araç seç, bir kareyi test et (zorunlu). Herkes tepkiyi görür.", 3300);
-    await r.cap("Emin olan kendi taşını koyar. Doğru taş +10, yanlış taş −10; ilk konan taş kareyi KİLİTLER.", 4000);
-    const araclar = ["N", "S", "Fe", "N"];
-    for (let k = 0; k < 4; k++) {
-      const c = k * 5 % 16;
-      const m = (await r.board())[c];
-      await r.cap(`Oyuncu ${k + 1}: bir test yapar ve taşını koyar.`, 1500);
-      await r.tool(araclar[k], c, 700);
-      await r.closeModal();
-      await r.stone(m, c, 1700);
-      await r.idle();
-    }
-    await r.cap("Herkesin taşı kendi rengindedir; kimin hangi kareye taş koyduğu görünür.", 3200);
-    await r.cap("Herkes art arda iki tam tur pas geçerse zorunlu tespit turu başlar. Kareler dolunca oyun biter.", 4200);
+    await r.soyle("bas");
+    await r.soyle("menu", async () => { await r.click("#btn-home-coklu", 900); await r.click("#btn-mode-local", 300); });
+    await r.soyle("sec", async () => { await r.click(sec("opt-players", "3"), 400); await r.click(sec("opt-tools", "N–S–Fe"), 500); await baslat(r, p); });
+    await r.soyle("renk");
+    const n = await r.cellOf("N"), s = await r.cellOf("S");
+    await r.soyle("o1", () => r.tool("N", n, 200));
+    await r.soyle("o1tas", () => r.stone("N", n, 900));
+    await r.soyle("o2", () => r.tool("Fe", s, 200));
+    await r.soyle("o2pas", () => r.click("#action-panel button:has-text('Pas')", 200));
+    await r.soyle("son");
     await r.menuyeDon();
-    await r.title("Çevrimiçi (Arkadaşlarla)", [
-      "1) E-posta ya da kullanıcı adıyla hesap aç; yönetici onaylar (davet koduyla anında).",
-      "2) Onaylı oyuncu oda kurar, 5 harflik kodu arkadaşlarına gönderir.",
-      "3) Kurucu 2–8 oyuncu hazır olunca oyunu başlatır. Herkes kendi cihazında oynar.",
-      "4) Oyun bitince puanlar Sıralama'ya otomatik yazılır.",
-    ], 7500);
-    await r.cap("Menüdeki \"🌐 Arkadaşlarla Oyna\" düğmesinden başla.", 1500);
-    await r.click("#btn-online", 1500);
-    await r.cap("Hesabınla giriş yap ya da kayıt ol. Kurallar tüm modlarda aynıdır.", 3500);
+    await r.f.evaluate(() => { const b = document.getElementById("btn-coklu-modes"); if (b.offsetParent) b.click(); });
+    if (!(await r.f.evaluate(() => document.getElementById("btn-online").offsetParent !== null))) await r.click("#btn-home-coklu", 500);
+    await r.soyle("cevrim", async () => { await wait(1000); await r.click("#btn-online", 300); });
+    await r.soyle("oda");
   },
 };
 
