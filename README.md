@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutupların Savaşı
 
-**Güncel oyun sürümü: v5.29** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.30** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.30** | 28 Ara 2026 | "Dene bakalım!" masası düğmelerden ayrılıp biraz aşağı indi (boş yere göre; küçük ekranda az). |
 | **v5.29** | 28 Ara 2026 | "Dene bakalım!" masasında hareket hâlindeki araç tutulunca parmaktan kaymıyor. |
 | **v5.28** | 28 Ara 2026 | **Dene bakalım!** Ana sayfada küçük deneme masası: üç test aracı ve içi görünen dört kare. Dokunulmazsa sessizce kendi kendine gösterir; araç sürüklenince çekme ve itme elde hissedilir. Puan tutulmaz. Sığmayan küçük ekranda sıkışır ya da gizlenir. |
 | **v5.27** | 28 Ara 2026 | **Kutlamalar:** tekli oyunda 1–3 yıldız (1: bitirdi, 2: hepsi doğru, 3: hepsi doğru ve kare başına en çok 1,5 test), seviye bitince konfeti, rekorda havai fişek ve kupa, 10 seviye bitince "Kutupların Ustası" belgesi. Melodiler ve sesli tebrikler 🔊 ile kapanır; test animasyonu kapalıysa yalnızca yazı ve yıldız görünür. |
