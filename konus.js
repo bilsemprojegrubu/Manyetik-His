@@ -11,7 +11,7 @@
 // ----------------------------------------------------------------------------
 const Konus = (() => {
   const KEY = "mh_konus";
-  const SURUM = "5.26";
+  const SURUM = "5.27";
   const cihaz = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const destek = typeof Audio !== "undefined" && typeof fetch !== "undefined";
   let mod = "kapali"; // kapali | otomatik | dugme
@@ -466,6 +466,7 @@ const Konus = (() => {
     ayarla: (v) => modAyarla(v ? "otomatik" : "kapali"), // eski çağrılar için
     sesler: () => trSesler().map((v) => v.name),
     get mod() { return mod; },
+    get konusuyor() { return konusuyor; },
     get acik() { return mod === "otomatik"; },
     get hiz() { return hiz; },
     get sesAd() { return ses ? ses.name : ""; },

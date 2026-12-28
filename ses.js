@@ -119,7 +119,37 @@ const Ses = (() => {
       [523.25, 659.25, 783.99].forEach((f) =>
         tone(c, o, t + 0.56, { f0: f, dur: 0.7, type: "triangle", gain: 0.13 }));
     },
+    // kutlama: yıldızlar sırayla parlar, seviye melodisi, rekor fanfarı, 10 seviye sonu
+    yildiz1: (c, o, t) => cin(c, o, t, 880),
+    yildiz2: (c, o, t) => cin(c, o, t, 1108.7),
+    yildiz3: (c, o, t) => cin(c, o, t, 1318.5),
+    seviye: (c, o, t) => {
+      [[523.25, 0], [659.25, 0.14], [783.99, 0.28], [1046.5, 0.42], [783.99, 0.6], [1046.5, 0.74], [1318.5, 0.9]].forEach(([f, z]) =>
+        tone(c, o, t + z, { f0: f, dur: 0.3, type: "triangle", gain: 0.24 }));
+      akor(c, o, t + 1.1, [523.25, 659.25, 783.99, 1046.5], 0.9);
+    },
+    fanfar: (c, o, t) => {
+      [[392, 0, 0.14], [523.25, 0.16, 0.14], [659.25, 0.32, 0.14], [783.99, 0.48, 0.34], [659.25, 0.84, 0.14], [783.99, 1.0, 0.7]].forEach(([f, z, dur]) => {
+        tone(c, o, t + z, { f0: f, dur, type: "sawtooth", gain: 0.09, attack: 0.02 });
+        tone(c, o, t + z, { f0: f / 2, dur, type: "triangle", gain: 0.2, attack: 0.02 });
+      });
+      patlama(c, o, t + 1.05); patlama(c, o, t + 1.5);
+    },
+    usta: (c, o, t) => {
+      TANIM.fanfar(c, o, t);
+      [[523.25, 659.25, 783.99], [587.33, 698.46, 880], [659.25, 783.99, 1046.5]].forEach((a, i) => akor(c, o, t + 1.75 + i * 0.32, a, i === 2 ? 1.2 : 0.34));
+      patlama(c, o, t + 2.0); patlama(c, o, t + 2.4); patlama(c, o, t + 2.9);
+    },
   };
+  function cin(c, o, t, f) {
+    tone(c, o, t, { f0: f, dur: 0.35, gain: 0.2 });
+    tone(c, o, t, { f0: f * 2, dur: 0.22, gain: 0.08 });
+  }
+  function akor(c, o, t, f, dur) { f.forEach((x) => tone(c, o, t, { f0: x, dur, type: "triangle", gain: 0.12, attack: 0.02 })); }
+  function patlama(c, o, t) { // uzaktan gelen, yumuşak havai fişek
+    noise(c, o, t, { dur: 0.35, gain: 0.16, type: "lowpass", f0: 700, f1: 160 });
+    noise(c, o, t + 0.12, { dur: 0.4, gain: 0.04, type: "highpass", f0: 3500 });
+  }
 
   function ensure() {
     if (!ctx) {
@@ -144,6 +174,21 @@ const Ses = (() => {
       const c = ensure();
       if (c) fn(c, master, c.currentTime + 0.01);
     } catch (e) { /* ses hatası oyunu bozmasın */ }
+  }
+
+  // Kayıtlı ses (mp3): önce yükle, sonra çal. Sorun olursa sessizce geçilir.
+  function yukle(adres) {
+    if (!enabled) return Promise.resolve(null);
+    const c = ensure();
+    if (!c) return Promise.resolve(null);
+    return fetch(adres).then((y) => { if (!y.ok) throw new Error(adres); return y.arrayBuffer(); })
+      .then((b) => new Promise((tamam, hata) => c.decodeAudioData(b, tamam, hata))).catch(() => null);
+  }
+  function cal(tampon) {
+    if (!enabled || !ctx) return null;
+    const s = ctx.createBufferSource();
+    s.buffer = tampon; s.connect(master); s.start();
+    return s;
   }
 
   function refreshButton() {
@@ -179,6 +224,8 @@ const Ses = (() => {
 
   return {
     play,
+    yukle,
+    cal,
     setEnabled,
     toggle: () => setEnabled(!enabled),
     get enabled() { return enabled; },

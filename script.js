@@ -361,6 +361,7 @@ let busy = false;    // animasyon sürerken girdi kapalı
 let traySig = "";
 
 function showModal(title, body) {
+  document.querySelectorAll("#modal-overlay .kutla-serit").forEach((e) => e.remove());
   modalTitle.textContent = title;
   modalBody.textContent = body;
   modalOverlay.style.display = "flex";
@@ -1688,6 +1689,7 @@ function finish() {
   }
   say("OYUN BİTTİ!\n" + ozet);
   showModal("Oyun bitti", msg);
+  if (g.level !== 1) Kutla.coklu(s, g.ai >= 0 ? 0 : null);
   if (g.deneme) { lblInfo.textContent = "Deneme oyunu bitti."; return; }
   if (typeof Gecmis !== "undefined") Gecmis.kaydet(g, g.level === 1 ? finalTime : 0);
   window.mhRekorHazir = null;

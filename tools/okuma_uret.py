@@ -77,6 +77,11 @@ M.update({
     "a_dene": "Sıra oyuncu ikide. A bir karesi. Demir taşı kondu.",
 })
 
+# kutlamalar (kutla.js çalar)
+for n in range(1, 10): M[f"kut_s{n}"] = f"Tebrikler! {['Birinci', 'İkinci', 'Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı', 'Yedinci', 'Sekizinci', 'Dokuzuncu'][n - 1]} seviyeyi tamamladın."
+M.update({"kut_rekor": "Tebrikler! Yeni rekor kırdın!", "kut_kisisel": "Tebrikler! Kendi rekorunu kırdın!", "kut_tebrik": "Tebrikler!", "kut_kazandin": "Tebrikler, oyunu kazandın!",
+          "kut_sonra": "Bir dahaki sefere!", "kut_usta": "Tebrikler! On seviyenin hepsini tamamladın. Artık sen kutupların ustasısın!"})
+
 TABLO = "Ne aracı ne kutbunu iter, se kutbunu ve demiri çeker. Se aracı se kutbunu iter, ne kutbunu ve demiri çeker. Demir aracı iki kutbu da çeker, demire tepki vermez. Nötür kare hiçbir araca tepki vermez."
 KESIN = "İterse kesindir: kare, aracın kutbudur. Çekerse ikinci aracı dene."
 # ekranlar ("Oku" düğmesi)

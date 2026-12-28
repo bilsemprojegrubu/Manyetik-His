@@ -320,7 +320,7 @@
       const b = idx - 2;
       let top = 0, tam = 0;
       for (let k = b; k <= idx; k++) { top += st.p[k] || 0; tam += o.sev * 4 * 20 + 10; }
-      seviyeSatir = [[`Seviye ${o.sev} skoru`, top]].concat([0, 1, 2].map((k) => [CIFTLER[k], st.p[b + k] || 0]));
+      seviyeSatir = [[[0, 1, 2].map((k) => `${CIFTLER[k]}: ${st.p[b + k] || 0}`).join("  ·  "), top]];
       const atik = "" +
         [0, 1, 2].map((k) => `${CIFTLER[k]}: ${st.p[b + k] || 0}`).join("   ");
     }
@@ -357,18 +357,22 @@
       return k;
     };
     satirEl.append(kutuYap("Puan", puanSatir), kutuYap("Hesaplama", hesapSatir));
-    body.append(baslikEl, satirEl);
+    Kutla.bitir();
+    const yildizEl = Kutla.yildizlar(g);
+    body.append(baslikEl, yildizEl, satirEl);
+    let belgePuani = null;
+    if (!sonraki) belgePuani = Kutla.usta(aktAd, (st.p || []).reduce((a, b) => a + (b || 0), 0));
+    else if (o.pair === 2) yildizEl.after(Kutla.seviye(o.sev));
     const rekorHazir = window.mhRekorHazir;
     if (rekorHazir) {
       Promise.race([rekorHazir, new Promise((r) => setTimeout(() => r(null), 3000))]).then((r) => {
-        if (!r || (!r.yeni && !r.kisisel)) return;
-        const e = document.createElement("div");
-        e.style.cssText = "margin-top:10px;text-align:center;font-weight:bold;background:#ffe9a8;border:2px solid #c98a00;border-radius:8px;padding:8px;margin-bottom:10px;color:#5a3b00";
-        e.textContent = r.yeni ? "🏆 Yeni en iyi skor!" : "⭐ Kişisel rekorun!";
-        baslikEl.after(e);
+        if (!r || puan <= 0 || (!r.yeni && !r.kisisel)) return;
+        if (!ov.isConnected) return; // oyuncu bu arada geçtiyse kutlama yapma
+        const e = Kutla.rekor(r.yeni, !sonraki); // son oyunda belge zaten kutlanıyor
+        yildizEl.after(e);
       });
     }
-     if (seviyeSatir) { const sk = kutuYap("Seviye skoru", seviyeSatir); sk.style.marginTop = "10px"; body.appendChild(sk); }
+     if (seviyeSatir) { const sk = kutuYap(`Seviye ${o.sev} skoru`, seviyeSatir); sk.style.marginTop = "10px"; body.appendChild(sk); }
     if (ek.trim()) { const e = document.createElement("div"); e.style.cssText = "margin-top:10px;text-align:center;font-weight:bold;background:var(--paper2);border:2px solid var(--wood-dark);border-radius:8px;padding:8px"; e.textContent = ek.trim(); body.appendChild(e); }
     if (!sonraki) {
       // Son oyun: 30 oyunun genel toplamı ve genel sıra
@@ -384,6 +388,7 @@
         return { toplam: liste[i].puan, oynanan: liste[i].oynanan, sira: i + 1, n: liste.length };
       };
       Promise.race([genelOzet(), new Promise((_, r) => setTimeout(() => r(new Error("zaman")), 4000))]).then((r) => {
+        belgePuani(r.toplam);
         gk.textContent = `🏆 Genel toplam: ${r.toplam} puan (${r.oynanan}/30 oyun)\n` + (r.sira === 1 && r.n > 1 ? "🥇 Genel sıralamada birincisin!" : `Genel sıran: ${r.sira}. / ${r.n} oyuncu`);
       }).catch(() => {
         const top = (st.p || []).reduce((a, b) => a + (b || 0), 0);
@@ -391,12 +396,12 @@
       });
     }
     box.appendChild(body);
-    const kapat = () => { ov.remove(); $("modal-overlay").style.display = "none"; };
+    const kapat = () => { Kutla.bitir(); ov.remove(); $("modal-overlay").style.display = "none"; };
     if (sonraki) {
       const n = document.createElement("button");
       n.className = "big-btn go-btn";
       n.style.whiteSpace = "pre-line";
-      n.textContent = `▶ Sonraki oyun\nSeviye ${sonraki.sev}\n${CIFTLER[sonraki.pair]}`;
+      n.textContent = `▶ Sonraki oyun\nSeviye ${sonraki.sev} · ${CIFTLER[sonraki.pair]}`;
       n.addEventListener("click", () => { kapat(); oyunBaslat(idx + 1); });
       box.appendChild(n);
     }
@@ -465,9 +470,10 @@
     const notEl = document.createElement("div");
     notEl.style.cssText = kutuStil + "margin-top:10px;text-align:center;font-size:0.9rem";
     notEl.textContent = "Bu oyun kaydedilmedi. Hazırsan gerçek oyuna başlayabilirsin.";
-    body.append(baslikEl, satirEl, notEl);
+    Kutla.bitir();
+    body.append(baslikEl, Kutla.yildizlar(g), satirEl, notEl);
     box.appendChild(body);
-    const kapat = () => { ov.remove(); $("modal-overlay").style.display = "none"; };
+    const kapat = () => { Kutla.bitir(); ov.remove(); $("modal-overlay").style.display = "none"; };
     const menuyeDon = () => {
       kapat();
       game = null;
