@@ -129,8 +129,10 @@
     a.b.addEventListener("pointerdown", (e) => {
       if (e.button || tutulan) return;
       dokunuldu();
-      const o = olcek();
+      const o = olcek(), r = a.b.getBoundingClientRect(), y = a.b.parentNode.getBoundingClientRect();
       temizle(a);
+      // Araç yoldayken tutulduysa göründüğü yerde dursun, parmaktan kaymasın
+      tasi(a, (r.left + r.width / 2 - y.left - y.width / 2) / o, (r.top - y.top) / o);
       a.b.classList.add("ustte");
       sonuc.className = "dene-sonuc"; sonuc.textContent = "";
       tutulan = { a, id: e.pointerId, bx: e.clientX / o - a.x, by: e.clientY / o - a.y, x0: e.clientX, y0: e.clientY, x: a.x, y: a.y, oynadi: false };
