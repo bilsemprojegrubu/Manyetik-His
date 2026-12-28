@@ -12,8 +12,9 @@
   ["sTest", "Bir kare daha.", "Bir kare daha deneyelim."],
   ["sCeker", "Çekti. S olabilir, demir de olabilir. İkinci aracı dene.", "Çekti. Se olabilir, demir de olabilir. İkinci aracı dene."],
   ["sIter", "S aracı itti: burası S.", "Se aracı itti. Demek ki burası se kutbu."],
-  ["feTest", "Bu kareyi iki araç da çekiyor.", "Bakalım, bu kareyi iki araç da çekiyor."],
-  ["feSonuc", "İkisi de çekiyorsa burası demir (Fe).", "İkisi de çekiyorsa burası demirdir."],
+  ["feTest", "Bu kareye N aracını sürükle.", "Şimdi bu kareye ne aracını sürükleyelim."],
+  ["feTest2", "Çekti. S aracını da dene.", "Çekti. Se aracını da deneyelim."],
+  ["feSonuc", "O da çekti. İkisi de çekiyorsa burası demir (Fe).", "O da çekti. İkisi de çekiyorsa burası demirdir."],
   ["puan", "Doğru taş +20, yanlış taş −5, her test −10. Az test yap, çok puan al!", "Doğru taş yirmi puan kazandırır. Yanlış taş beş, her test on puan götürür. Az test yap, çok puan al!"],
   ["son", "Bütün kareler dolunca oyun biter. Kolay gelsin!", "Bütün kareler dolunca oyun biter. Kolay gelsin!"]
  ],

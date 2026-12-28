@@ -5,7 +5,7 @@ Kullanım:  MODEL=... HIZA=... python3 tools/okuma_uret.py [parça no] [parça s
 Var olan dosyalar atlanır; bir metin değişince o .mp3 dosyasını silip yeniden çalıştırın.
 Oyun hangi kaydı ne zaman çalacağını konus.js içinde seçer.
 """
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 
 BIR = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
 ON = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
@@ -120,13 +120,28 @@ if __name__ == "__main__":
     for ad, metin in list(M.items())[no::adet]:
         yol = os.path.join(kok, ad + ".mp3")
         if os.path.exists(yol): continue
-        P = []
-        for c in U.bol(metin):
-            if c not in onbellek: onbellek[c] = U.parca(c)
-            x, sr = onbellek[c]
-            P += [x, np.zeros(int(sr * U.ARA), dtype="float32")]
+        if len(metin) > 45:  # uzun metin: 2-4 cümlelik öbekler hâlinde, dengeli okuma
+            G = [""]
+            for c in re.findall(r"[^.!?]+[.!?]+", metin):
+                if G[-1] and len(G[-1]) + len(c) > 190: G.append("")
+                G[-1] = (G[-1] + " " + c.strip()).strip()
+            if len(G) > 1 and len(G[-1]) < 60:  # sonda tek kısa cümle kalmasın
+                *once, son = re.findall(r"[^.!?]+[.!?]+", G[-2])
+                if once: G[-2:] = ["".join(once).strip(), son.strip() + " " + G[-1]]
+            P = []
+            for g in G:
+                if g not in onbellek: onbellek[g] = U.oku(g, 4)
+                q, sr = onbellek[g]; P += q
+            x = U.birlestir(P, sr)
+        else:
+            P = []
+            for c in U.bol(metin):
+                if c not in onbellek: onbellek[c] = U.parca(c)
+                x, sr = onbellek[c]
+                P += [x, np.zeros(int(sr * U.ARA), dtype="float32")]
+            x = np.concatenate(P[:-1])
         with tempfile.NamedTemporaryFile(suffix=".wav") as g:
-            sf.write(g.name, np.clip(np.concatenate(P[:-1]), -0.99, 0.99), sr)
+            sf.write(g.name, np.clip(x, -0.99, 0.99), sr)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", g.name, "-af", "volume=4dB,alimiter=limit=0.9", "-ac", "1", "-ar", "24000", "-b:a", "48k", yol + ".tmp.mp3"], check=True)
         os.replace(yol + ".tmp.mp3", yol)
         print("TAMAM", ad, flush=True)
