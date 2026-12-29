@@ -66,7 +66,7 @@
   window.addEventListener("appinstalled", () => {
     deferred = null;
     refresh();
-    showModal("Yüklendi", "Manyetik-His uygulaması yüklendi. Artık ana ekranından, masaüstünden ya da başlat menüsünden açabilirsin.");
+    showModal("Yüklendi", "Manyetik-His Kutup Savaşları uygulaması yüklendi. Artık ana ekranından, masaüstünden ya da başlat menüsünden açabilirsin.");
   });
 
   async function yukle() {
@@ -127,16 +127,16 @@
     const u = ua();
     let ad, icerik, tur;
     if (/mac/i.test(u)) {
-      ad = "Manyetik-His.webloc";
+      ad = "Manyetik-His Kutup Savaşları.webloc";
       icerik = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
         `<plist version="1.0"><dict><key>URL</key><string>${url}</string></dict></plist>\n`;
       tur = "application/octet-stream";
     } else if (/linux|x11/i.test(u)) {
-      ad = "Manyetik-His.desktop";
-      icerik = `[Desktop Entry]\nType=Link\nName=Manyetik-His\nURL=${url}\n`;
+      ad = "Manyetik-His Kutup Savaşları.desktop";
+      icerik = `[Desktop Entry]\nType=Link\nName=Manyetik-His Kutup Savaşları\nURL=${url}\n`;
       tur = "application/x-desktop";
     } else {
-      ad = "Manyetik-His.url";
+      ad = "Manyetik-His Kutup Savaşları.url";
       icerik = `[InternetShortcut]\r\nURL=${url}\r\n`;
       tur = "application/octet-stream";
     }

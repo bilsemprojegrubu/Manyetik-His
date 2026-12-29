@@ -1,8 +1,8 @@
-# 🧲 MANYETİK-HİS: Kutup Savaşları
+# 🧲 MANYETİK-HİS Kutup Savaşları
 
-**Güncel oyun sürümü: v5.54** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.55** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
-Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
+Manyetik-His Kutup Savaşları, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
 Tabladaki 16 gizli madde (N-Kutbu mıknatıs, S-Kutbu mıknatıs, demir ve bakır) dışarıdan birbirinin aynısı görünür. Oyuncular test araçlarını karelere yerleştirir. Hissettikleri itme, çekme ya da tepkisizlik üzerinden mantıksal çıkarım yaparak gizli maddeleri bulur ve kareye doğru işaret taşını koyar.
 
@@ -114,7 +114,8 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
-| **v5.54** | 29 Ara 2026 | **Sesli okuma:** "Ne" ve "Se" geçen 27 oyun kaydı videolardaki yöntemle yeniden okutuldu. |
+| **v5.55** | 30 Ara 2026 | **Sesli okuma:** "Ne" ve "Se" geçen 27 oyun kaydı videolardaki yöntemle yeniden okutuldu. |
+| **v5.54** | 30 Ara 2026 | **Oyunun adı:** Ad her yerde iki nokta olmadan "Manyetik-His Kutup Savaşları". Sekme başlığı, yüklenen uygulama, masaüstü kısayolu ve ustalık belgesi güncellendi. |
 | **v5.53** | 29 Ara 2026 | **Video anlatımı:** "Ne" ve "Se" dinlenerek seçilen yöntemle okunuyor (tekli ve yapay zekâ videoları). |
 | **v5.52** | 29 Ara 2026 | **Video anlatımı:** "Ne" ve "Se" harflerindeki uzatma kaldırıldı; artık vurgusuz, doğal okunuyor. |
 | **v5.51** | 29 Ara 2026 | **Video anlatımı düzeltildi:** "Ne" ve "Se" harfleri uzun okunuyor (tekli ve yapay zekâ videoları); tekli videoda puanlama cümleleri eşit hızda. |
