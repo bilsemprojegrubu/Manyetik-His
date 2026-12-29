@@ -406,7 +406,7 @@ async function saveScore(name, puan, dogru, sure) {
     const res = await supaFetch("skorlar", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ oyuncu: name, puan, dogru, sure_sn: Math.round(sure * 10) / 10 }),
+      body: JSON.stringify({ oyuncu: name.replace(/^(.*?)( ·\d+(NS|NF|SF))?$/, (_, ad, ek) => skorKimlik(ad) + (ek || "")), puan, dogru, sure_sn: Math.round(sure * 10) / 10 }),
     });
     return res.ok;
   } catch (e) {
@@ -415,11 +415,38 @@ async function saveScore(name, puan, dogru, sure) {
 }
 
 // Skor tablosu: her seviye ve araç çifti için ayrı. Oyuncu adının sonuna " ·4SF" gibi bir etiket eklenir.
-// Oyuncu adı yerine kod kullanılır (kişisel veri toplanmasın): 1-2 harf + 2-3 rakam, ör. B07
+// Ad cihazda kalır: sunucuya yalnızca ilk üç harf ve tam adı ele vermeyen iki haneli bir işaret gider
+// (ör. "Ahm~3f"). Aynı ad her cihazda aynı işareti verir. v5.35–5.37'de kullanılan kodlar olduğu gibi kalır.
 const kodDuzelt = (a) => String(a || "").toLocaleUpperCase("tr").replace(/[\s.\-_]/g, "");
 const kodMu = (a) => /^[A-ZÇĞİÖŞÜ]{1,2}\d{2,3}$/.test(kodDuzelt(a));
-// Kod düzeninden önce yazılmış adlar tabloda açık gösterilmez
-const tabloAdi = (a) => { const t = String(a || "").trim(); return kodMu(t) ? kodDuzelt(t) : /^(Oyun|Oyuncu) \d+$/.test(t) ? t : (Array.from(t)[0] || "?").toLocaleUpperCase("tr") + "•••"; };
+const adDuzelt = (a) => String(a || "").replace(/[~·]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+const GENEL_AD = /^(.{1,3})~([0-9a-f]{2})$/;
+function skorKimlik(a) {
+  const t = String(a || "").trim();
+  if (!t || GENEL_AD.test(t) || /^(Oyun|Oyuncu) \d+$/.test(t)) return t;
+  if (kodMu(t)) return kodDuzelt(t);
+  const tam = adDuzelt(t).toLocaleLowerCase("tr");
+  let h = 2166136261;
+  for (const c of tam) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  const bas = Array.from(tam.split(" ")[0]).slice(0, 3);
+  if (!bas.length) return "";
+  return bas[0].toLocaleUpperCase("tr") + bas.slice(1).join("") + "~" + ((h >>> 0) % 256).toString(16).padStart(2, "0");
+}
+// Tablodaki görünüş: ayırt etmeye yetecek kadar harf (A•••, Ah•••, Ahm•••); üç harfi aynı olanlara sıra numarası
+function tabloAdlari(kimlikler) {
+  const G = kimlikler.map((k) => GENEL_AD.exec(k)), sonuc = new Map();
+  const harf = G.filter(Boolean).map((m) => m[1].toLocaleLowerCase("tr"));
+  kimlikler.forEach((k, i) => {
+    const m = G[i];
+    if (!m) { sonuc.set(k, k); return; }
+    const ben = m[1].toLocaleLowerCase("tr"), uz = Array.from(m[1]);
+    let n = 1;
+    while (n < uz.length && harf.some((x) => x !== ben && x.startsWith(ben.slice(0, n)))) n++;
+    const es = kimlikler.filter((_, j) => G[j] && G[j][1].toLocaleLowerCase("tr") === ben).sort();
+    sonuc.set(k, uz.slice(0, es.length > 1 ? 3 : n).join("") + "•••" + (es.length > 1 ? ` ${es.indexOf(k) + 1}` : ""));
+  });
+  return sonuc;
+}
 const SKOR_CIFT = ["NS", "NF", "SF"];
 const SKOR_CIFT_AD = ["N–S", "N–Fe", "S–Fe"];
 const skorEtiket = (sev, pair) => ` ·${sev}${SKOR_CIFT[pair || 0]}`;
@@ -486,7 +513,7 @@ async function skorHepsiCek() {
 }
 // Oyuncu başına en iyi puanları birleştirir; genel toplam sıralaması döndürür
 function skorListele(sonuc, toplamMi, tek) {
-  const temiz = (n) => String(n).replace(/ ·\d+(NS|NF|SF)$/, "").trim();
+  const temiz = (n) => skorKimlik(String(n).replace(/ ·\d+(NS|NF|SF)$/, ""));
   const anahtar = (n) => temiz(n).toLocaleLowerCase("tr");
   const oy = new Map();
   const N = sonuc.length;
@@ -581,8 +608,7 @@ async function showLeaderboard() {
 }
 // Tüm oyuncuları puana göre 1., 2., 3. … diye dizer; senin puanını ve en iyi puanı üstte gösterir.
 function skorCiz(out, sonuc) {
-  const temiz = (n) => String(n).replace(/ ·\d+(NS|NF|SF)$/, "").trim();
-  const anahtar = (n) => temiz(n).toLocaleLowerCase("tr");
+  const anahtar = (n) => skorKimlik(n).toLocaleLowerCase("tr");
   const genel = skorSec.sev === 0;
   const toplamMi = genel || skorGor === 0;
   const liste = skorListele(sonuc, toplamMi, skorGor - 1);
@@ -591,6 +617,8 @@ function skorCiz(out, sonuc) {
   try { ben = localStorage.getItem("oyuncuAdi") || ""; } catch (e) {}
   const benKey = anahtar(ben);
   const benIdx = benKey ? liste.findIndex((o) => anahtar(o.ad) === benKey) : -1;
+  const adlar = tabloAdlari(liste.map((o) => o.ad));
+  const tabloAdi = (a, i) => (i === benIdx ? `${ben} (sen)` : adlar.get(a));
   const ozet = document.createElement("div");
   ozet.className = "sk-ozet";
   const kutu = (baslik, buyuk, alt) => {
@@ -603,8 +631,8 @@ function skorCiz(out, sonuc) {
     return d;
   };
   ozet.append(
-    kutu("Senin skorun", benIdx >= 0 ? `${liste[benIdx].puan}` : "–", benIdx >= 0 ? `${benIdx + 1}. sıradasın · ${tabloAdi(liste[benIdx].ad)}` : (ben ? `${tabloAdi(ben)} henüz oynamadı` : "Kodunu yazıp oyna")),
-    kutu("En iyi skor", liste.length ? `${liste[0].puan}` : "–", liste.length ? tabloAdi(liste[0].ad) : "henüz kimse oynamadı"));
+    kutu("Senin skorun", benIdx >= 0 ? `${liste[benIdx].puan}` : "–", benIdx >= 0 ? `${benIdx + 1}. sıradasın · ${ben}` : (ben ? `${ben} henüz oynamadı` : "Adını yazıp oyna")),
+    kutu("En iyi skor", liste.length ? `${liste[0].puan}` : "–", liste.length ? tabloAdi(liste[0].ad, 0) : "henüz kimse oynamadı"));
   out.appendChild(ozet);
   if (!liste.length) {
     const bos = document.createElement("div"); bos.className = "sk-bos";
@@ -621,7 +649,7 @@ function skorCiz(out, sonuc) {
     const tr = document.createElement("tr");
     if (i === benIdx) tr.className = "sk-ben";
     const hucre = (x, cls) => { const td = document.createElement("td"); td.textContent = x; if (cls) td.className = cls; tr.appendChild(td); };
-    hucre(`${i + 1}.`, "sk-n"); hucre(tabloAdi(o.ad), "sk-ad");
+    hucre(`${i + 1}.`, "sk-n"); hucre(tabloAdi(o.ad, i), "sk-ad");
     hucre(String(o.puan), "sk-p");
     if (genel) hucre(`${o.oynanan}/${sonuc.length}`, "sk-k");
     else if (toplamMi) o.p.forEach((x) => hucre(x === null ? "–" : String(x), "sk-k"));
@@ -1656,7 +1684,7 @@ function refreshScores() {
 
 chkHistory.addEventListener("change", () => game && refresh());
 
-// Kodsuz oyunun skoru "Oyun 1", "Oyun 2"... diye otomatik adla gider (ad sorulmaz)
+// Adsız oyunun skoru "Oyun 1", "Oyun 2"... diye otomatik adla gider (ad sorulmaz)
 function nextAutoName() {
   let n = 0;
   try { n = parseInt(localStorage.getItem("oyunSayaci"), 10) || 0; } catch (e) { /* yoksay */ }
@@ -1715,10 +1743,10 @@ function finish() {
     const ilkYerel = yerelListe(g.sev, g.pair);
     const etiket = skorEtiket(g.sev, g.pair).trim();
     const puanBu = s[0];
-    const benAd = (g.players[0] && g.players[0] !== "Oyuncu") ? String(g.players[0]).trim().toLocaleLowerCase("tr") : "";
+    const benAd = (g.players[0] && g.players[0] !== "Oyuncu") ? skorKimlik(g.players[0]).toLocaleLowerCase("tr") : "";
     window.mhRekorHazir = skorUzak(g.sev, g.pair).then((uz) => {
       const hepsi = uz.concat(ilkYerel);
-      const adOf = (r) => String(r.oyuncu).replace(new RegExp(etiket.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "").trim().toLocaleLowerCase("tr");
+      const adOf = (r) => skorKimlik(String(r.oyuncu).replace(new RegExp(etiket.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "")).toLocaleLowerCase("tr");
       const en = hepsi.reduce((m, r) => Math.max(m, r.puan), -Infinity);
       const kendi = benAd ? hepsi.filter((r) => adOf(r) === benAd).reduce((m, r) => Math.max(m, r.puan), -Infinity) : -Infinity;
       return { yeni: puanBu > en, kisisel: puanBu <= en && kendi > -Infinity && puanBu > kendi };
@@ -1736,7 +1764,7 @@ function finish() {
       const name = (g.players[0] && g.players[0] !== "Oyuncu") ? g.players[0] : askScoreName();
       saveScore(name + skorEtiket(g.sev, g.pair), s[0], correct, finalTime).then((ok) =>
         showModal("Oyun bitti",
-          msg + (ok ? `\n\n✅ Skorun "${name}" koduyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
+          msg + (ok ? `\n\n✅ Skorun "${name}" adıyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
     }
   }
   lblInfo.textContent = "Oyun bitti. Menüye dönüp tekrar oynayabilirsin.";
