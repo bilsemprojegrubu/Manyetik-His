@@ -1,10 +1,12 @@
-// Ekrana sığdırma yedeği: bir ekran CSS ile de sığmazsa (çok küçük/alçak ekran) bütün ekranı orantılı küçültür.
+// Ekrana uyarlama: bilgisayarda her sayfa ve pencere boş yere göre büyür; sığmayan sayfa orantılı küçülür.
 (function () {
-  const IDS = ["menu-screen", "game-screen", "online-screen", "settings-screen"];
+  const IDS = ["menu-screen", "game-screen", "online-screen", "settings-screen", "cards-screen", "help-screen", "history-screen"];
   const ZOOMLU = ["menu-screen", "online-screen"];
   const MIN = 0.5;
   const GENIS = window.matchMedia("(min-width: 1000px)"); // style.css'teki geniş ekran kuralıyla aynı
-  const GENIS_AYAR = window.matchMedia("(min-width: 900px)"); // style.css'teki iki sütunlu Ayarlar kuralıyla aynı
+  const BUYUT = window.matchMedia("(min-width: 900px)"); // büyütme yalnızca bilgisayar genişliğinde
+  const EN_COK = 1.5;
+  const UZUN = ["help-screen", "history-screen"]; // zaten kaydırılan sayfalar: pencere boyuna göre sabit oran
   let raf = 0;
   // Oyun ekranı: tahta boyutu oyun başladıktan kısa süre sonra kilitlenir; test sonucu, Pas düğmesi gibi
   // panel değişiklikleri tahtayı küçültüp büyütmesin. Yalnızca pencere boyutu değişince yeniden sığdırılır.
@@ -18,10 +20,40 @@
     document.documentElement.style.setProperty("--vh", (bazH / 100) + "px");
   }
   function gorunur(el) { return el && getComputedStyle(el).display !== "none"; }
+  // Sayfayı, alttaki öğesi ekranda kalacak şekilde sığan en büyük orana getirir
+  function buyut(el, alt) {
+    const kok = document.documentElement;
+    const sigar = () => el.scrollHeight <= el.clientHeight + 1 && kok.scrollHeight <= bazH && kok.scrollWidth <= window.innerWidth &&
+      alt.getBoundingClientRect().bottom <= bazH - 12;
+    if (!sigar()) return 1;
+    let lo = 1, hi = EN_COK;
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      el.style.zoom = String(mid);
+      if (sigar()) lo = mid; else hi = mid;
+    }
+    const z = Math.floor(lo * 100) / 100;
+    el.style.zoom = String(z);
+    return z;
+  }
+  // Açık pencereler (skor tablosu, bilgi kartı, uyarılar)
+  function pencereler() {
+    document.querySelectorAll(".modal-overlay").forEach((ov) => {
+      const kutu = ov.querySelector(".modal-box");
+      if (!kutu || !gorunur(ov)) return;
+      const yer = kutu.scrollTop;
+      kutu.style.zoom = ""; kutu.style.maxHeight = "";
+      if (!BUYUT.matches) return;
+      const z = Math.floor(100 * Math.max(1, Math.min(EN_COK, (0.94 * bazH) / (kutu.scrollHeight + 8), (0.94 * window.innerWidth) / kutu.offsetWidth))) / 100;
+      if (z > 1) { kutu.style.zoom = String(z); kutu.style.maxHeight = Math.floor((0.96 * bazH) / z) + "px"; }
+      kutu.scrollTop = yer;
+    });
+  }
   function sigdir() {
     raf = 0;
     if (yaziyor()) return;
     olc();
+    pencereler();
     IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -65,21 +97,26 @@
         }
         return;
       }
-      el.style.zoom = "";
-      if (id === "settings-screen") { // bilgisayarda Ayarlar boş yer kaldıkça büyür (küçültmeyi style.css yapar)
-        if (!GENIS_AYAR.matches) return;
-        const geri = document.getElementById("btn-settings-back");
-        const sigar = () => el.scrollHeight <= el.clientHeight + 1 && document.documentElement.scrollHeight <= bazH && geri.getBoundingClientRect().bottom <= bazH - 12;
-        if (!sigar()) return;
-        let lo = 1, hi = 1.5;
-        for (let i = 0; i < 8; i++) {
-          const mid = (lo + hi) / 2;
-          el.style.zoom = String(mid);
-          if (sigar()) lo = mid; else hi = mid;
-        }
-        el.style.zoom = String(Math.floor(lo * 100) / 100);
+      if (UZUN.indexOf(id) >= 0) {
+        const z = BUYUT.matches ? Math.floor(100 * Math.max(1, Math.min(EN_COK, window.innerWidth / 1000, bazH / 620))) / 100 : 1;
+        el.style.zoom = z > 1 ? String(z) : "";
+        el.style.maxHeight = z > 1 ? Math.floor(bazH / z) + "px" : "";
         return;
       }
+      const yer = el.scrollTop;
+      el.style.zoom = "";
+      const menu = id === "menu-screen";
+      if (menu && window.mhMenuSifirla) window.mhMenuSifirla(); // ara boşluklar büyütmeden sonra yeniden verilir
+      if (BUYUT.matches && !(document.documentElement.scrollHeight > bazH + 1)) {
+        const alt = menu ? el.querySelector(".version") : id === "settings-screen" ? document.getElementById("btn-settings-back") :
+          id === "cards-screen" ? document.getElementById("btn-cards-back") : el.firstElementChild;
+        const z = buyut(el, alt);
+        el.scrollTop = yer;
+        if (menu && window.mhMenuOrtala) window.mhMenuOrtala(z);
+        return;
+      }
+      if (menu && window.mhMenuOrtala) window.mhMenuOrtala(1);
+      if (!menu && id !== "online-screen") return;
       const vh = bazH, vw = window.innerWidth;
       // Taşmayı belgenin kendisinden ölç: zoom'lu öğenin kendi scrollHeight'ı küçülmeyi göstermez.
       const root = document.documentElement;
@@ -96,6 +133,7 @@
     });
   }
   function iste() { if (!raf) raf = requestAnimationFrame(sigdir); }
+  window.mhSigdir = iste;
   window.addEventListener("resize", () => { zorla = true; iste(); });
   document.addEventListener("focusout", () => setTimeout(iste, 350), true);
   window.addEventListener("orientationchange", () => setTimeout(() => { zorla = true; iste(); }, 250));
@@ -114,6 +152,9 @@
       })) iste();
     });
     IDS.forEach((id) => { const el = document.getElementById(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ["style"], subtree: true }); });
+    new MutationObserver(iste).observe(document.body, { childList: true }); // yeni açılan pencereler
+    const govde = document.getElementById("modal-body");
+    if (govde) new MutationObserver(iste).observe(govde, { childList: true, subtree: true }); // sonradan yüklenen içerik
     const g = document.getElementById("board-grid");
     if (g) new MutationObserver(iste).observe(g, { childList: true });
     iste();
