@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MANYETİK-HİS: KUTUPLARIN SAVAŞI  -  Dijital test sürümü
+MANYETİK-HİS: KUTUP SAVAŞLARI  -  Dijital test sürümü
 -------------------------------------------------------
 Çalıştırma:  python manyetik_his.py      (Python 3.8+, ek kurulum gerekmez; Tkinter yeterli)
 
@@ -116,7 +116,7 @@ class Game:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("MANYETİK-HİS: Kutupların Savaşı")
+        self.title("MANYETİK-HİS: Kutup Savaşları")
         self.configure(bg="#1b1f2a")
         self.minsize(900, 640)
         self.bind("<F11>", self.toggle_fullscreen)
@@ -149,7 +149,7 @@ class App(tk.Tk):
         f.pack(expand=True)
         tk.Label(f, text="MANYETİK-HİS", font=("Arial", 30, "bold"),
                  fg="#ffd54f", bg="#1b1f2a").pack()
-        tk.Label(f, text="Kutupların Savaşı", font=("Arial", 16),
+        tk.Label(f, text="Kutup Savaşları", font=("Arial", 16),
                  fg="white", bg="#1b1f2a").pack(pady=(0, 20))
 
         tk.Button(f, text="SEVİYE 1 - Tek Oyunculu (Zamana Karşı)",
