@@ -3,11 +3,15 @@
 // ----------------------------------------------------------------------------
 // GEÇMİŞ VE ANALİZ: biten oyunlar bu cihazda (localStorage) saklanır; menüdeki
 // "Geçmiş ve Analiz" ekranı geçmiş listesini ve kişisel istatistikleri gösterir.
-// Sunucuya hiçbir şey gönderilmez. En fazla SINIR oyun tutulur.
+// Bu dosya sunucuya hiçbir şey göndermez. En fazla SINIR oyun tutulur.
+// Araştırma kaydı: Tekli oyunlarda oyuncu kodu, sınıf kademesi, dizilim, her test ve taş adımı da
+// saklanır; "Araştırma verileri" bölümünden Excel'de açılan dosya olarak indirilir.
 // ----------------------------------------------------------------------------
 const Gecmis = (() => {
   const KEY = "mh_gecmis";
-  const SINIR = 200;
+  const SINIR = 2000;
+  const ACIK = "mh_acik";      // süren Tekli oyun (yarım kalırsa anlaşılsın diye)
+  const BILGI = "mh_oyuncu";   // { kod: { kademe, fiziksel } }
   const MODLAR = {
     tek: "Tek kişilik",
     uzman: "Uzman",
@@ -25,7 +29,80 @@ const Gecmis = (() => {
     } catch (e) { return []; }
   }
   function yaz(liste) {
-    try { localStorage.setItem(KEY, JSON.stringify(liste.slice(-SINIR))); } catch (e) { /* yoksay */ }
+    let l = liste.slice(-SINIR);
+    // Yer dolarsa önce en eski oyunların adım ayrıntısı, o da yetmezse en eski oyunlar bırakılır
+    for (let k = 0; k < 60; k++) {
+      try { localStorage.setItem(KEY, JSON.stringify(l)); return true; } catch (e) {
+        const dolu = l.filter((o) => o.adim);
+        if (dolu.length > 1) { const at = new Set(dolu.slice(0, Math.ceil(dolu.length / 5))); l = l.map((o) => { if (!at.has(o)) return o; const y = Object.assign({}, o); delete y.adim; y.kirpik = 1; return y; }); }
+        else if (l.length > 1) l = l.slice(Math.ceil(l.length / 5));
+        else return false;
+      }
+    }
+    return false;
+  }
+  function oyuncuBilgi(kod) {
+    try { return (JSON.parse(localStorage.getItem(BILGI) || "{}") || {})[kod] || {}; } catch (e) { return {}; }
+  }
+  function oyuncuBilgiYaz(kod, b) {
+    try {
+      const T = JSON.parse(localStorage.getItem(BILGI) || "{}") || {};
+      T[kod] = b;
+      localStorage.setItem(BILGI, JSON.stringify(T));
+    } catch (e) { /* yoksay */ }
+  }
+  // Ekranın arkada kaldığı süre: başka sekmeye geçen oyuncunun süresi ayıklanabilsin
+  let gizliBas = 0, gizliTop = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) gizliBas = Date.now();
+    else if (gizliBas) { gizliTop += Date.now() - gizliBas; gizliBas = 0; }
+  });
+  function yarimiAktar() {
+    try {
+      const a = JSON.parse(localStorage.getItem(ACIK) || "null");
+      if (!a) return;
+      localStorage.removeItem(ACIK);
+      const liste = oku();
+      liste.push(Object.assign(a, { yarim: 1 }));
+      yaz(liste);
+    } catch (e) { /* yoksay */ }
+  }
+  const kunye = (g) => {
+    const kod = g.players && typeof kodMu === "function" && kodMu(g.players[0]) ? g.players[0] : "";
+    const b = kod ? oyuncuBilgi(kod) : {};
+    const k = { satir: g.rows, sutun: g.cols, araclar: g.tools, surum: SURUM };
+    if (kod) k.kod = kod;
+    if (b.kademe) k.kademe = b.kademe;
+    if (b.fiziksel) k.fiziksel = b.fiziksel;
+    if (g.sev) k.sev = g.sev;
+    return k;
+  };
+  const SURUM = ((document.querySelector(".version") || {}).textContent || "").replace(/^v/, "").trim();
+  // Tekli oyun başladı: bitmeden bırakılırsa "yarım" olarak kayda geçer
+  function basla(g) {
+    yarimiAktar();
+    gizliTop = 0; gizliBas = 0;
+    try { localStorage.setItem(ACIK, JSON.stringify(Object.assign({ t: Date.now(), mod: "tek" }, kunye(g)))); } catch (e) { /* yoksay */ }
+  }
+  const bitenler = () => oku().filter((o) => !o.yarim);
+
+  // ---- strateji ve test verimi ----
+  // Öncelik: test edilen karelerde ilk kullanılan araç. Karelerin en az %70'inde aynı araçsa o araç öncelikli.
+  // Gereksiz test: o karedeki önceki testlerden sonucu zaten belli olan test.
+  function strateji(adim) {
+    const kare = {};
+    let gereksiz = 0;
+    for (const a of adim) {
+      if (a[1] !== "T") continue;
+      const k = kare[a[2]] = kare[a[2]] || { ilk: a[3], olasi: MALZEMELER.slice() };
+      if (new Set(k.olasi.map((m) => react(a[3], m))).size === 1) gereksiz++;
+      k.olasi = k.olasi.filter((m) => react(a[3], m) === a[4]);
+    }
+    const ilk = {}, kl = Object.values(kare);
+    kl.forEach((k) => { ilk[k.ilk] = (ilk[k.ilk] || 0) + 1; });
+    const s = Object.entries(ilk).sort((a, b) => b[1] - a[1])[0];
+    const oncelik = !s ? "test yok" : s[1] / kl.length >= 0.7 ? s[0] : "karışık";
+    return { oncelik, ilk, testli: kl.length, gereksiz };
   }
 
   // ---- hata analizi ----
@@ -125,8 +202,19 @@ const Gecmis = (() => {
         dogru, toplam, test, blof, mal, arac,
       };
       if (sure) kayit.sure = Math.round(sure * 10) / 10;
-      if (mod !== "cok" && !online) kayit.hata = hatalar(g, me).slice(0, 30);
+      if (mod !== "cok" && !online) kayit.hata = hatalar(g, me).slice(0, 40);
       if (mod === "cok") kayit.puanlar = s.slice();
+      if (!online) Object.assign(kayit, kunye(g));
+      if (mod === "tek" || mod === "uzman") {
+        const adim = g.gunluk || [];
+        kayit.tam = g.cellCount * 20 + 10;
+        kayit.dizilim = tahta.slice();
+        kayit.adim = adim;
+        kayit.str = strateji(adim);
+        kayit.izgara = chkHistory.checked ? 1 : 0; // test geçmişi karelerde görünüyor mu (hafıza yardımı)
+        kayit.gizli = Math.round((gizliTop + (gizliBas ? Date.now() - gizliBas : 0)) / 100) / 10;
+        try { localStorage.removeItem(ACIK); } catch (e) { /* yoksay */ }
+      }
       const liste = oku();
       liste.push(kayit);
       yaz(liste);
@@ -137,7 +225,7 @@ const Gecmis = (() => {
   const menu = document.getElementById("menu-screen");
   const ekran = document.getElementById("history-screen");
   const govde = document.getElementById("history-body");
-  let filtre = "hepsi";
+  let filtre = "hepsi", oyuncuF = "";
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -290,14 +378,97 @@ const Gecmis = (() => {
     govde.appendChild(k);
   }
 
+  // ---- araştırma verilerini indirme (Türkçe Excel: ; ayırıcı, virgüllü ondalık) ----
+  const MAL_AD = { N: "N", S: "S", Fe: "Fe", Cu: "Nötr" };
+  const TEPKI_AD = { cekme: "çekme", itme: "itme", yok: "tepki yok" };
+  function hucre(v) {
+    if (v === null || v === undefined) return "";
+    if (typeof v === "number") return String(Math.round(v * 1000) / 1000).replace(".", ",");
+    const m = String(v);
+    return /[;"\n]/.test(m) ? `"${m.replace(/"/g, '""')}"` : m;
+  }
+  const csv = (satirlar) => "\ufeff" + satirlar.map((r) => r.map(hucre).join(";")).join("\r\n") + "\r\n";
+  const tekliler = () => oku().filter((o) => o.mod === "tek" || o.mod === "uzman");
+  const oyunNo = (o) => `${o.kod || "kodsuz"}-${o.t}`;
+  function oyunlarCsv() {
+    const B = ["oyun_no", "tarih", "oyuncu_kodu", "kademe", "fiziksel_oyunu_once_oynadi", "bitti", "seviye", "tabla", "kare", "arac_cifti", "puan", "tam_puan", "yuzde_puan", "dogru", "yanlis",
+      "test", "kare_basina_test", "sure_sn", "kare_basina_sure_sn", "ekran_arkada_sn", "hafiza_yardimi", "oncelikli_arac", "ilk_test_N", "ilk_test_S", "ilk_test_Demir", "test_edilmeyen_kare", "gereksiz_test", "tas_degistirme",
+      "hata_testsiz", "hata_yetersiz_test", "hata_yanlis_yorum", "karistirma_konan_gercek", "dizilim", "surum"];
+    const S = tekliler().map((o) => {
+      const kare = (o.satir || 0) * (o.sutun || 0), tam = o.tam || kare * 20 + 10, st = o.str || null;
+      const bas = [oyunNo(o), tarih(o.t), o.kod || "", o.kademe || "", o.fiziksel || "", o.yarim ? "hayır" : "evet", o.sev || (o.sutun === 4 ? o.satir : ""), `${o.satir}x${o.sutun}`, kare, (o.araclar || []).join("-")];
+      if (o.yarim) return bas.concat(new Array(B.length - bas.length - 1).fill(""), [o.surum || ""]);
+      const h = Array.isArray(o.hata) ? o.hata : null, say = (k) => (h ? h.filter((x) => x.k === k).length : "");
+      const cift = {};
+      (h || []).forEach((x) => { const c = `${MAL_AD[x.y]}>${MAL_AD[x.g]}`; cift[c] = (cift[c] || 0) + 1; });
+      const alinan = o.adim ? o.adim.filter((a) => a[1] === "K").length - o.toplam : "";
+      return bas.concat([o.puan, tam, (100 * o.puan) / tam, o.dogru, o.toplam - o.dogru, o.test, o.test / kare, o.sure, o.sure ? o.sure / kare : "", o.gizli === undefined ? "" : o.gizli, o.izgara === undefined ? "" : o.izgara ? "açık" : "kapalı",
+        st ? (st.oncelik === "Fe" ? "Demir" : st.oncelik) : "", st ? st.ilk.N || 0 : "", st ? st.ilk.S || 0 : "", st ? st.ilk.Fe || 0 : "", st ? kare - st.testli : "", st ? st.gereksiz : "", alinan,
+        say("testsiz"), say("yetersiz"), say("yorum") === "" ? "" : say("yorum") + say("blof"), Object.entries(cift).map(([c, n]) => `${c}:${n}`).join(" "),
+        (o.dizilim || []).map((m) => MAL_AD[m]).join(" "), o.surum || ""]);
+    });
+    return csv([B].concat(S));
+  }
+  function adimlarCsv() {
+    const S = [["oyun_no", "oyuncu_kodu", "kademe", "tabla", "arac_cifti", "adim", "saniye", "islem", "kare", "arac_veya_tas", "tepki", "karedeki_malzeme"]];
+    for (const o of tekliler()) (o.adim || []).forEach((a, i) => {
+      const m = a[2].match(/^([A-D])(\d+)$/), idx = m ? (Number(m[2]) - 1) * o.sutun + "ABCD".indexOf(m[1]) : -1;
+      S.push([oyunNo(o), o.kod || "", o.kademe || "", `${o.satir}x${o.sutun}`, (o.araclar || []).join("-"), i + 1, a[0], { T: "test", K: "taş koyma", A: "taş alma" }[a[1]], a[2],
+        a[1] === "T" && a[3] === "Fe" ? "Demir" : a[1] === "T" ? a[3] : MAL_AD[a[3]], a[4] === undefined ? "" : TEPKI_AD[a[4]] || a[4], MAL_AD[(o.dizilim || [])[idx]] || ""]);
+    });
+    return csv(S);
+  }
+  function indir(ad, icerik) {
+    const url = URL.createObjectURL(new Blob([icerik], { type: "text/csv;charset=utf-8" }));
+    const a = el("a");
+    a.href = url; a.download = ad;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  function arastirmaKarti() {
+    const k = el("div", "set-card");
+    k.appendChild(el("h2", "", "🔬 Araştırma verileri (öğretmen)"));
+    const t = tekliler(), biten = t.filter((o) => !o.yarim), kod = new Set(t.map((o) => o.kod).filter(Boolean));
+    k.appendChild(el("p", "set-note", `Bu cihazda ${biten.length} biten, ${t.length - biten.length} yarım kalan Tekli oyun ve ${kod.size} oyuncu kodu var. Dosyalar Excel'de açılır; içinde ad yoktur.`));
+    const eksik = biten.filter((o) => !o.adim).length;
+    if (eksik) k.appendChild(el("p", "set-note", `${eksik} oyunda adım ayrıntısı yok (eski sürümde oynanmış ya da cihazda yer kalmamış).`));
+    const r = el("div", "set-row"), gun = new Date(), p = (n) => String(n).padStart(2, "0"), ek = `${gun.getFullYear()}-${p(gun.getMonth() + 1)}-${p(gun.getDate())}`;
+    [["📥 Oyunlar", "btn-veri-oyun", () => indir(`manyetik-his-oyunlar-${ek}.csv`, oyunlarCsv())], ["📥 Adımlar", "btn-veri-adim", () => indir(`manyetik-his-adimlar-${ek}.csv`, adimlarCsv())]].forEach(([a, id, f]) => {
+      const b = el("button", "set-opt", a);
+      b.type = "button"; b.id = id; b.disabled = !t.length;
+      b.addEventListener("click", f);
+      r.appendChild(b);
+    });
+    k.appendChild(r);
+    k.appendChild(el("p", "set-note", "Oyunlar: her oyun bir satır. Adımlar: her test ve taş bir satır. Her cihazdan ayrı ayrı indirin; geçmişi temizlemeden önce yedek alın."));
+    return k;
+  }
+
   function ciz() {
     govde.textContent = "";
-    const hepsi = oku();
+    const tumu = bitenler();
+    const kodlar = [...new Set(tumu.map((o) => o.kod).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+    if (oyuncuF && !kodlar.includes(oyuncuF)) oyuncuF = "";
+    const hepsi = oyuncuF ? tumu.filter((o) => o.kod === oyuncuF) : tumu;
     if (!hepsi.length) {
       const k = el("div", "set-card");
       k.appendChild(el("p", "set-note", "Henüz biten bir oyun yok. Bir oyun oynayıp bitirince burada geçmişin ve analizin görünür."));
       govde.appendChild(k);
       return;
+    }
+
+    // Aynı cihazda birden çok oyuncu varsa biri seçilebilir
+    if (kodlar.length > 1) {
+      const sr = el("div", "name-row");
+      const et = el("label", "", "Oyuncu kodu:");
+      et.htmlFor = "gc-oyuncu";
+      const sec = el("select", "gc-sec");
+      sec.id = "gc-oyuncu";
+      [["", "Hepsi"]].concat(kodlar.map((k) => [k, k])).forEach(([v, a]) => { const o = el("option", "", a); o.value = v; sec.appendChild(o); });
+      sec.value = oyuncuF;
+      sec.addEventListener("change", () => { oyuncuF = sec.value; ciz(); });
+      sr.append(et, sec);
+      govde.appendChild(sr);
     }
 
     // Filtre
@@ -385,17 +556,19 @@ const Gecmis = (() => {
     if (liste.length > 30) k.appendChild(el("p", "set-note", `Son 30 oyun gösteriliyor (toplam ${liste.length}).`));
     govde.appendChild(k);
 
+    govde.appendChild(arastirmaKarti());
+
     k = el("div", "set-card");
     const sil = el("button", "set-opt", "🗑 Geçmişi temizle");
     sil.type = "button";
     sil.addEventListener("click", () => {
       if (confirm("Bu cihazdaki tüm oyun geçmişi silinsin mi? Bu işlem geri alınamaz.")) {
-        try { localStorage.removeItem(KEY); } catch (e) { /* yoksay */ }
+        try { localStorage.removeItem(KEY); localStorage.removeItem(ACIK); } catch (e) { /* yoksay */ }
         ciz();
       }
     });
     k.appendChild(sil);
-    k.appendChild(el("p", "set-note", "Geçmiş yalnızca bu cihazda saklanır; başka cihazla ya da sunucuyla paylaşılmaz."));
+    k.appendChild(el("p", "set-note", "Bu ayrıntılı geçmiş yalnızca bu cihazda saklanır. Skor Tablosu için sunucuya yalnızca oyuncu kodu, oyun, puan, doğru sayısı ve süre gider."));
     govde.appendChild(k);
   }
 
@@ -412,5 +585,7 @@ const Gecmis = (() => {
   document.getElementById("btn-history").addEventListener("click", ac);
   document.getElementById("btn-history-back").addEventListener("click", kapat);
 
-  return { kaydet, ac, kapat, oku, hatalar, analizMetni };
+  yarimiAktar(); // sayfa kapanınca yarım kalan oyun
+
+  return { basla, oyuncuBilgi, oyuncuBilgiYaz, oyunlarCsv, adimlarCsv, kaydet, ac, kapat, oku, strateji, hatalar, analizMetni };
 })();

@@ -273,6 +273,26 @@
     clearTimeout(araZaman);
     araZaman = setTimeout(kaydiAra, o === "blur" || o === "change" ? 0 : 700); // yazarken her harfte sorma
   }));
+  // Araştırma bilgisi (isteğe bağlı): koda bağlı olarak yalnızca bu cihazda durur
+  const selK = $("sel-kademe"), selF = $("sel-fiziksel");
+  let bilgiKod = null;
+  function arastirmaYukle() {
+    const k = kodMu(adKutu.value) ? kodDuzelt(adKutu.value) : "";
+    if (k === bilgiKod) return;
+    const onceki = bilgiKod;
+    bilgiKod = k;
+    if (!k) return;
+    const b = Gecmis.oyuncuBilgi(k);
+    // Kod yazılmadan önce seçim yapıldıysa ve kodun kaydı yoksa seçim korunur
+    if (onceki === "" && b.kademe === undefined && b.fiziksel === undefined) return;
+    selK.value = b.kademe || ""; selF.value = b.fiziksel || "";
+  }
+  const arastirmaYaz = () => { if (bilgiKod) Gecmis.oyuncuBilgiYaz(bilgiKod, { kademe: selK.value, fiziksel: selF.value }); };
+  selK.addEventListener("change", arastirmaYaz);
+  selF.addEventListener("change", arastirmaYaz);
+  arastirmaYukle();
+  ["input", "change", "blur"].forEach((o) => adKutu.addEventListener(o, arastirmaYukle));
+  $("btn-kod-ver").addEventListener("click", arastirmaYukle);
   let oyuncuAdi = "";
   function oyunBaslat(idx) {
     aktif = idx;
@@ -314,6 +334,7 @@
     adKutu.classList.remove("name-missing");
     oyuncuAdi = ad;
     adKutu.value = ad;
+    arastirmaYukle(); arastirmaYaz();
     if (tasinacak && !oyuncular[anahtar(ad)]) kodaAktar(tasinacak, ad);
     tasinacak = "";
     try { localStorage.setItem("oyuncuAdi", ad); } catch (e) {}

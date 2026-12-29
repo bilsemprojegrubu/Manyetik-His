@@ -1149,3 +1149,7 @@ body { min-height: calc(100 * var(--vh)); }
 /* Oyuncu kodu */
 .kod-ver { flex: 0 0 auto; font: inherit; font-weight: bold; padding: 8px 10px; border: 2px solid var(--wood-dark); border-radius: 8px; background: #fffaf0; color: var(--wood-darker); cursor: pointer; }
 .name-row #inp-oyuncu { min-width: 0; }
+
+.gc-sec { flex: 1 1 auto; min-width: 0; font: inherit; padding: 8px; border: 2px solid var(--wood-dark); border-radius: 8px; background: #fffaf0; color: var(--ink); }
+.bilgi-row { margin-top: 8px; font-size: 0.9rem; }
+.bilgi-row label { white-space: normal; font-weight: 600; }
