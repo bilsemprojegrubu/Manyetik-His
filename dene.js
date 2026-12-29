@@ -199,6 +199,7 @@
     masa.className = "dene";
     masa.style.marginTop = "";
     const tasiyor = () => kok.scrollHeight > window.innerHeight;
+    if (window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches) { if (window.mhSigdir) window.mhSigdir(); return; }
     if (tasiyor()) masa.classList.add("dar");
     if (tasiyor()) masa.classList.add("yok");
     ortala(1);
@@ -206,7 +207,7 @@
   }
   // z: sayfanın büyütme oranı; ekrandaki piksel farkı sayfanın kendi ölçüsüne çevrilir
   function ortala(z) {
-    if (!acik() || panel.style.display === "none") return;
+    if (!acik() || panel.style.display === "none" || window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches) return;
     const tasiyor = () => kok.scrollHeight > window.innerHeight;
     // Düğmelerden ayrı dursun: altta kalan boş yerin yarısı kadar (en çok 50 px) aşağı iner
     const bos = window.innerHeight - ekran.querySelector(".version").getBoundingClientRect().bottom;
