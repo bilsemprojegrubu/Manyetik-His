@@ -138,17 +138,21 @@ body {
 }
 
 /* ---------- Kartlar ---------- */
-.cards-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+.cards-wrap { max-width: 900px; margin: 0 auto; text-align: center; }
 .cards-wrap h1 { color: var(--title); }
-.card-grid { display: grid; gap: 10px; margin: 16px 0; }
+.card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+@media (min-width: 700px) { .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
 .card-tile {
-  padding: 16px;
-  font-size: 1rem;
+  min-height: clamp(130px, calc(24 * var(--vh)), 210px);
+  padding: 12px;
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
   font-weight: bold;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   color: var(--ink);
   background: var(--paper);
-  border: 2px solid var(--wood-dark);
-  border-radius: 10px;
+  border: 5px solid var(--cc, var(--wood-dark));
+  border-radius: 16px;
   box-shadow: 0 3px 6px rgba(60, 30, 5, 0.3);
   cursor: pointer;
 }
@@ -583,6 +587,18 @@ body {
 .card-sec p { margin: 0; font-size: 0.9rem; line-height: 1.4; }
 .card-sec ul { margin: 0; padding-left: 20px; font-size: 0.9rem; line-height: 1.5; }
 .card-sec strong { color: var(--cc); }
+/* açılan kart: ekranı doldurur, yazılar büyür */
+.modal-box:has(.card-face) { max-width: 780px; max-height: 96vh; padding: 14px; }
+.modal-box:has(.card-face) .modal-title { font-size: 1.35rem; }
+.modal-box .card-tab { font-size: 1.1rem; padding: 10px; }
+.modal-box:has(.card-face) .modal-body { margin-bottom: 8px; }
+.modal-box:has(.card-face) #modal-close { position: sticky; bottom: -14px; margin-bottom: 0; } /* uzun kartta Kapat hep görünür */
+.modal-box .card-label { font-size: 0.8rem; }
+.modal-box .card-title { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.modal-box .card-sub { font-size: 1rem; }
+.modal-box .card-h { font-size: clamp(1.2rem, 2.4vw, 1.45rem); }
+.modal-box .card-sec p, .modal-box .card-sec ul { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
+@media (max-width: 699px) { .modal-overlay:has(.card-face) { padding: 8px; } .modal-box:has(.card-face) { padding: 10px; } .modal-box .card-face { padding: 12px; } }
 
 /* ---------- Modal ---------- */
 .modal-overlay {

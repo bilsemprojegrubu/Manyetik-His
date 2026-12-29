@@ -741,6 +741,7 @@ function buildCards() {
     const b = document.createElement("button");
     b.className = "card-tile";
     b.textContent = card.title;
+    b.style.setProperty("--cc", card.color);
     b.addEventListener("click", () => openCard(card));
     grid.appendChild(b);
   });
