@@ -23,9 +23,16 @@ const OVERLAY = `
   #vcur{position:fixed;width:22px;height:22px;border-radius:50%;background:rgba(255,230,90,.85);border:3px solid #7a4b00;
     z-index:99998;pointer-events:none;transform:translate(-50%,-50%);left:-50px;top:-50px;transition:transform .08s}
   #vcur.down{transform:translate(-50%,-50%) scale(.7);background:rgba(255,120,60,.9)}
-  #vtitle{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#5e3a1a,#8a5a2b);color:#fff3dc;display:flex;
-    flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Arial,sans-serif;padding:30px}
-  #vtitle h1{font-size:44px;margin:0 0 14px} #vtitle p{font-size:24px;margin:6px 0;max-width:760px;line-height:1.4}
+  #vtitle{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;font-family:Nunito,Arial,sans-serif;
+    background:radial-gradient(900px 600px at 50% 35%,#f4d9a8,transparent 70%),repeating-linear-gradient(90deg,rgba(110,66,28,.07) 0 2px,transparent 2px 46px),linear-gradient(180deg,#e3bd88,#c69a63);animation:vgir .5s ease-out}
+  #vtitle .kart{background:#fbf1da;border-radius:34px;padding:38px 70px 42px;text-align:center;color:#3b2410;min-width:760px;
+    box-shadow:inset 0 3px 0 #fff9,0 30px 60px -20px rgba(70,38,10,.65);animation:vyuksel .7s cubic-bezier(.2,.9,.3,1.1) both}
+  #vtitle img{height:130px;mix-blend-mode:multiply;display:block;margin:0 auto 14px}
+  #vtitle .ust{font-weight:800;font-size:19px;letter-spacing:.28em;color:#9a6a38}
+  #vtitle h1{font-weight:900;font-size:58px;margin:4px 0 0;line-height:1.15}
+  #vtitle .cizgi{width:120px;height:7px;border-radius:4px;margin:16px auto;background:linear-gradient(90deg,#c93c2c 50%,#2c62c0 50%)}
+  #vtitle p{font-weight:600;font-size:27px;margin:0;color:#6b4423}
+  @keyframes vgir{from{opacity:0}} @keyframes vyuksel{from{transform:translateY(34px);opacity:0}}
   \`;
   document.head.appendChild(css);
     const cur = document.createElement("div"); cur.id = "vcur"; document.body.appendChild(cur);
@@ -36,8 +43,13 @@ const OVERLAY = `
     let t = document.getElementById("vtitle");
     if (!h) { if (t) t.remove(); return; }
     if (!t) { t = document.createElement("div"); t.id = "vtitle"; document.body.appendChild(t); }
-    t.innerHTML = ""; const e = document.createElement("h1"); e.textContent = h; t.appendChild(e);
-    (lines || []).forEach((l) => { const p = document.createElement("p"); p.textContent = l; t.appendChild(p); });
+    t.innerHTML = "";
+    const kart = document.createElement("div"); kart.className = "kart"; t.appendChild(kart);
+    const ekle = (tag, cls, yazi) => { const e = document.createElement(tag); e.className = cls; if (yazi) e.textContent = yazi; kart.appendChild(e); return e; };
+    ekle("img", "").src = "icons/logo.png";
+    ekle("div", "ust", "NASIL OYNANIR?");
+    ekle("h1", "", h); ekle("div", "cizgi");
+    (lines || []).forEach((l) => ekle("p", "", l));
   };
 })();`;
 
@@ -128,8 +140,10 @@ async function kayit(ad, fn) {
   page.on("dialog", (d) => d.accept());
   // Dış sayfa: üstte oyun, altta altyazı şeridi (altyazı oyunun hiçbir yerini kapatmaz)
   await ctx.route("**/__video.html", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: `<!doctype html><style>
-    html{overflow:hidden} body{margin:0;background:#26160f;width:${CW}px;height:${CH}px;transform:scale(${W / CW});transform-origin:0 0} iframe{display:block;border:0;width:${CW}px;height:${CH - BAR}px}
-    #vcap{height:${BAR}px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff6dc;font:700 27px/1.2 Arial,sans-serif;padding:0 30px;box-sizing:border-box}
+    @font-face{font-family:Nunito;font-weight:800;src:url(vendor/yazi/nunito-latin-800.woff2);unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+    @font-face{font-family:Nunito;font-weight:800;src:url(vendor/yazi/nunito-latin-ext-800.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
+    html{overflow:hidden} body{margin:0;background:#3b2412;width:${CW}px;height:${CH}px;transform:scale(${W / CW});transform-origin:0 0} iframe{display:block;border:0;width:${CW}px;height:${CH - BAR}px}
+    #vcap{height:${BAR}px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff6dc;font:800 27px/1.25 Nunito,Arial,sans-serif;padding:0 40px;box-sizing:border-box;background:linear-gradient(180deg,#4d3018,#32200f);border-top:4px solid #e0b06a}
     </style><iframe name="oyun" src="${URL}"></iframe><div id="vcap"></div><script>window.__cap=(t)=>{document.getElementById("vcap").textContent=t||""}</script>` }));
   await page.goto(URL.replace(/[^/]*$/, "__video.html")); await wait(1500);
   const r = new Rec(page, ad);

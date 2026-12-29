@@ -88,3 +88,24 @@ body.madde-renk #game-screen .stone-Cu, body.madde-renk > .stone-Cu { --pc: #b87
 .side-panel .action-panel .big-btn { font-size: 1.05rem; }
 .lbl-turn { font-weight: 900; }
 .tray-count { color: var(--ink); }
+
+/* ---------- nasıl oynanır ---------- */
+#help-screen { max-width: 760px; }
+#help-screen h1 { font-weight: 900; }
+.help-tabs { background: rgba(94, 58, 26, 0.14); border-radius: 999px; padding: 6px; margin-bottom: 12px; }
+.help-tabs .set-opt { flex: 1 1 0; border: 0; border-radius: 999px; font-weight: 800; }
+#help-body .set-card { padding: 18px; text-align: left; border-radius: 26px; }
+#help-body h2 { margin: 0 0 10px; text-align: center; font-size: 1.5rem; }
+#help-body h3 { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; font-weight: 900; }
+#help-body h3::before { content: ""; width: 6px; height: 1.05em; border-radius: 3px; background: linear-gradient(#c93c2c 50%, #2c62c0 50%); }
+.help-video { border-radius: 18px; box-shadow: 0 14px 26px -14px rgba(60, 30, 5, 0.8); }
+#help-body .set-note { text-align: center; }
+.help-amac { padding: 12px 16px; border-radius: 16px; background: #fff8e8; color: #3b2410; border-left: 7px solid #2c62c0; }
+ol.help-list { list-style: none; padding: 0; counter-reset: adim; }
+ol.help-list li { counter-increment: adim; position: relative; padding: 8px 12px 8px 50px; margin-bottom: 7px; border-radius: 14px; background: #fff8e8; color: #3b2410; }
+ol.help-list li::before { content: counter(adim); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; background: linear-gradient(#3fae66, #2a8a4c); }
+.help-tepki { border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden; border: 1px solid #d9bd90; }
+.help-tepki th, .help-tepki td { border-width: 0 1px 1px 0; padding: 9px 3px; }
+.help-tepki tr:first-child th { background: #8a5a2b; color: #fff3dc; }
+.help-ipucu { text-align: center; }
+.help-p { border: 0; font-weight: 700; box-shadow: 0 3px 0 #d9bd90; padding: 6px 14px; }

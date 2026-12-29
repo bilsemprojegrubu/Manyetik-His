@@ -91,7 +91,7 @@ const Yardim = (() => {
     govde.innerHTML = "";
     const sekmeler = el("div", "help-tabs");
     GORUNEN.forEach((m, i) => {
-      const b = el("button", "set-opt" + (i === secili ? " on" : ""), `${m.ikon} ${m.ad}`);
+      const b = el("button", "set-opt" + (i === secili ? " on" : ""), m.ad);
       b.type = "button";
       b.addEventListener("click", () => {
         // Eski videoyu ve sesli anlatımı durdur: arkada çalmaya devam etmesin
@@ -105,17 +105,17 @@ const Yardim = (() => {
 
     const m = GORUNEN[secili] || GORUNEN[0];
     const kart = el("div", "set-card");
-    kart.appendChild(el("h2", "", `${m.ikon} ${m.ad}`));
+    kart.appendChild(el("h2", "", m.ad));
     const v = document.createElement("video");
     v.className = "help-video";
     v.controls = true;
     v.title = m.ad + " nasıl oynanır videosu";
     v.preload = "metadata";
     v.setAttribute("playsinline", "");
-    v.poster = `videolar/${m.id}.jpg?v=5.26`;
-    v.src = `videolar/${m.id}.mp4?v=5.26`;
+    v.poster = `videolar/${m.id}.jpg?v=5.50`;
+    v.src = `videolar/${m.id}.mp4?v=5.50`;
     kart.appendChild(v);
-    kart.appendChild(el("p", "set-note", "🔊 Video sesli ve altyazılıdır."));
+    kart.appendChild(el("p", "set-note", "Video sesli ve altyazılıdır."));
     kart.appendChild(el("p", "help-amac", m.amac));
     kart.appendChild(el("h3", "", "Ne yaparsın?"));
     const ol = el("ol", "help-list");
