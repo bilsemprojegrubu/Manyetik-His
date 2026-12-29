@@ -707,6 +707,21 @@ body {
 .set-preview .stone { --sz: 46px; width: 46px; }
 .set-preview .pawn { transform: scale(0.8); transform-origin: bottom center; }
 .set-note { font-size: 0.8rem; opacity: 0.85; margin: 4px 0 0; }
+/* bilgisayarda Ayarlar: ekranı kullanan iki sütun, büyük yazı ve düğmeler */
+@media (min-width: 900px) {
+  #settings-screen { max-width: 1240px; }
+  #settings-screen h1 { font-size: 2.4rem; }
+  #settings-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+  #settings-body .set-card { margin: 0; padding: 18px 20px; }
+  #settings-body .set-card h2 { font-size: 1.4rem; }
+  #settings-body .set-card h3 { font-size: 1.2rem; }
+  #settings-body .set-row { gap: 12px; margin: 10px 0; }
+  #settings-body .set-opt { font-size: 1.15rem; padding: 12px 18px; }
+  #settings-body .set-swatch i { width: 16px; height: 16px; }
+  #settings-body .set-pick { font-size: 0.9rem; }
+  #settings-body .set-pick input { width: 52px; height: 42px; }
+  #settings-body .set-note { font-size: 1rem; }
+}
 .side-panel { color: var(--title); }
 .side-panel .lbl-msg, .side-panel .box, .side-panel .action-panel { color: var(--ink); }
 .side-panel .box { color: var(--cream); }
