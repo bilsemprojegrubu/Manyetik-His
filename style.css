@@ -711,8 +711,10 @@ body {
 @media (min-width: 900px) {
   #settings-screen { max-width: 1240px; }
   #settings-screen h1 { font-size: 2.4rem; }
-  #settings-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
-  #settings-body .set-card { margin: 0; padding: 18px 20px; }
+  /* her kart kendi sütununda hemen üstündekinin altına oturur: tek sıralar solda, çiftler sağda */
+  #settings-body { display: flow-root; margin-bottom: 16px; }
+  #settings-body .set-card { float: left; clear: left; width: calc(50% - 8px); margin: 0 0 16px; padding: 18px 20px; }
+  #settings-body .set-card:nth-child(even) { float: right; clear: right; }
   #settings-body .set-card h2 { font-size: 1.4rem; }
   #settings-body .set-card h3 { font-size: 1.2rem; }
   #settings-body .set-row { gap: 12px; margin: 10px 0; }
