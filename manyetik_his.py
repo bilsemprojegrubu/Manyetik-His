@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MANYETİK-HİS: KUTUP SAVAŞLARI  -  Dijital test sürümü
+MANYETİK-HİS KUTUP SAVAŞLARI  -  Dijital test sürümü
 -------------------------------------------------------
 Çalıştırma:  python manyetik_his.py      (Python 3.8+, ek kurulum gerekmez; Tkinter yeterli)
 
@@ -116,7 +116,7 @@ class Game:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("MANYETİK-HİS: Kutup Savaşları")
+        self.title("MANYETİK-HİS Kutup Savaşları")
         self.configure(bg="#1b1f2a")
         self.minsize(900, 640)
         self.bind("<F11>", self.toggle_fullscreen)

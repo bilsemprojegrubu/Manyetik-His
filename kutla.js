@@ -95,7 +95,7 @@ const Kutla = (() => {
   }
   function soyle(ad) {
     if (!ad) return;
-    const benim = tur, hazir = Ses.yukle(`sesler/${ad}.mp3?v=5.53`);
+    const benim = tur, hazir = Ses.yukle(`sesler/${ad}.mp3?v=5.54`);
     const dene = (kalan) => {
       if (benim !== tur || !Ses.enabled) return;
       if (typeof Konus !== "undefined" && Konus.konusuyor && kalan > 0) { setTimeout(() => dene(kalan - 1), 400); return; }
@@ -161,7 +161,7 @@ const Kutla = (() => {
     k.className = "kutla-kagit";
     const ekle = (etiket, sinif, yazi) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; e.textContent = yazi; k.appendChild(e); return e; };
     ekle("div", "kutla-kupa", "🏆");
-    ekle("div", "kutla-ust", "Manyetik-His");
+    ekle("div", "kutla-ust", "Manyetik-His Kutup Savaşları");
     ekle("h2", "", "Kutupların Ustası");
     ekle("div", "kutla-ad", ad);
     ekle("p", "", "10 seviyeyi ve 30 oyunu tamamladı.");
