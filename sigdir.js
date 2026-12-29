@@ -1,9 +1,10 @@
 // Ekrana sığdırma yedeği: bir ekran CSS ile de sığmazsa (çok küçük/alçak ekran) bütün ekranı orantılı küçültür.
 (function () {
-  const IDS = ["menu-screen", "game-screen", "online-screen"];
+  const IDS = ["menu-screen", "game-screen", "online-screen", "settings-screen"];
   const ZOOMLU = ["menu-screen", "online-screen"];
   const MIN = 0.5;
   const GENIS = window.matchMedia("(min-width: 1000px)"); // style.css'teki geniş ekran kuralıyla aynı
+  const GENIS_AYAR = window.matchMedia("(min-width: 900px)"); // style.css'teki iki sütunlu Ayarlar kuralıyla aynı
   let raf = 0;
   // Oyun ekranı: tahta boyutu oyun başladıktan kısa süre sonra kilitlenir; test sonucu, Pas düğmesi gibi
   // panel değişiklikleri tahtayı küçültüp büyütmesin. Yalnızca pencere boyutu değişince yeniden sığdırılır.
@@ -65,6 +66,20 @@
         return;
       }
       el.style.zoom = "";
+      if (id === "settings-screen") { // bilgisayarda Ayarlar boş yer kaldıkça büyür (küçültmeyi style.css yapar)
+        if (!GENIS_AYAR.matches) return;
+        const geri = document.getElementById("btn-settings-back");
+        const sigar = () => el.scrollHeight <= el.clientHeight + 1 && document.documentElement.scrollHeight <= bazH && geri.getBoundingClientRect().bottom <= bazH - 12;
+        if (!sigar()) return;
+        let lo = 1, hi = 1.5;
+        for (let i = 0; i < 8; i++) {
+          const mid = (lo + hi) / 2;
+          el.style.zoom = String(mid);
+          if (sigar()) lo = mid; else hi = mid;
+        }
+        el.style.zoom = String(Math.floor(lo * 100) / 100);
+        return;
+      }
       const vh = bazH, vw = window.innerWidth;
       // Taşmayı belgenin kendisinden ölç: zoom'lu öğenin kendi scrollHeight'ı küçülmeyi göstermez.
       const root = document.documentElement;
