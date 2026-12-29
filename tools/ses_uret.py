@@ -3,7 +3,7 @@
 
 Ses modeli: Supertonic 3 (yapay ses, MIT kodlu paket). İndirme:
   https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
-Harf adları "ne" ve "se" uzun okunsun (nee, see) diye yalnızca o "e"ler uzatılır; yerlerini HIZA modeli bulur:
+Kelimelerin yerini (hız dengelemek için) HIZA modeli bulur; "ne" ve "se" uzatılmaz, doğal okunur:
   .../releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2
 Akış: metin 2-4 cümlelik öbekler hâlinde birkaç kez okutulur, en dengeli okuma seçilir; sonra her kelimenin hızı
 beklenen süresine getirilir, duraklamalar eşitlenir (oku). Çok kısa cümleler (oyundaki sayılar, kareler) için: parca.
@@ -29,7 +29,6 @@ tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(
     num_threads=1)))
 H = os.environ["HIZA"]
 hiza = so.OfflineRecognizer.from_omnilingual_asr_ctc(model=f"{H}/model.int8.onnx", tokens=f"{H}/tokens.txt", num_threads=1)
-E_SURE = 0.22  # "ne" ve "se" sözcüklerinde e'nin toplam süresi (sn)
 UNLU = "aeıioöuü"
 
 
@@ -71,15 +70,12 @@ def olc(b, z):
     return 1 / d.mean(), float(p.max() / p.min() - 1)
 
 
-def esnet(x, sr, yer, oran):
-    """Bütün cümleyi oran kadar, ne/se'nin e'sini E_SURE'ye kadar uzatır; ses perdesi değişmez"""
-    if not yer and abs(oran - 1) < 0.01: return x
+def esnet(x, sr, oran):
+    """Bütün cümleyi oran kadar uzatır ya da kısaltır; ses perdesi değişmez"""
+    if abs(oran - 1) < 0.01: return x
     man = call(parselmouth.Sound(x.astype("float64"), sr), "To Manipulation", 0.005, 70, 300)
     tier = call(man, "Extract duration tier")
     call(tier, "Add point", 0.0, oran)
-    for b, s in yer:
-        k = max(oran, E_SURE / (s - b))
-        for t, v in ((b - 0.005, oran), (b, k), (s, k), (s + 0.005, oran)): call(tier, "Add point", t, v)
     call([man, tier], "Replace duration tier")
     return call(man, "Get resynthesis (overlap-add)").values[0].astype("float32")
 
@@ -135,7 +131,7 @@ def parca(metin):
         print("  DİNLE:", metin, flush=True)
     if eniyi is None: sys.exit("okunamadı: " + metin)
     _, x, sr, yer, oran, v, deng = eniyi
-    x = esnet(x, sr, yer, oran)
+    x = esnet(x, sr, oran)
     x = x * (0.09 / np.sqrt((x[np.abs(x) > 0.01] ** 2).mean()))  # ses yüksekliği de eşit olsun
     print(f"  {metin}  {'' if v is None else f'{v:.1f} -> {v / oran:.1f} hece/sn, iç oran {1 + deng:.2f}'}", flush=True)
     return x, sr
@@ -143,7 +139,6 @@ def parca(metin):
 
 # ---- dengeli okuma ----
 OKUMA = (0.9, 0.95, 0.85, 0.92, 0.88, 0.97)  # her öbek için denenecek model hızları
-E_KISA = 0.21                                # öbek içinde "ne/se"nin e'si (sn)
 DURAK = {",": 0.20, ":": 0.26, ".": 0.44, "!": 0.44, "?": 0.46}  # noktalamadaki sessizlik (sn)
 # kelimenin beklenen süresi: sabit + ünlü + uzun ünsüz + r/l + öteki ünsüz + öbek sonu payı (86 okumadan çıkarıldı)
 KATSAYI = (0.053, 0.055, 0.085, 0.048, 0.052, 0.041)
@@ -223,8 +218,6 @@ def dengele(x, sr, bilgi):
         g = np.ones(int(boy / .005) + 1); no = lambda t: max(0, int((t - ofs) / .005))
         for i in J: g[0 if i == J[0] else no(L[i]["b"]): len(g) if i == J[-1] else no(L[i]["n"])] = f[i]
         g = np.convolve(np.pad(g, 6, "edge"), np.ones(9) / 9, "same")[6:-6]  # kelimeden kelimeye yumuşak geçiş
-        for b, s in yer:
-            if b >= ofs and s <= ofs + boy + .02: g[no(b):no(s)] = np.clip(E_KISA / (s - b), 1, 2.6)
         for p, q in S:  # öbek içinde takılma varsa kısalt
             if p > ofs + .05 and q < ofs + boy - .05 and q - p > .09: g[no(p):no(q)] = .08 / (q - p)
         man = call(parselmouth.Sound(y.astype("float64"), sr), "To Manipulation", .005, 70, 320)
@@ -263,35 +256,6 @@ def birlestir(P, sr):
 def noktalama_sayisi(t): return len(re.findall(r"\w[" + re.escape("".join(DURAK)) + "]", t))
 
 
-E_VIDEO = 0.33  # videolarda "nee", "see": e'nin son süresi (sn)
-
-
-def uzat(x, sr, metin):
-    """Bitmiş cümlede her "ne/se" sözcüğünün e'sini E_VIDEO'ya getirir; e, sonraki harfin başlangıcına kadar sürer"""
-    a = kucuk(metin); W = list(re.finditer(r"\b[ns]e\b", a))
-    if not W: return x
-    b, z = coz(x, sr); es = {}
-    for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
-        for k in range(m.size): es[m.a + k] = m.b + k
-    yer = []
-    for m in W:
-        k = es.get(m.end() - 1)
-        if k is None: print("  DİNLE (e bulunamadı):", metin, flush=True); continue
-        j = k + 1
-        while j < len(b) and b[j] == " ": j += 1
-        p, q = z[k] - 0.01, max(z[k] + 0.06, z[j] - 0.005)
-        if q - p < E_VIDEO: yer.append((p, q))
-    if not yer: return x
-    man = call(parselmouth.Sound(x.astype("float64"), sr), "To Manipulation", 0.005, 70, 320)
-    tier = call(man, "Extract duration tier")
-    call(tier, "Add point", 0.0, 1.0)
-    for p, q in yer:
-        k = min(E_VIDEO / (q - p), 3.5)
-        for t, v in ((p - 0.005, 1.0), (p, k), (q, k), (q + 0.005, 1.0)): call(tier, "Add point", float(t), float(v))
-    call([man, tier], "Replace duration tier")
-    return call(man, "Get resynthesis (overlap-add)").values[0].astype("float32")
-
-
 def videolar():
     cikti = sys.argv[1]
     os.makedirs(cikti, exist_ok=True)
@@ -307,7 +271,7 @@ def videolar():
         for g in G:
             P, sr = oku(" ".join(s[-1] for s in g))
             for s in g:
-                n = noktalama_sayisi(s[-1]); x = uzat(birlestir(P[:n], sr), sr, s[-1]); P = P[n:]
+                n = noktalama_sayisi(s[-1]); x = birlestir(P[:n], sr); P = P[n:]
                 sf.write(f"{cikti}/{video}_{s[0]}.wav", np.clip(x, -0.99, 0.99), sr)
                 sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2)
             assert not P
