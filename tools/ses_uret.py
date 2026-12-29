@@ -263,6 +263,35 @@ def birlestir(P, sr):
 def noktalama_sayisi(t): return len(re.findall(r"\w[" + re.escape("".join(DURAK)) + "]", t))
 
 
+E_VIDEO = 0.33  # videolarda "nee", "see": e'nin son süresi (sn)
+
+
+def uzat(x, sr, metin):
+    """Bitmiş cümlede her "ne/se" sözcüğünün e'sini E_VIDEO'ya getirir; e, sonraki harfin başlangıcına kadar sürer"""
+    a = kucuk(metin); W = list(re.finditer(r"\b[ns]e\b", a))
+    if not W: return x
+    b, z = coz(x, sr); es = {}
+    for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
+        for k in range(m.size): es[m.a + k] = m.b + k
+    yer = []
+    for m in W:
+        k = es.get(m.end() - 1)
+        if k is None: print("  DİNLE (e bulunamadı):", metin, flush=True); continue
+        j = k + 1
+        while j < len(b) and b[j] == " ": j += 1
+        p, q = z[k] - 0.01, max(z[k] + 0.06, z[j] - 0.005)
+        if q - p < E_VIDEO: yer.append((p, q))
+    if not yer: return x
+    man = call(parselmouth.Sound(x.astype("float64"), sr), "To Manipulation", 0.005, 70, 320)
+    tier = call(man, "Extract duration tier")
+    call(tier, "Add point", 0.0, 1.0)
+    for p, q in yer:
+        k = min(E_VIDEO / (q - p), 3.5)
+        for t, v in ((p - 0.005, 1.0), (p, k), (q, k), (q + 0.005, 1.0)): call(tier, "Add point", float(t), float(v))
+    call([man, tier], "Replace duration tier")
+    return call(man, "Get resynthesis (overlap-add)").values[0].astype("float32")
+
+
 def videolar():
     cikti = sys.argv[1]
     os.makedirs(cikti, exist_ok=True)
@@ -278,7 +307,7 @@ def videolar():
         for g in G:
             P, sr = oku(" ".join(s[-1] for s in g))
             for s in g:
-                n = noktalama_sayisi(s[-1]); x = birlestir(P[:n], sr); P = P[n:]
+                n = noktalama_sayisi(s[-1]); x = uzat(birlestir(P[:n], sr), sr, s[-1]); P = P[n:]
                 sf.write(f"{cikti}/{video}_{s[0]}.wav", np.clip(x, -0.99, 0.99), sr)
                 sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2)
             assert not P

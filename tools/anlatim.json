@@ -15,7 +15,7 @@
   ["feTest", "Bu karede önce N aracını deneyin.", "Bu karede önce ne aracını deneyelim."],
   ["feTest2", "Çekme görüldü. Şimdi S aracını deneyin.", "Araç çekildi. Şimdi se aracıyla kontrol edelim."],
   ["feSonuc", "İki kutup aracı da çekiliyorsa kare demirdir (Fe).", "O da çekildi. İki kutup aracı da çekiliyorsa, o kare demirdir."],
-  ["puan", "Doğru taş +20, yanlış taş −5, her test −10 puan.", "Puanlama şöyle: her doğru taş yirmi puan kazandırır. Yanlış taş beş, her test on puan düşürür."],
+  ["puan", "Doğru taş +20, yanlış taş −5, her test −10 puan.", "Puanlama şöyle. Her doğru taş yirmi puan kazandırır. Her yanlış taş beş puan düşürür. Her test ise on puan düşürür."],
   ["son", "Bütün kareler dolunca oyun tamamlanır. İyi oyunlar!", "Bütün kareler dolduğunda oyun tamamlanır. İyi oyunlar dileriz."]
  ],
  "yz": [
