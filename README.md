@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutup Savaşları
 
-**Güncel oyun sürümü: v5.45** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.46** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.46** | 29 Ara 2026 | Bilgisayarda Ayarlar, ekranda boş yer kaldıkça büyür. |
 | **v5.45** | 29 Ara 2026 | Ayarlar 1600×900 gibi orta boy bilgisayar ekranlarında da kaydırmadan sığar. |
 | **v5.44** | 29 Ara 2026 | Alçak bilgisayar ekranlarında (ör. 1366×700) Ayarlar kaydırmadan sığar. |
 | **v5.43** | 29 Ara 2026 | Bilgisayarda Ayarlar kartları arasındaki boşluklar kalktı; Test animasyonu ve Önizleme yukarı çıktı. |
