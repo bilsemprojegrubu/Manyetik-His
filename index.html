@@ -9,8 +9,8 @@
 <meta name="description" content="Görünmeyen manyetik kuvvetleri oyunla öğreten mantık ve hafıza oyunu.">
 
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/m-ikon.png?v=5.48" type="image/png">
-<link rel="apple-touch-icon" href="icons/m-ikon.png?v=5.48">
+<link rel="icon" href="icons/m-ikon.png?v=5.49" type="image/png">
+<link rel="apple-touch-icon" href="icons/m-ikon.png?v=5.49">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Manyetik-His">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,7 +19,8 @@
 window.__bip = null;
 window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });
 </script>
-<link rel="stylesheet" href="style.css?v=5.48">
+<link rel="stylesheet" href="style.css?v=5.49">
+<link rel="stylesheet" href="tasarim.css?v=5.49">
 
 </head>
 <body>
@@ -27,13 +28,13 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
 <button id="btn-sound" class="sound-btn" type="button" aria-label="Sesi kapat" title="Sesi kapat">🔊</button>
 
 <div id="menu-screen" class="screen">
-  <h1 class="logo-h1"><img src="icons/logo.png?v=5.48" alt="MANYETİK-HİS" class="logo-img" draggable="false"></h1>
+  <h1 class="logo-h1"><img src="icons/logo.png?v=5.49" alt="MANYETİK-HİS" class="logo-img" draggable="false"></h1>
   <h2>Kutup Savaşları</h2>
 
   <div id="home-panel">
     <div class="home-row">
-    <button class="big-btn home-btn" id="btn-home-tekli"><span class="ic">🎯</span>TEKLİ OYUN</button>
-    <button class="big-btn home-btn" id="btn-home-coklu"><span class="ic">👥</span>ÇOKLU OYUN</button>
+    <button class="big-btn home-btn" id="btn-home-tekli"><span class="ic"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></span>TEKLİ OYUN</button>
+    <button class="big-btn home-btn" id="btn-home-coklu"><span class="ic"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4M16 6.2a3.2 3.2 0 0 1 0 6M17.5 14.8c2 .7 3.2 2.4 3.6 5.2"/></svg></span>ÇOKLU OYUN</button>
     </div>
   <button class="big-btn install-btn" id="btn-install">📲 Uygulamayı yükle</button>
   </div>
@@ -88,14 +89,14 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
 
   <div style="display:none">
   <div class="menu-links" id="shared-links">
-    <button class="big-btn alt-btn" id="btn-cards">📚 Bilgi Kartları</button>
-    <button class="big-btn alt-btn" id="btn-settings">⚙ Ayarlar</button>
-    <button class="big-btn alt-btn" id="btn-history">📊 Geçmiş ve Analiz</button>
-    <button class="big-btn alt-btn" id="btn-help">Nasıl oynanır?</button>
+    <button class="big-btn alt-btn" id="btn-cards"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="11" height="15" rx="2"/><path d="M5 7.5v11A2.5 2.5 0 0 0 7.5 21H15"/></svg>Bilgi Kartları</button>
+    <button class="big-btn alt-btn" id="btn-settings"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Ayarlar</button>
+    <button class="big-btn alt-btn" id="btn-history"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 17v-5M12 17V6M17 17v-8"/></svg>Geçmiş ve Analiz</button>
+    <button class="big-btn alt-btn" id="btn-help"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.8M12 17h.01"/></svg>Nasıl oynanır?</button>
   </div>
   </div>
 
-  <div class="version">v5.48</div>
+  <div class="version">v5.49</div>
 </div>
 
 <div id="settings-screen" class="screen" style="display:none">
@@ -182,19 +183,19 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
   </div>
 </div>
 
-<script src="cards.js?v=5.48"></script>
-<script src="vendor/supabase.js?v=5.48"></script>
-<script src="ses.js?v=5.48"></script>
-<script src="script.js?v=5.48"></script>
-<script src="kutla.js?v=5.48"></script>
-<script src="konus.js?v=5.48"></script>
-<script src="settings.js?v=5.48"></script>
-<script src="gecmis.js?v=5.48"></script>
-<script src="yardim.js?v=5.48"></script>
-<script src="online.js?v=5.48"></script>
-<script src="pwa.js?v=5.48"></script>
-<script src="anasayfa.js?v=5.48"></script>
-<script src="dene.js?v=5.48"></script>
-<script src="sigdir.js?v=5.48"></script>
+<script src="cards.js?v=5.49"></script>
+<script src="vendor/supabase.js?v=5.49"></script>
+<script src="ses.js?v=5.49"></script>
+<script src="script.js?v=5.49"></script>
+<script src="kutla.js?v=5.49"></script>
+<script src="konus.js?v=5.49"></script>
+<script src="settings.js?v=5.49"></script>
+<script src="gecmis.js?v=5.49"></script>
+<script src="yardim.js?v=5.49"></script>
+<script src="online.js?v=5.49"></script>
+<script src="pwa.js?v=5.49"></script>
+<script src="anasayfa.js?v=5.49"></script>
+<script src="dene.js?v=5.49"></script>
+<script src="sigdir.js?v=5.49"></script>
 </body>
 </html>

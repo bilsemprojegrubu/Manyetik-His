@@ -867,6 +867,7 @@ function startGame(level, names, opts = {}) {
   lblMsg.textContent = "";
   // Çoklu oyunda mesaj kutusu ve işlem alanı için yer baştan ayrılır: test sonrası paneller büyüyünce tahta küçülmesin
   gameScreen.classList.toggle("yer-ayir", level === 2);
+  document.body.classList.toggle("madde-renk", level === 1);
   gameScreen.dataset.fitKey = String((window.__fitSeq = (window.__fitSeq || 0) + 1));
   gameScreen.classList.toggle("yer-bluf", level === 2 && !!game.bluff);
   setDesc(level === 1
