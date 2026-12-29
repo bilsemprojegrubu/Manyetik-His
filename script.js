@@ -251,6 +251,9 @@ function expectedRemaining(set, tool) {
 
 function aiChooseTest(game, p) {
   const sets = possibleSets(game, p);
+  // elde kesin bir taş yoksa önce bu turda taş koydurabilecek test seçilir;
+  // varsa o taş zaten konacağı için test en çok bilgi veren yere yapılır
+  const needStone = !aiChooseFlag(game, p, false);
   const options = [];
   for (let i = 0; i < game.cellCount; i++) {
     if (game.flags.has(i)) continue;
@@ -258,10 +261,17 @@ function aiChooseTest(game, p) {
     for (const tool of toolsOf(game)) {
       if (used.has(tool)) continue;
       const gain = sets[i].size - expectedRemaining(sets[i], tool);
-      options.push({ cell: i, tool, gain: gain + Math.random() * 0.01 });
+      // testten sonra karenin kesinleşip taş konabilme olasılığı
+      let now = 0;
+      if (needStone) {
+        const seen = [...sets[i]].map((m) => react(tool, m));
+        now = [...sets[i]].filter((m, k) => game.stonesLeft(p, m) > 0 &&
+          seen.indexOf(seen[k]) === seen.lastIndexOf(seen[k])).length / sets[i].size;
+      }
+      options.push({ cell: i, tool, now, gain: gain + Math.random() * 0.01 });
     }
   }
-  options.sort((a, b) => b.gain - a.gain);
+  options.sort((a, b) => b.now - a.now || b.gain - a.gain);
   if (options.length && options[0].gain > 0.02) return options[0];
   const free = [];
   for (let i = 0; i < game.cellCount; i++) if (!game.flags.has(i)) free.push(i);
