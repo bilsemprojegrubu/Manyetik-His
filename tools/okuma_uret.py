@@ -86,7 +86,7 @@ TABLO = "Ne aracı ne kutbunu iter, se kutbunu ve demiri çeker. Se aracı se ku
 KESIN = "İterse kesindir: kare, aracın kutbudur. Çekerse ikinci aracı dene."
 # ekranlar ("Oku" düğmesi)
 M.update({
-    "e_ana": "Kutupların Savaşı. Tekli oyun ya da çoklu oyun seç.",
+    "e_ana": "Kutup Savaşları. Tekli oyun ya da çoklu oyun seç.",
     "e_tekli": "Tekli oyun. Kodunu yaz ve oyuna başla. Kodun yoksa kod ver düğmesine bas. İlk kez oynuyorsan deneme oyununu seç. Nasıl oynanır, bilgi kartları, ayarlar, geçmiş ve skor tablosu da bu ekrandadır.",
     "e_coklu": "Çoklu oyun. Yapay zekâya karşı, aynı cihazda ya da internetten arkadaşlarınla oynayabilirsin.",
     "e_secim": "Oyun ayarları. Tahtayı ve araçları seç, istersen blöf modunu aç, sonra oyunu başlat.",
