@@ -67,8 +67,29 @@ const Gecmis = (() => {
       yaz(liste);
     } catch (e) { /* yoksay */ }
   }
+  // Araştırma dosyalarında ad yazmaz: her ada bu cihazda kendiliğinden bir kod verilir
+  const KODLAR = "mh_kodlar"; // { adAnahtarı: kod }
+  const kodlarOku = () => { try { return JSON.parse(localStorage.getItem(KODLAR) || "{}") || {}; } catch (e) { return {}; } };
+  function kodBagla(ad, kod) {
+    const T = kodlarOku();
+    T[String(ad).toLocaleLowerCase("tr")] = kod;
+    try { localStorage.setItem(KODLAR, JSON.stringify(T)); } catch (e) { /* yoksay */ }
+  }
+  function kodBul(ad, uret) {
+    const k = String(ad || "").trim().toLocaleLowerCase("tr");
+    if (!k) return "";
+    if (kodMu(k)) return kodDuzelt(k);
+    const T = kodlarOku();
+    if (T[k] || !uret) return T[k] || "";
+    const H = "ABCDEFGHJKLMNPRSTUVYZ", r = (n) => Math.floor(Math.random() * n);
+    let kod;
+    do kod = H[r(H.length)] + H[r(H.length)] + (100 + r(900)); while (Object.values(T).includes(kod));
+    kodBagla(k, kod);
+    return kod;
+  }
   const kunye = (g) => {
-    const kod = g.players && typeof kodMu === "function" && kodMu(g.players[0]) ? g.players[0] : "";
+    const ad = !g.deneme && g.players && g.players[0] !== "Oyuncu" ? g.players[0] : "";
+    const kod = ad ? kodBul(ad, true) : "";
     const b = kod ? oyuncuBilgi(kod) : {};
     const k = { satir: g.rows, sutun: g.cols, araclar: g.tools, surum: SURUM };
     if (kod) k.kod = kod;
@@ -460,11 +481,12 @@ const Gecmis = (() => {
     // Aynı cihazda birden çok oyuncu varsa biri seçilebilir
     if (kodlar.length > 1) {
       const sr = el("div", "name-row");
-      const et = el("label", "", "Oyuncu kodu:");
+      const et = el("label", "", "Oyuncu:");
       et.htmlFor = "gc-oyuncu";
       const sec = el("select", "gc-sec");
       sec.id = "gc-oyuncu";
-      [["", "Hepsi"]].concat(kodlar.map((k) => [k, k])).forEach(([v, a]) => { const o = el("option", "", a); o.value = v; sec.appendChild(o); });
+      const adlar = Object.fromEntries(Object.entries(kodlarOku()).map(([a, k]) => [k, a]));
+      [["", "Hepsi"]].concat(kodlar.map((k) => [k, adlar[k] ? `${adlar[k]} (${k})` : k])).forEach(([v, a]) => { const o = el("option", "", a); o.value = v; sec.appendChild(o); });
       sec.value = oyuncuF;
       sec.addEventListener("change", () => { oyuncuF = sec.value; ciz(); });
       sr.append(et, sec);
@@ -587,5 +609,5 @@ const Gecmis = (() => {
 
   yarimiAktar(); // sayfa kapanınca yarım kalan oyun
 
-  return { basla, oyuncuBilgi, oyuncuBilgiYaz, oyunlarCsv, adimlarCsv, kaydet, ac, kapat, oku, strateji, hatalar, analizMetni };
+  return { basla, kodBul, kodBagla, oyuncuBilgi, oyuncuBilgiYaz, oyunlarCsv, adimlarCsv, kaydet, ac, kapat, oku, strateji, hatalar, analizMetni };
 })();

@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutup Savaşları
 
-**Güncel oyun sürümü: v5.38** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.39** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.39** | 29 Ara 2026 | **Yeniden ad ile giriş:** Tekli oyunda kod yerine ad yazılır. Skor tablosunda adlar ayırt etmeye yetecek kadar kısaltılır (A•••, Ah•••, Ahm•••), oyuncu kendi satırını tam adıyla "(sen)" olarak görür. İnternete yalnızca ilk üç harf ve kısa bir işaret gider. Kodla yapılan ilerleme, eski kod yazılarak ada taşınır. Araştırma dosyalarında ad yerine kendiliğinden verilen kod yazar. |
 | **v5.38** | 29 Ara 2026 | **Daha dikkatli yapay zekâ:** Elinde kesin bir taş yoksa önce, test edince hemen taş koyabileceği kareyi dener (ör. senin Ne aracıyla "çekti" bulduğun kareyi Se ile). |
 | **v5.37** | 29 Ara 2026 | **Yeni alt başlık:** Oyunun adı artık "Manyetik-His: Kutup Savaşları". Ana ekran, sekme başlığı, yüklenen uygulamanın adı ve ana ekranın sesli okuması güncellendi. |
 | **v5.36** | 29 Ara 2026 | **Araştırma kaydı:** Tekli oyunlarda oyuncu kodu, sınıf kademesi, masa oyununun önce oynanıp oynanmadığı, dizilim, her test ve taş adımı, öncelikli araç, gereksiz test ve yarım kalan oyun da kaydedilir. Geçmiş ve Analiz ekranından oyuncu seçilir, veriler Excel'de açılan iki dosya olarak indirilir. Kayıt sınırı 200'den 2000 oyuna çıktı. Bu veriler yalnızca cihazda durur. |
