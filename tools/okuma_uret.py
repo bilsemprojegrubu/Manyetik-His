@@ -122,7 +122,17 @@ if __name__ == "__main__":
     for ad, metin in list(M.items())[no::adet]:
         yol = os.path.join(kok, ad + ".mp3")
         if os.path.exists(yol): continue
-        if len(metin) > 45:  # uzun metin: 2-4 cümlelik öbekler hâlinde, dengeli okuma
+        if U.HARF.search(metin):  # harf adı geçen cümleler "nee, see" yazılıp işlenmeden okutulur
+            P = []
+            for c in re.findall(r"[^.!?]+[.!?]+", metin):
+                c = c.strip()
+                if c not in onbellek:
+                    if U.HARF.search(c): onbellek[c] = U.dogal(c)
+                    else: onbellek[c] = U.parca(c)
+                x, sr = onbellek[c]
+                P += [x, np.zeros(int(sr * U.ARA), dtype="float32")]
+            x = np.concatenate(P[:-1])
+        elif len(metin) > 45:  # uzun metin: 2-4 cümlelik öbekler hâlinde, dengeli okuma
             G = [""]
             for c in re.findall(r"[^.!?]+[.!?]+", metin):
                 if G[-1] and len(G[-1]) + len(c) > 190: G.append("")
