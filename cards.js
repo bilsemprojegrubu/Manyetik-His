@@ -8,49 +8,6 @@
 // Hiçbiri yoksa kart "yakında" olarak görünür.
 const CARDS = [
   {
-    id: 0, title: "Kart 0 — Nasıl Oynanır? / Kurallar", text: "", image: "", color: "#b5545e",
-    front: {
-      label: "Kart 0 · Ön yüz · Oyun mantığı",
-      title: "Nasıl Oynanır?",
-      sections: [
-        { h: "Amaç",
-          p: "Tahtanın karelerinde dört çeşit gizli madde vardır: **N, S, Fe** ve **Nötr** (bakır ya da alüminyum). Her oyunda maddeler yeniden karıştırılır ve oyun bitene kadar gizli kalır. " +
-             "Test araçlarını karelere bırakıp tepkiyi izle, mantıkla çıkar, kareyi işaret taşıyla işaretle." },
-        { h: "Araç gizli maddeye ne yapar?",
-          list: ["**N aracı:** N → iter · S → çeker · Fe → çeker · Nötr → tepki yok",
-                 "**S aracı:** N → çeker · S → iter · Fe → çeker · Nötr → tepki yok",
-                 "**Demir aracı:** N → çeker · S → çeker · Fe → tepki yok · Nötr → tepki yok"] },
-        { h: "Üç adım",
-          p: "**1 Test et:** aracı kareye bırak, tepkiye bak. **2 Çıkarım yap:** tabloyla olasılıkları ele, gerekirse ikinci aracı dene. " +
-             "**3 İşaretle:** emin olduğun kareye N, S, Fe ya da Cu/Al taşını koy." },
-        { h: "Kesin çıkarımlar",
-          list: ["N aracı **itiyorsa** kare N'dir; S aracı itiyorsa kare S'dir.",
-                 "N veya S aracıyla **tepki yoksa** kare Nötr'dür.",
-                 "Demir aracı **çekiyorsa** kare mıknatıstır (N veya S).",
-                 "N veya S aracı **çekiyorsa** kare zıt kutup mıknatıs ya da Fe'dir; ikinci araçla ayır."] },
-      ],
-    },
-    back: {
-      label: "Kart 0 · Arka yüz · Kurallar",
-      title: "Oyun Grupları ve Puanlama",
-      sections: [
-        { h: "Tekli · tek oyuncu",
-          p: "10 seviye var, her seviyede N–S, N–Fe ve S–Fe araçlarıyla 3 oyun oynanır. İlk kez oynuyorsan 🧪 Deneme oyunu ile başla.",
-          list: ["Doğru taş **+20**, yanlış taş **−5**.",
-                 "Her test **−10**; taş koymak puan düşürmez.",
-                 "Hepsi doğruysa **+10**. Puan eşitse süresi kısa olan önde olur."] },
-        { h: "Çoklu · sırayla",
-          list: ["Sırası gelen bir kareyi test eder (zorunlu).",
-                 "Emin olan kendi taşını koyar, olmayan pas geçer. **İlk taş kareyi kilitler.**",
-                 "Doğru taş **+10**, yanlış taş **−10**.",
-                 "Herkes üst üste iki tur pas geçerse test biter, sırayla herkes taş koyar.",
-                 "**Blöf modunda** tepkiyi yalnızca testi yapan görür; rakibi itiraz edebilir."] },
-        { h: "Oyun sonu",
-          p: "Kareler dolunca maddeler görünür, puanlar hesaplanır. Cu/Al taşı, kare bakır da olsa alüminyum da olsa doğrudur." },
-      ],
-    },
-  },
-  {
     id: 1, title: "Kart 1 — Mıknatıslar", text: "", image: "", color: "#8b2a1a",
     front: {
       label: "Kart 1 · Ön yüz · Oyun içi etkisi",

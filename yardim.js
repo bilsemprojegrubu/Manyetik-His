@@ -5,6 +5,7 @@
 // Videolar videolar/ klasöründedir (tools/video_uret.js ile üretilir).
 // ----------------------------------------------------------------------------
 const Yardim = (() => {
+  const ORTAK = "Maddeler her oyunda yeniden karışır. Cu/Al taşı, kare bakır da olsa alüminyum da olsa doğrudur.";
   // adim: yapılacaklar (sırayla) · puan: [puan, ne için] · not: kısa ek bilgi
   const MODLAR = [
     { id: "tek", ad: "Tekli", ikon: "🎯", tablo: true,
@@ -17,7 +18,7 @@ const Yardim = (() => {
         "Bütün kareler dolunca oyun biter.",
       ],
       puan: [["+20", "doğru taş"], ["−5", "yanlış taş"], ["−10", "her test"], ["+10", "hepsi doğruysa"]],
-      not: ["İlk kez oynuyorsan 🧪 Deneme oyunu ile başla.", "10 seviye var, her seviyede 3 oyun. Kaldığın yerden devam edersin."] },
+      not: ["İlk kez oynuyorsan 🧪 Deneme oyunu ile başla.", "10 seviye var, her seviyede 3 oyun. Seviye arttıkça tahta büyür. Kaldığın yerden devam edersin.", "Puanlar eşitse süresi kısa olan önde olur.", ORTAK] },
     { id: "yz", ad: "Yapay zekâ", ikon: "🤖", tablo: true,
       amac: "Yapay zekâyla sırayla oynarsın. Puanı yüksek olan kazanır.",
       adim: [
@@ -27,7 +28,7 @@ const Yardim = (() => {
         "Rakibinin testlerini de izle, sana ipucu verir.",
       ],
       puan: [["+10", "doğru taş"], ["−10", "yanlış taş"]],
-      not: ["İlk konan taş kareyi kilitler.", "Herkes üst üste iki tur pas geçerse test biter, sırayla herkes taş koyar."] },
+      not: ["İlk konan taş kareyi kilitler.", "Herkes üst üste iki tur pas geçerse test biter, sırayla herkes taş koyar.", "Puanlar eşitse oyun berabere biter.", ORTAK] },
     { id: "yzblof", ad: "Blöf modu", ikon: "🤥",
       amac: "Tepkiyi yalnızca testi yapan görür. Rakibine doğruyu da söyleyebilir, blöf de yapabilir.",
       adim: [
@@ -48,10 +49,17 @@ const Yardim = (() => {
       ],
       puan: [["+10", "doğru taş"], ["−10", "yanlış taş"]],
       not: ["Uzaktaysanız 🌐 Arkadaşlarla Oyna'yı seç: hesap aç, onay bekle, oda kur, kodu arkadaşına gönder.",
-            "Aynı cihazda blöf oynarken, test eden tepkiyi görürken ekrana bakmayın."] },
+            "Aynı cihazda blöf oynarken, test eden tepkiyi görürken ekrana bakmayın.", "Puanlar eşitse oyun berabere biter.", ORTAK] },
   ];
   // Araç × madde tepki tablosu
   const TEPKI = [["N aracı", "⬆ iter", "⬇ çeker", "⬇ çeker", "– yok"], ["S aracı", "⬇ çeker", "⬆ iter", "⬇ çeker", "– yok"], ["Demir aracı", "⬇ çeker", "⬇ çeker", "– yok", "– yok"]];
+
+  const CIKARIM = [
+    "N aracı itiyorsa kare N'dir; S aracı itiyorsa kare S'dir.",
+    "N veya S aracıyla tepki yoksa kare nötrdür.",
+    "Demir aracı çekiyorsa kare mıknatıstır (N veya S).",
+    "N veya S aracı çekiyorsa kare zıt kutup ya da demirdir; ikinci araçla ayır.",
+  ];
 
   const ekran = document.getElementById("help-screen");
   const govde = document.getElementById("help-body");
@@ -116,7 +124,11 @@ const Yardim = (() => {
     if (m.tablo) {
       kart.appendChild(el("h3", "", "Hangi araç ne yapar?"));
       kart.appendChild(tepkiTablosu());
-      kart.appendChild(el("p", "help-ipucu", "İterse kesindir: kare, aracın kutbudur. Çekerse ikinci aracı dene."));
+      kart.appendChild(el("h3", "", "Kesin çıkarımlar"));
+      const kesin = el("ul", "help-list");
+      CIKARIM.forEach((t) => kesin.appendChild(el("li", "", t)));
+      kart.appendChild(kesin);
+      kart.appendChild(el("p", "help-ipucu", "Üç adım: 1 Test et. 2 Çıkarım yap. 3 İşaretle."));
     }
     kart.appendChild(el("h3", "", "Puan"));
     const pu = el("div", "help-puan");
@@ -145,6 +157,5 @@ const Yardim = (() => {
   }
   document.getElementById("btn-help").addEventListener("click", ac);
   document.getElementById("btn-help-back").addEventListener("click", kapat);
-  document.getElementById("btn-help-text").addEventListener("click", () => showRulesText());
   return { ac, kapat };
 })();

@@ -11,7 +11,7 @@
 // ----------------------------------------------------------------------------
 const Konus = (() => {
   const KEY = "mh_konus";
-  const SURUM = "5.39";
+  const SURUM = "5.40";
   const cihaz = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const destek = typeof Audio !== "undefined" && typeof fetch !== "undefined";
   let mod = "kapali"; // kapali | otomatik | dugme
@@ -255,7 +255,6 @@ const Konus = (() => {
     const b = (mTitle.textContent || "").trim();
     if (b === "Oyun bitti") return bitisKayit();
     if (b === "Zorunlu Tespit Turu") return ["zorunlu"];
-    if (b === "Kuralların yazılı özeti") return ["kurallar"];
     const k = b.match(/^Kart (\d) —/);
     if (k) return [`k${k[1]}_${/ARKA YÜZ/i.test(mBody.textContent.replace(/^Ön yüzArka yüz/, "")) ? "arka" : "on"}`];
     return null;
