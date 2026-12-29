@@ -201,20 +201,29 @@
     const tasiyor = () => kok.scrollHeight > window.innerHeight;
     if (tasiyor()) masa.classList.add("dar");
     if (tasiyor()) masa.classList.add("yok");
+    ortala(1);
+    if (window.mhSigdir) window.mhSigdir(); // bilgisayarda büyütme (sigdir.js)
+  }
+  // z: sayfanın büyütme oranı; ekrandaki piksel farkı sayfanın kendi ölçüsüne çevrilir
+  function ortala(z) {
+    if (!acik() || panel.style.display === "none") return;
+    const tasiyor = () => kok.scrollHeight > window.innerHeight;
     // Düğmelerden ayrı dursun: altta kalan boş yerin yarısı kadar (en çok 50 px) aşağı iner
     const bos = window.innerHeight - ekran.querySelector(".version").getBoundingClientRect().bottom;
-    const inis = Math.min(50, Math.floor(bos / 2));
+    const inis = Math.min(50, Math.floor(bos / 2 / z));
     if (inis > 0) {
       masa.style.marginTop = parseFloat(getComputedStyle(masa).marginTop) + inis + "px";
       if (tasiyor()) masa.style.marginTop = "";
     }
     const ust = logo.getBoundingClientRect().top, alt = window.innerHeight - ekran.querySelector(".version").getBoundingClientRect().bottom;
-    const kay = Math.floor((alt - ust) / 2);
+    const kay = Math.floor((alt - ust) / 2 / z);
     if (kay > 0) {
       logo.style.marginTop = parseFloat(getComputedStyle(logo).marginTop) + kay + "px";
       if (tasiyor()) logo.style.marginTop = "";
     }
   }
+  window.mhMenuSifirla = () => { logo.style.marginTop = ""; masa.style.marginTop = ""; };
+  window.mhMenuOrtala = ortala;
   let genis = window.innerWidth, yuksek = window.innerHeight;
   window.addEventListener("resize", () => {
     if (window.innerWidth === genis && window.innerHeight === yuksek) return;
