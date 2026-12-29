@@ -50,7 +50,7 @@ const SUPABASE_KEY = "sb_publishable_zVnmiFTsKag_FphlK5anxg_e7ugmZwi";
 
 const TOOL_NAMES = { Fe: "Demir aracı", N: "N aracı", S: "S aracı" };
 const TOOLS = ["Fe", "N", "S"];
-// Hangi araçların kullanılacağı seviyeye göre belirlenir (Kart 0). Çevrimiçi oyunda her zaman Demir + N.
+// Hangi araçların kullanılacağı seviyeye göre belirlenir. Çevrimiçi oyunda her zaman Demir + N.
 const toolsOf = (g) => (g && g.tools) || ["Fe", "N"];
 
 const PULL = "cekme", PUSH = "itme", NONE = "yok";
@@ -722,28 +722,6 @@ document.getElementById("btn-ai").addEventListener("click", () => {
   const me = localStorage.getItem("oyuncuAdi") || "Sen";
   startGame(2, [me, "Yapay Zekâ"], { sev: coklu_sev(), ai: true, bluff: document.getElementById("chk-bluff").checked });
 });
-function showRulesText() {
-  showModal("Kuralların yazılı özeti",
-    "AMAÇ\nTahtanın altında dört madde saklı: N, S, demir (Fe) ve nötr (bakır ya da alüminyum). Her birinden eşit sayıda var. Hangisi nerede, bul.\n\n" +
-    "TEST ARAÇLARI\n" +
-    "• N aracı: N'yi iter, S'yi ve demiri çeker.\n" +
-    "• S aracı: S'yi iter, N'yi ve demiri çeker.\n" +
-    "• Demir aracı: N'yi ve S'yi çeker, demire tepki vermez.\n" +
-    "• Nötr hiçbir araca tepki vermez.\n\n" +
-    "İPUCU\nİtme kesin bilgidir. Çekme tek başına yetmez, ikinci aracı dene.\n\n" +
-    "TEKLİ\n" +
-    "• 10 seviye, her seviyede 3 oyun var. Seviye arttıkça tahta büyür.\n" +
-    "• Doğru taş +20, yanlış taş −5, her test −10. Hepsi doğruysa +10.\n" +
-    "• Puanlar eşitse süresi kısa olan önde olur.\n\n" +
-    "ÇOKLU\n" +
-    "• Sıran gelince bir kareyi test et. Emin olduğun kareye taş koy ya da pas geç.\n" +
-    "• İlk konan taş kareyi kilitler. Doğru taş +10, yanlış taş −10.\n" +
-    "• Herkes üst üste iki tur pas geçerse test biter, sırayla herkes taş koyar.\n" +
-    "• Puanı en yüksek olan kazanır. Eşitse oyun berabere biter.\n\n" +
-    "BLÖF MODU\n" +
-    "• Tepkiyi yalnızca testi yapan görür. Doğruyu söyler ya da blöf yapar.\n" +
-    "• Sıradaki oyuncu itiraz edebilir. Blöfü yakalarsa +10 alır, blöf yapan −10. Haksız itiraz −10.");
-}
 document.getElementById("btn-menu").addEventListener("click", () => {
   if (game && game.remote) { remoteLeaveGame(); return; }
   mhConfirm("Oyundan çıkıp menüye dönülsün mü?", () => {
