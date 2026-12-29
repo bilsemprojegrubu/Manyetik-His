@@ -845,6 +845,7 @@ function startGame(level, names, opts = {}) {
   buildGameUI();
   stopTimer();
   if (level === 1) tick();
+  if (level === 1 && !game.deneme && typeof Gecmis !== "undefined") Gecmis.basla(game);
   const araclar = game.tools.map((t) => TOOL_NAMES[t]).join(" + ");
   lblMsg.textContent = "";
   // Çoklu oyunda mesaj kutusu ve işlem alanı için yer baştan ayrılır: test sonrası paneller büyüyünce tahta küçülmesin
@@ -1090,6 +1091,7 @@ function useItem(item, i) {
 function pickUpStone(i) {
   const { sym } = game.flags.get(i);
   game.flags.delete(i);
+  gunlukYaz(game, "A", i, sym);
   sel = { kind: "stone", value: sym };
   Ses.play("tik");
   say(`${cellName(i, game.size)} karesindeki ${matLabel(sym)} taşı alındı. Başka bir kareye bırakabilirsin.`);
@@ -1119,6 +1121,7 @@ async function useTool(i, tool) {
 function finishTest(g, i, tool, real) {
   g.testedThisTurn = true;
   g.testCount++;
+  gunlukYaz(g, "T", i, tool, real);
   const p = g.current;
   if (!g.bluff) {
     g.record(i, p, tool, real, real);
@@ -1175,7 +1178,17 @@ function placeStone(i, sym) {
   autoEndTurn();
 }
 
+// Oyun günlüğü (araştırma kaydı): yerel oyuncunun her adımı, oyunun başından geçen saniyeyle tutulur.
+// T: test (araç, tepki) · K: taş koyma · A: taş alma. Bitince gecmis.js bu cihaza kaydeder.
+function gunlukYaz(g, tur, i, ne, tepki) {
+  if (g.remote || g.current !== 0) return;
+  const adim = [Math.round((Date.now() - startTime) / 100) / 10, tur, cellName(i, g.size), ne];
+  if (tepki !== undefined) adim.push(tepki);
+  (g.gunluk = g.gunluk || []).push(adim);
+}
+
 function commitStone(g, i, sym) {
+  gunlukYaz(g, "K", i, sym);
   g.flags.set(i, { player: g.current, sym });
   g.flaggedThisTurn = true;
   g.justPlaced = i;
