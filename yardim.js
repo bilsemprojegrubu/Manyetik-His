@@ -112,8 +112,8 @@ const Yardim = (() => {
     v.title = m.ad + " nasıl oynanır videosu";
     v.preload = "metadata";
     v.setAttribute("playsinline", "");
-    v.poster = `videolar/${m.id}.jpg?v=5.50`;
-    v.src = `videolar/${m.id}.mp4?v=5.50`;
+    v.poster = `videolar/${m.id}.jpg?v=5.51`;
+    v.src = `videolar/${m.id}.mp4?v=5.51`;
     kart.appendChild(v);
     kart.appendChild(el("p", "set-note", "Video sesli ve altyazılıdır."));
     kart.appendChild(el("p", "help-amac", m.amac));

@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutup Savaşları
 
-**Güncel oyun sürümü: v5.50** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.51** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.51** | 29 Ara 2026 | **Video anlatımı düzeltildi:** "Ne" ve "Se" harfleri uzun okunuyor (tekli ve yapay zekâ videoları); tekli videoda puanlama cümleleri eşit hızda. |
 | **v5.50** | 29 Ara 2026 | **Nasıl oynanır yenilendi:** dört video yeni tasarımla baştan kaydedildi; anlatım metni sunucu diliyle yeniden yazılıp seslendirildi; yeni açılış kartları ve altyazı şeridi. Sayfada numaralı adımlar ve yeni kart görünümü. |
 | **v5.49** | 29 Ara 2026 | **Yeni görsel tasarım:** yumuşak ahşap zemin, yuvarlak yazı tipi, çizgi simgeler; bilgisayarda ana sayfa iki sütun; kare kutup tabanlı üç boyutlu test araçları; derinlikli tahta, tepki halkaları ve krem panel kartları. Tekli oyunda taş rengi maddeyi gösterir. |
 | **v5.48** | 29 Ara 2026 | **Tekli ve Çoklu iki sütun:** bilgisayarda Tekli'de bilgiler solda, oyuna başlama sağda; Çoklu'da oyun türleri yan yana. Yazılar ve düğmeler büyüdü. |
