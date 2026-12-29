@@ -3,7 +3,7 @@
 
 Ses modeli: Supertonic 3 (yapay ses, MIT kodlu paket). İndirme:
   https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
-Kelimelerin yerini (hız dengelemek için) HIZA modeli bulur; "ne" ve "se" uzatılmaz, doğal okunur:
+Kelimelerin yerini (hız dengelemek için) HIZA modeli bulur; "ne" ve "se" geçen video cümleleri "nee", "see" yazılıp işlenmeden okutulur (dogal):
   .../releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2
 Akış: metin 2-4 cümlelik öbekler hâlinde birkaç kez okutulur, en dengeli okuma seçilir; sonra her kelimenin hızı
 beklenen süresine getirilir, duraklamalar eşitlenir (oku). Çok kısa cümleler (oyundaki sayılar, kareler) için: parca.
@@ -256,6 +256,25 @@ def birlestir(P, sr):
 def noktalama_sayisi(t): return len(re.findall(r"\w[" + re.escape("".join(DURAK)) + "]", t))
 
 
+HARF = re.compile(r"\b([NnSs])e\b")  # "ne" ve "se" harf adları
+
+
+def dogal(metin, sr_hedef=6.3):
+    """Harf adı geçen cümle: "nee", "see" diye yazılıp modele okutulur, ses işlenmez (kulakla seçilen yöntem).
+    Konuşma hızı yalnızca modelin kendi hız ayarıyla öteki cümlelere yaklaştırılır."""
+    t = HARF.sub(r"\1ee", metin); hece = sum(h in UNLU for h in kucuk(t)); hiz, A = 0.9, []
+    for k in range(6):
+        x, sr = uret(t, hiz); b, _ = coz(x, sr)
+        benzer = difflib.SequenceMatcher(None, re.sub(r"[^\w ]", "", kucuk(metin)), b, autojunk=False).ratio()
+        sessiz = sum(q - p for p, q in sessizlikler(x, sr) if q - p > 0.12)
+        v = hece / max(0.3, len(x) / sr - sessiz)
+        A.append((3 * (1 - benzer) + abs(np.log(v / sr_hedef)), k, x, sr, v, benzer))
+        hiz = float(np.clip(hiz * (sr_hedef / v) ** 0.7, 0.75, 1.15))
+    _, _, x, sr, v, benzer = min(A, key=lambda a: a[:2])
+    print(f"  doğal: {metin[:50]}  benzer {benzer:.2f}, {v:.1f} hece/sn", flush=True)
+    return x * (0.09 / np.sqrt((x[np.abs(x) > 0.01] ** 2).mean())), sr
+
+
 def videolar():
     cikti = sys.argv[1]
     os.makedirs(cikti, exist_ok=True)
@@ -272,6 +291,7 @@ def videolar():
             P, sr = oku(" ".join(s[-1] for s in g))
             for s in g:
                 n = noktalama_sayisi(s[-1]); x = birlestir(P[:n], sr); P = P[n:]
+                if HARF.search(s[-1]): x, sr = dogal(s[-1])
                 sf.write(f"{cikti}/{video}_{s[0]}.wav", np.clip(x, -0.99, 0.99), sr)
                 sureler[f"{video}_{s[0]}"] = round(len(x) / sr, 2)
             assert not P

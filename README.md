@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS: Kutup Savaşları
 
-**Güncel oyun sürümü: v5.52** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.53** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.53** | 29 Ara 2026 | **Video anlatımı:** "Ne" ve "Se" dinlenerek seçilen yöntemle okunuyor (tekli ve yapay zekâ videoları). |
 | **v5.52** | 29 Ara 2026 | **Video anlatımı:** "Ne" ve "Se" harflerindeki uzatma kaldırıldı; artık vurgusuz, doğal okunuyor. |
 | **v5.51** | 29 Ara 2026 | **Video anlatımı düzeltildi:** "Ne" ve "Se" harfleri uzun okunuyor (tekli ve yapay zekâ videoları); tekli videoda puanlama cümleleri eşit hızda. |
 | **v5.50** | 29 Ara 2026 | **Nasıl oynanır yenilendi:** dört video yeni tasarımla baştan kaydedildi; anlatım metni sunucu diliyle yeniden yazılıp seslendirildi; yeni açılış kartları ve altyazı şeridi. Sayfada numaralı adımlar ve yeni kart görünümü. |
