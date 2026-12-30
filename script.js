@@ -1500,13 +1500,15 @@ function animateTool(cell, tool, result) {
           pawn.appendChild(arrows);
         }
         bubble = document.createElement("div");
-        bubble.className = `bubble bubble-${result}` + (game && cell < game.size ? " below" : "");
+        bubble.className = `bubble bubble-${result} below`;
         const big = document.createElement("strong");
         big.textContent = REACTION_BUBBLE[result];
         const small = document.createElement("span");
         small.textContent = REACTION_SUB[result];
         bubble.append(big, small);
         cellEl.appendChild(bubble);
+        // Ekranın altına taşacaksa, havadaki aracın üstüne alınır
+        if (bubble.getBoundingClientRect().bottom > window.innerHeight) bubble.classList.replace("below", "above");
       }
       setTimeout(() => {
         pawn.classList.add("leaving");
