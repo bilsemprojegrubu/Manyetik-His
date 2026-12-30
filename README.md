@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS Kutup Savaşları
 
-**Güncel oyun sürümü: v5.55** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.56** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His Kutup Savaşları, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.56** | 30 Ara 2026 | Üst üste binen yazılar düzeltildi: tepki kutusu aracın üstünü kapatmıyor; test notları taşlardaki "kutup" yazısına binmiyor. |
 | **v5.55** | 30 Ara 2026 | **Sesli okuma:** "Ne" ve "Se" geçen 27 oyun kaydı videolardaki yöntemle yeniden okutuldu. |
 | **v5.54** | 30 Ara 2026 | **Oyunun adı:** Ad her yerde iki nokta olmadan "Manyetik-His Kutup Savaşları". Sekme başlığı, yüklenen uygulama, masaüstü kısayolu ve ustalık belgesi güncellendi. |
 | **v5.53** | 29 Ara 2026 | **Video anlatımı:** "Ne" ve "Se" dinlenerek seçilen yöntemle okunuyor (tekli ve yapay zekâ videoları). |
