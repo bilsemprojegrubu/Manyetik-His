@@ -33,7 +33,7 @@
     { k: "NSF", ad: "N–S–Fe", t: ["N", "S", "Fe"] },
     { k: "rand", ad: "🎲 Kurayla", t: null },
   ];
-  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false };
+  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false, mac: false };
   function secimKutusu(kap, liste, aktifMi, tikla) {
     kap.textContent = "";
     liste.forEach((o) => {
@@ -50,6 +50,10 @@
     $("opt-title").textContent = yz ? "🤖 Yapay Zekâya Karşı" : "👥 Aynı Cihazda";
     $("opt-players-box").style.display = yz ? "none" : "";
     $("opt-names-box").style.display = yz ? "none" : "";
+    secimKutusu($("opt-cesit"), [{ m: false, ad: "Serbest" }, { m: true, ad: "🏆 Seviyeli Maç" }], (o) => o.m === sec.mac, (o) => { sec.mac = o.m; });
+    $("opt-board").closest(".opt-box").style.display = sec.mac ? "none" : "";
+    $("opt-tools").closest(".opt-box").style.display = sec.mac ? "none" : "";
+    $("mac-not").style.display = sec.mac ? "" : "none";
     secimKutusu($("opt-board"), TAHTALAR.map((n) => ({ n, ad: `${n}×4` })), (o) => o.n === sec.rows, (o) => { sec.rows = o.n; });
     secimKutusu($("opt-players"), [2, 3, 4, 5, 6].map((n) => ({ n, ad: String(n) })), (o) => o.n === sec.players, (o) => {
       sec.players = o.n;
@@ -84,12 +88,18 @@
     let araclar = (ARACLAR.find((o) => o.k === sec.tools) || ARACLAR[0]).t;
     if (!araclar) { const havuz = ARACLAR.filter((o) => o.t); araclar = havuz[Math.floor(Math.random() * havuz.length)].t; }
     const opts = { rows: sec.rows, tools: araclar.slice(), bluff: sec.bluff };
+    let adlar;
     if (sec.mod === "ai") {
       let me = "Sen";
       try { me = localStorage.getItem("oyuncuAdi") || "Sen"; } catch (e) {}
-      startGame(2, [me, "Yapay Zekâ"], Object.assign(opts, { ai: true }));
+      adlar = [me, "Yapay Zekâ"];
+      opts.ai = true;
     } else {
-      const adlar = Array.from($("name-inputs").querySelectorAll("input")).map((inp, i) => inp.value.trim() || `Oyuncu ${i + 1}`);
+      adlar = Array.from($("name-inputs").querySelectorAll("input")).map((inp, i) => inp.value.trim() || `Oyuncu ${i + 1}`);
+    }
+    if (sec.mac) {
+      macTuru({ adlar, ai: !!opts.ai, bluff: sec.bluff, ilk: Math.floor(Math.random() * adlar.length), turlar: [] }, 1);
+    } else {
       startGame(2, adlar, opts);
     }
   });
@@ -542,11 +552,77 @@
     ov.appendChild(box);
     document.body.appendChild(ov);
   }
+  // ---- Seviyeli Maç: Seviye k = (k+1)×4 tahta, araçlar sırayla; istenen turda bitirilir ----
+  const MAC_SON = 9;
+  const MAC_ARAC = [["N", "S"], ["N", "Fe"], ["S", "Fe"]];
+  function macTuru(mac, sev) {
+    const opts = { sev, rows: sev + 1, tools: MAC_ARAC[(sev - 1) % 3].slice(), bluff: mac.bluff, ai: mac.ai, mac };
+    // başlayan oyuncu her turda sırayla değişir (ilk turdaki kura rastgeledir)
+    if (sev > 1) opts.ilk = (mac.ilk + sev - 1) % mac.adlar.length;
+    else opts.ilk = mac.ilk;
+    startGame(2, mac.adlar, opts);
+  }
+  function macKutusu(baslik, metin, dugmeler) {
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay mac-kutu";
+    ov.style.display = "flex";
+    const box = document.createElement("div");
+    box.className = "modal-box";
+    const h = document.createElement("div"); h.className = "modal-title"; h.textContent = baslik;
+    const m = document.createElement("div"); m.className = "modal-body"; m.style.whiteSpace = "pre-line"; m.textContent = metin;
+    box.append(h, m);
+    dugmeler.forEach(([yazi, sinif, is]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "big-btn " + sinif;
+      b.textContent = yazi;
+      b.addEventListener("click", () => { ov.remove(); is(); });
+      box.appendChild(b);
+    });
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  }
+  function macToplam(mac) {
+    const t = mac.adlar.map((_, p) => mac.turlar.reduce((a, tur) => a + tur[p], 0));
+    const sira = t.map((_, p) => p).sort((a, b) => t[b] - t[a]);
+    return { t, sira };
+  }
+  function macSonucu(mac) {
+    const { t, sira } = macToplam(mac);
+    const birinci = sira.filter((p) => t[p] === t[sira[0]]).map((p) => mac.adlar[p]);
+    macKutusu("🏆 Maç bitti",
+      `${mac.turlar.length} tur oynandı.\n\n` + sira.map((p, k) => `${k + 1}. ${mac.adlar[p]}: ${t[p]} puan`).join("\n") +
+      (birinci.length > 1 ? `\n\nBerabere: ${birinci.join(" ve ")}` : `\n\nKazanan: ${birinci[0]}`),
+      [["🏠 Ana Sayfa", "alt-btn back-btn", () => { game = null; $("game-screen").style.display = "none"; $("menu-screen").style.display = "block"; }]]);
+  }
+  function macTurSonu(g) {
+    const mac = g.mac;
+    mac.turlar.push(g.scores());
+    $("modal-overlay").style.display = "none";
+    const goster = () => {
+      const { t, sira } = macToplam(mac);
+      const tur = mac.turlar[mac.turlar.length - 1];
+      const metin = sira.map((p, k) => `${k + 1}. ${mac.adlar[p]}: ${t[p]} puan (bu tur ${tur[p]})`).join("\n");
+      const d = [];
+      if (g.sev < MAC_SON) d.push([`▶ Sonraki tur: Seviye ${g.sev + 1}`, "go-btn", () => macTuru(mac, g.sev + 1)]);
+      d.push(["🏁 Burada bitir", "alt-btn", () => macSonucu(mac)]);
+      d.push(["👁 Tahtayı gör", "alt-btn", () => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "big-btn go-btn"; b.textContent = "Tur sonucuna dön";
+        b.addEventListener("click", () => { b.remove(); goster(); });
+        $("action-panel").appendChild(b);
+      }]);
+      macKutusu(`Seviye ${g.sev} bitti`, metin, d);
+    };
+    goster();
+  }
+
   const eskiFinish = finish;
   finish = function () {
     const g = game;
     eskiFinish();
     if (g && g.deneme) { denemeDialog(g); return; }
+    if (g && g.mac) { macTurSonu(g); return; }
     if (!g || g.level !== 1 || aktif === null) return;
     const idx = aktif;
     aktif = null;

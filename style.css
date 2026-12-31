@@ -1258,3 +1258,7 @@ body { min-height: calc(100 * var(--vh)); }
 #settings-screen, #history-screen, #help-screen, #cards-screen { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
 /* Sesli okumanın "Oku" düğmesi, alttaki "Ana Sayfa"nın üstüne binmesin */
 body:has(#settings-screen:not([style*="display: none"]), #history-screen:not([style*="display: none"]), #help-screen:not([style*="display: none"]), #cards-screen:not([style*="display: none"])) #konus-dugme { bottom: 76px !important; }
+
+/* Oyun çeşidi düğmeleri alt alta: "Seviyeli Maç" bölünmesin */
+#coklu-options #opt-cesit { display: flex; flex-direction: column; align-items: stretch; }
+#coklu-options #opt-cesit .opt-btn { width: 100%; white-space: nowrap; }
