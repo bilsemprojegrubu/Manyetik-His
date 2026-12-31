@@ -729,7 +729,7 @@ function olShowResults(g) {
   let msg = order.map((p, k) => `${k + 1}. ${g.players[p]}: ${s[p]} puan`).join("\n");
   const birinci = order.filter((p) => s[p] === s[order[0]]).map((p) => g.players[p]);
   msg += birinci.length > 1 ? `\n\nBerabere: ${birinci.join(" ve ")}` : `\n\nKazanan: ${birinci[0]}`;
-  msg += "\n\nKurucu, \"Menüye dön\" ile odaya dönüp yeni oyun açabilir.";
+  msg += "\n\nKurucu, \"Oyundan Çık\" ile odaya dönüp yeni oyun açabilir.";
   if (typeof Gecmis !== "undefined") Gecmis.kaydet(g, 0);
   say("OYUN BİTTİ!\n" + s.map((v, p) => `${g.players[p]}: ${v}`).join("\n"));
   lblInfo.textContent = "Oyun bitti.";
