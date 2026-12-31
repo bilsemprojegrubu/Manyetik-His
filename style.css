@@ -1248,3 +1248,13 @@ body { min-height: calc(100 * var(--vh)); }
   margin: 0 auto !important;
 }
 #game-screen { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important; } /* altta kalan yazılar düğmenin arkasında kalmasın */
+
+/* Ayarlar, Geçmiş, Nasıl oynanır, Bilgi Kartları: "Ana Sayfa" altta sabit, sayfa kaydırılsa da görünür */
+#btn-settings-back, #btn-history-back, #btn-help-back, #btn-cards-back {
+  position: fixed; left: 0; right: 0; z-index: 80;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  width: min(420px, calc(100% - 24px)); margin: 0 auto !important;
+}
+#settings-screen, #history-screen, #help-screen, #cards-screen { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+/* Sesli okumanın "Oku" düğmesi, alttaki "Ana Sayfa"nın üstüne binmesin */
+body:has(#settings-screen:not([style*="display: none"]), #history-screen:not([style*="display: none"]), #help-screen:not([style*="display: none"]), #cards-screen:not([style*="display: none"])) #konus-dugme { bottom: 76px !important; }
