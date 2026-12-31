@@ -1262,3 +1262,7 @@ body:has(#settings-screen:not([style*="display: none"]), #history-screen:not([st
 /* Oyun çeşidi düğmeleri alt alta: "Seviyeli Maç" bölünmesin */
 #coklu-options #opt-cesit { display: flex; flex-direction: column; align-items: stretch; }
 #coklu-options #opt-cesit .opt-btn { width: 100%; white-space: nowrap; }
+
+/* Zorluk düğmeleri yan yana, eşit */
+#coklu-options #opt-zorluk { flex-wrap: nowrap; }
+#coklu-options #opt-zorluk .opt-btn { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 0.85rem; }

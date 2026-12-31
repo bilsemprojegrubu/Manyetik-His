@@ -127,6 +127,7 @@ class Game {
     this.comp = compositionForCells(this.rows * this.cols);
     this.board = newBoard(this.comp);
     this.players = playerNames;
+    this.zorluk = opts.zorluk || "orta"; // yapay zekâ: kolay | orta | zor
     this.mac = opts.mac || null; // Seviyeli Maç bilgisi (yoksa serbest oyun)
     this.ai = opts.ai ? playerNames.length - 1 : -1; // yapay zekâ son oyuncudur
     this.bluff = !!opts.bluff && level === 2;
@@ -153,7 +154,9 @@ class Game {
 
   record(cell, player, tool, real, said) {
     if (!this.tests.has(cell)) this.tests.set(cell, []);
-    const entry = { player, tool, real, result: said, exposed: false, confirmed: false };
+    this.kayitNo = (this.kayitNo || 0) + 1;
+    // Orta zorlukta yapay zekâ her üç testten yaklaşık birini unutur
+    const entry = { player, tool, real, result: said, exposed: false, confirmed: false, no: this.kayitNo, unut: Math.random() < 0.35 };
     this.tests.get(cell).push(entry);
     return entry;
   }
@@ -196,12 +199,22 @@ function cellName(i, size) {
 // perspective >= 0: o oyuncunun kendi testlerinin gerçek sonucu bilinir, diğerlerinin
 // açıklaması geçerli sayılır. perspective = -1: yalnızca herkese açıklanan sonuçlar.
 // exclude: bir test kaydı sayılmaz (itiraz kararı için).
+const AI_KACIRMA = { kolay: 0.5, orta: 0.25, zor: 0 };
+
+// Yapay zekâ bu testi hatırlıyor mu? Zor: hepsini; Orta: çoğunu; Kolay: yalnızca son üçünü.
+function aiHatirlar(game, t) {
+  if (game.zorluk === "zor") return true;
+  if (game.zorluk === "kolay") return game.kayitNo - t.no < 3;
+  return !t.unut || game.kayitNo - t.no < 2;
+}
+
 function possibleSets(game, perspective, exclude = null) {
+  const yz = perspective >= 0 && perspective === game.ai;
   const n = game.cellCount;
   const build = (useOthers) => {
     const sets = [];
     for (let i = 0; i < n; i++) {
-      const entries = game.tests.get(i) || [];
+      const entries = (game.tests.get(i) || []).filter((t) => !yz || aiHatirlar(game, t));
       sets.push(new Set(MATERIALS.filter((m) => entries.every((t) => {
         if (t === exclude) return true;
         const own = perspective >= 0 && t.player === perspective;
@@ -212,6 +225,8 @@ function possibleSets(game, perspective, exclude = null) {
     return sets;
   };
   const propagate = (sets) => {
+    // Kalan taş sayısından eleme yapmak yalnızca "zor" yapay zekâda
+    if (yz && game.zorluk !== "zor") return sets;
     let changed = true, guard = 0;
     while (changed && guard++ < 40) {
       changed = false;
@@ -258,7 +273,7 @@ function aiChooseTest(game, p) {
   const options = [];
   for (let i = 0; i < game.cellCount; i++) {
     if (game.flags.has(i)) continue;
-    const used = new Set((game.tests.get(i) || []).map((t) => t.tool));
+    const used = new Set((game.tests.get(i) || []).filter((t) => aiHatirlar(game, t)).map((t) => t.tool));
     for (const tool of toolsOf(game)) {
       if (used.has(tool)) continue;
       const gain = sets[i].size - expectedRemaining(sets[i], tool);
@@ -271,6 +286,10 @@ function aiChooseTest(game, p) {
       }
       options.push({ cell: i, tool, now, gain: gain + Math.random() * 0.01 });
     }
+  }
+  // Kolay her zaman, Orta çoğunlukla en iyi testi aramak yerine rastgele dener
+  if (options.length && (game.zorluk === "kolay" || (game.zorluk === "orta" && Math.random() < 0.8))) {
+    return options[Math.floor(Math.random() * options.length)];
   }
   options.sort((a, b) => b.now - a.now || b.gain - a.gain);
   if (options.length && options[0].gain > 0.02) return options[0];
@@ -1435,7 +1454,8 @@ async function aiTurn() {
     }
   }
 
-  const f = aiChooseFlag(g, p, g.forced);
+  // Orta ve Kolay, emin olduğu taşı da bazen fark etmez (zorunlu turda değil)
+  const f = !g.forced && Math.random() < AI_KACIRMA[g.zorluk] ? null : aiChooseFlag(g, p, g.forced);
   if (f) {
     commitStone(g, f.cell, f.sym);
     if (g.allFlagged()) { finish(); return; }
