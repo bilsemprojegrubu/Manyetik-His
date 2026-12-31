@@ -54,6 +54,7 @@
     $("opt-board").closest(".opt-box").style.display = sec.mac ? "none" : "";
     $("opt-tools").closest(".opt-box").style.display = sec.mac ? "none" : "";
     $("mac-not").style.display = sec.mac ? "" : "none";
+    $("opt-cesit").closest(".opt-grid2").classList.toggle("mac", sec.mac);
     $("opt-zorluk-box").style.display = yz ? "" : "none";
     secimKutusu($("opt-zorluk"), [{ k: "kolay", ad: "Kolay" }, { k: "orta", ad: "Orta" }, { k: "zor", ad: "Zor" }], (o) => o.k === sec.zorluk, (o) => { sec.zorluk = o.k; });
     secimKutusu($("opt-board"), TAHTALAR.map((n) => ({ n, ad: `${n}×4` })), (o) => o.n === sec.rows, (o) => { sec.rows = o.n; });

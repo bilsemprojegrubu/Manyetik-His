@@ -1266,3 +1266,10 @@ body:has(#settings-screen:not([style*="display: none"]), #history-screen:not([st
 /* Zorluk düğmeleri yan yana, eşit */
 #coklu-options #opt-zorluk { flex-wrap: nowrap; }
 #coklu-options #opt-zorluk .opt-btn { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 0.85rem; }
+
+/* Seviyeli Maç: "Oyun çeşidi" solda iki satır kaplar, Blöf modu sağ sütuna gelir */
+#coklu-options .opt-grid2.mac { grid-template-rows: auto 1fr; align-items: start; }
+#coklu-options .opt-grid2.mac > .opt-box:first-child { grid-row: span 2; }
+/* Kutu içindeki açıklamalar her temada (gece mavisi dahil) açık zeminde okunsun */
+#coklu-options .opt-box .menu-note { color: var(--ink); }
+#coklu-options .opt-box .link-btn { color: var(--ink); }
