@@ -1240,3 +1240,11 @@ body { min-height: calc(100 * var(--vh)); }
   .board-grid .cell-lock { font-size: min(0.55rem, calc(var(--cs) * 0.17)); top: 0; right: 0; }
   .board-grid .stone .stone-letter.long { font-size: min(0.95rem, calc(var(--cs) * 0.22)); }
 }
+
+/* "Menüye dön" ekranın altında sabit (kartlardaki "Kapat" gibi): sayfayı kaydırmadan hep görünür */
+#game-screen #btn-menu {
+  position: fixed; left: 0; right: 0; width: max-content; z-index: 80;
+  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto !important;
+}
+#game-screen { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important; } /* altta kalan yazılar düğmenin arkasında kalmasın */
