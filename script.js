@@ -724,13 +724,13 @@ document.getElementById("btn-ai").addEventListener("click", () => {
 });
 document.getElementById("btn-menu").addEventListener("click", () => {
   if (game && game.remote) { remoteLeaveGame(); return; }
-  mhConfirm("Oyundan çıkıp menüye dönülsün mü?", () => {
+  mhConfirm("Oyundan çıkılsın mı?", () => {
     stopTimer();
     game = null; // sürmekte olan yapay zekâ turu durur
     busy = false;
     gameScreen.style.display = "none";
     menuScreen.style.display = "block";
-  }, "Evet, menüye dön");
+  }, "Evet, oyundan çık");
 });
 
 // ---------------- Kartlar ----------------
@@ -1749,7 +1749,7 @@ function finish() {
           msg + (ok ? `\n\n✅ Skorun "${name}" adıyla kaydedildi.` : "\n\nℹ️ Skor sunucuya gönderilemedi; bu cihaza kaydedildi ve skor tablosunda görünür.")));
     }
   }
-  lblInfo.textContent = "Oyun bitti. Menüye dönüp tekrar oynayabilirsin.";
+  lblInfo.textContent = "Oyun bitti. Oyundan çıkıp tekrar oynayabilirsin.";
 }
 
 // ---------------- Tam ekran kısayolları ----------------
