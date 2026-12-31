@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS Kutup Savaşları
 
-**Güncel oyun sürümü: v5.59** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.60** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His Kutup Savaşları, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.60** | 31 Ara 2026 | Ayarlar, Geçmiş, Nasıl oynanır ve Bilgi Kartları sayfalarında **Ana Sayfa** düğmesi altta sabit. |
 | **v5.59** | 31 Ara 2026 | Başlangıç sayfasına dönen tüm düğmelerin adı **Ana Sayfa** oldu. |
 | **v5.58** | 31 Ara 2026 | Oyundaki "Menüye dön" düğmesinin adı **Oyundan Çık** oldu. |
 | **v5.57** | 31 Ara 2026 | Oyunda **Menüye dön** düğmesi ekranın altında sabit; sayfayı kaydırmadan görünür. |
