@@ -127,6 +127,7 @@ class Game {
     this.comp = compositionForCells(this.rows * this.cols);
     this.board = newBoard(this.comp);
     this.players = playerNames;
+    this.mac = opts.mac || null; // Seviyeli Maç bilgisi (yoksa serbest oyun)
     this.ai = opts.ai ? playerNames.length - 1 : -1; // yapay zekâ son oyuncudur
     this.bluff = !!opts.bluff && level === 2;
     this.expert = false;
@@ -877,9 +878,10 @@ function startGame(level, names, opts = {}) {
   if (level === 1) { refresh(); updateActions(); }
   else {
     // Kura: ilk başlayacak oyuncu rastgele belirlenir
-    game.current = Math.floor(Math.random() * game.players.length);
+    const kura = opts.ilk === undefined;
+    game.current = kura ? Math.floor(Math.random() * game.players.length) : opts.ilk;
     beginTurn();
-    say(`🎲 Kura çekildi: ilk ${game.players[game.current]} başlıyor.`);
+    say(kura ? `🎲 Kura çekildi: ilk ${game.players[game.current]} başlıyor.` : `Bu turda ilk ${game.players[game.current]} başlıyor.`);
   }
 }
 
@@ -1573,7 +1575,7 @@ function refreshTimer() {
 function refresh() {
   if (!game) return;
   const g = game;
-  lblTitle.textContent = (g.level === 1 ? "TEKLİ" : "ÇOKLU") + (g.level === 1 || g.remote ? ` · SEVİYE ${g.sev}` : ` · ${g.rows}×${g.cols}`) + (g.deneme ? " · DENEME" : "") +
+  lblTitle.textContent = (g.level === 1 ? "TEKLİ" : "ÇOKLU") + (g.level === 1 || g.remote || g.mac ? ` · SEVİYE ${g.sev}` : ` · ${g.rows}×${g.cols}`) + (g.deneme ? " · DENEME" : "") +
     (g.level === 1 || !g.remote ? ` · ${g.tools.join("–")}` : "") +
     (g.bluff ? " · BLÖF" : "") + (g.ai >= 0 ? " · YZ" : "") +
     (g.remote ? ` · ODA ${g.kod}` : "");
