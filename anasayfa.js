@@ -33,7 +33,7 @@
     { k: "NSF", ad: "N–S–Fe", t: ["N", "S", "Fe"] },
     { k: "rand", ad: "🎲 Kurayla", t: null },
   ];
-  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false, mac: false, zorluk: "orta" };
+  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false, mac: false, zorluk: "orta", adim: "cesit" }; // adim: önce oyun çeşidi, sonra ayarlar
   function secimKutusu(kap, liste, aktifMi, tikla) {
     kap.textContent = "";
     liste.forEach((o) => {
@@ -50,11 +50,10 @@
     $("opt-title").textContent = yz ? "🤖 Yapay Zekâya Karşı" : "👥 Aynı Cihazda";
     $("opt-players-box").style.display = yz ? "none" : "";
     $("opt-names-box").style.display = yz ? "none" : "";
-    secimKutusu($("opt-cesit"), [{ m: false, ad: "Serbest" }, { m: true, ad: "🏆 Seviyeli Maç" }], (o) => o.m === sec.mac, (o) => { sec.mac = o.m; });
+    secimKutusu($("opt-cesit"), [{ m: false, ad: "Serbest" }, { m: true, ad: "🏆 Seviyeli Maç" }], (o) => sec.adim !== "cesit" && o.m === sec.mac, (o) => { sec.mac = o.m; sec.adim = "ayar"; window.scrollTo(0, 0); });
     $("opt-board").closest(".opt-box").style.display = sec.mac ? "none" : "";
     $("opt-tools").closest(".opt-box").style.display = sec.mac ? "none" : "";
     $("mac-not").style.display = sec.mac ? "" : "none";
-    $("opt-cesit").closest(".opt-grid2").classList.toggle("mac", sec.mac);
     $("opt-zorluk-box").style.display = yz ? "" : "none";
     secimKutusu($("opt-zorluk"), [{ k: "kolay", ad: "Kolay" }, { k: "orta", ad: "Orta" }, { k: "zor", ad: "Zor" }], (o) => o.k === sec.zorluk, (o) => { sec.zorluk = o.k; });
     secimKutusu($("opt-board"), TAHTALAR.map((n) => ({ n, ad: `${n}×4` })), (o) => o.n === sec.rows, (o) => { sec.rows = o.n; });
@@ -67,9 +66,22 @@
     $("bluff-warn").style.display = !yz && sec.bluff ? "" : "none";
     secimKutusu($("opt-bluff"), [{ b: false, ad: "Kapalı" }, { b: true, ad: "Açık" }], (o) => o.b === sec.bluff, (o) => { sec.bluff = o.b; $("chk-bluff").checked = o.b; });
     $("bluff-warn").style.display = !yz && sec.bluff ? "" : "none";
+    // 1. adım: yalnızca oyun çeşidi. 2. adım: seçilen çeşidin ayarları.
+    const ilk = sec.adim === "cesit";
+    secenek.querySelectorAll(".opt-box").forEach((k) => {
+      if (k.contains($("opt-cesit"))) k.style.display = ilk ? "" : "none";
+      else if (ilk) k.style.display = "none";
+      else if (k.id !== "opt-zorluk-box" && !k.contains($("opt-board")) && !k.contains($("opt-tools"))) k.style.display = k.id === "opt-players-box" && yz ? "none" : "";
+    });
+    $("opt-cesit").closest(".opt-grid2").classList.toggle("tek", ilk);
+    $("mac-not").style.display = ilk ? "" : "none";
+    $("btn-coklu-go").style.display = ilk ? "none" : "";
+    $("btn-coklu-modes").textContent = ilk ? "← Oyun türünü değiştir" : "← Oyun çeşidini değiştir";
+    if (!ilk) $("opt-title").textContent += sec.mac ? " · 🏆 Seviyeli Maç" : " · Serbest";
   }
   function modSec(mod) {
     sec.mod = mod;
+    sec.adim = "cesit";
     if (mod === "ai") sec.players = 2;
     modlar.style.display = "none";
     secenek.style.display = "block";
@@ -79,7 +91,9 @@
   function modlaraDon() { secenek.style.display = "none"; modlar.style.display = ""; }
   $("btn-mode-ai").addEventListener("click", () => modSec("ai"));
   $("btn-mode-local").addEventListener("click", () => modSec("local"));
-  $("btn-coklu-modes").addEventListener("click", modlaraDon);
+  $("btn-coklu-modes").addEventListener("click", () => {
+    if (sec.adim === "ayar") { sec.adim = "cesit"; cizSecenek(); } else modlaraDon();
+  });
   $("btn-names-toggle").addEventListener("click", () => {
     const k = $("name-inputs"), acik = k.style.display === "none";
     k.style.display = acik ? "flex" : "none";
