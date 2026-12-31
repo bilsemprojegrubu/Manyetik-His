@@ -33,7 +33,7 @@
     { k: "NSF", ad: "N–S–Fe", t: ["N", "S", "Fe"] },
     { k: "rand", ad: "🎲 Kurayla", t: null },
   ];
-  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false, mac: false };
+  const sec = { mod: "ai", rows: 4, players: 2, tools: "NS", bluff: false, mac: false, zorluk: "orta" };
   function secimKutusu(kap, liste, aktifMi, tikla) {
     kap.textContent = "";
     liste.forEach((o) => {
@@ -54,6 +54,8 @@
     $("opt-board").closest(".opt-box").style.display = sec.mac ? "none" : "";
     $("opt-tools").closest(".opt-box").style.display = sec.mac ? "none" : "";
     $("mac-not").style.display = sec.mac ? "" : "none";
+    $("opt-zorluk-box").style.display = yz ? "" : "none";
+    secimKutusu($("opt-zorluk"), [{ k: "kolay", ad: "Kolay" }, { k: "orta", ad: "Orta" }, { k: "zor", ad: "Zor" }], (o) => o.k === sec.zorluk, (o) => { sec.zorluk = o.k; });
     secimKutusu($("opt-board"), TAHTALAR.map((n) => ({ n, ad: `${n}×4` })), (o) => o.n === sec.rows, (o) => { sec.rows = o.n; });
     secimKutusu($("opt-players"), [2, 3, 4, 5, 6].map((n) => ({ n, ad: String(n) })), (o) => o.n === sec.players, (o) => {
       sec.players = o.n;
@@ -94,11 +96,12 @@
       try { me = localStorage.getItem("oyuncuAdi") || "Sen"; } catch (e) {}
       adlar = [me, "Yapay Zekâ"];
       opts.ai = true;
+      opts.zorluk = sec.zorluk;
     } else {
       adlar = Array.from($("name-inputs").querySelectorAll("input")).map((inp, i) => inp.value.trim() || `Oyuncu ${i + 1}`);
     }
     if (sec.mac) {
-      macTuru({ adlar, ai: !!opts.ai, bluff: sec.bluff, ilk: Math.floor(Math.random() * adlar.length), turlar: [] }, 1);
+      macTuru({ adlar, ai: !!opts.ai, zorluk: sec.zorluk, bluff: sec.bluff, ilk: Math.floor(Math.random() * adlar.length), turlar: [] }, 1);
     } else {
       startGame(2, adlar, opts);
     }
@@ -556,7 +559,7 @@
   const MAC_SON = 9;
   const MAC_ARAC = [["N", "S"], ["N", "Fe"], ["S", "Fe"]];
   function macTuru(mac, sev) {
-    const opts = { sev, rows: sev + 1, tools: MAC_ARAC[(sev - 1) % 3].slice(), bluff: mac.bluff, ai: mac.ai, mac };
+    const opts = { sev, rows: sev + 1, tools: MAC_ARAC[(sev - 1) % 3].slice(), bluff: mac.bluff, ai: mac.ai, zorluk: mac.zorluk, mac };
     // başlayan oyuncu her turda sırayla değişir (ilk turdaki kura rastgeledir)
     if (sev > 1) opts.ilk = (mac.ilk + sev - 1) % mac.adlar.length;
     else opts.ilk = mac.ilk;

@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS Kutup Savaşları
 
-**Güncel oyun sürümü: v5.61** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.62** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His Kutup Savaşları, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.62** | 31 Ara 2026 | Yapay zekâya **zorluk seçimi**: Kolay, Orta (varsayılan), Zor (önceki hâli). |
 | **v5.61** | 31 Ara 2026 | **Seviyeli Maç** (Yapay Zekâya Karşı ve Aynı Cihazda): Seviye 1–9, tahta büyür, araçlar sırayla değişir, puanlar toplanır, istenen turda bitirilir. |
 | **v5.60** | 31 Ara 2026 | Ayarlar, Geçmiş, Nasıl oynanır ve Bilgi Kartları sayfalarında **Ana Sayfa** düğmesi altta sabit. |
 | **v5.59** | 31 Ara 2026 | Başlangıç sayfasına dönen tüm düğmelerin adı **Ana Sayfa** oldu. |
