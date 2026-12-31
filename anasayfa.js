@@ -451,7 +451,7 @@
     }
     const d = document.createElement("button");
     d.className = "big-btn alt-btn back-btn";
-    d.textContent = "Menüye dön";
+    d.textContent = "🏠 Ana Sayfa";
     d.addEventListener("click", () => {
       kapat();
       game = null;
@@ -536,7 +536,7 @@
     tekrar.addEventListener("click", () => { kapat(); denemeBaslat(); });
     const menu = document.createElement("button");
     menu.className = "big-btn alt-btn back-btn";
-    menu.textContent = "Menüye dön";
+    menu.textContent = "🏠 Ana Sayfa";
     menu.addEventListener("click", menuyeDon);
     box.append(gercek, tekrar, menu);
     ov.appendChild(box);
