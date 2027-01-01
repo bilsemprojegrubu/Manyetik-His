@@ -208,13 +208,13 @@ function aiHatirlar(game, t) {
   return !t.unut || game.kayitNo - t.no < 2;
 }
 
-function possibleSets(game, perspective, exclude = null) {
+function possibleSets(game, perspective, exclude = null, tam = false) {
   const yz = perspective >= 0 && perspective === game.ai;
   const n = game.cellCount;
   const build = (useOthers) => {
     const sets = [];
     for (let i = 0; i < n; i++) {
-      const entries = (game.tests.get(i) || []).filter((t) => !yz || aiHatirlar(game, t));
+      const entries = (game.tests.get(i) || []).filter((t) => !yz || tam || aiHatirlar(game, t));
       sets.push(new Set(MATERIALS.filter((m) => entries.every((t) => {
         if (t === exclude) return true;
         const own = perspective >= 0 && t.player === perspective;
@@ -271,12 +271,17 @@ function aiChooseTest(game, p) {
   // varsa o taş zaten konacağı için test en çok bilgi veren yere yapılır
   const needStone = !aiChooseFlag(game, p, false);
   const options = [];
+  const gorunen = possibleSets(game, p, null, true);
   for (let i = 0; i < game.cellCount; i++) {
-    if (game.flags.has(i)) continue;
-    const used = new Set((game.tests.get(i) || []).filter((t) => aiHatirlar(game, t)).map((t) => t.tool));
+    // Notlardan ne olduğu zaten belli olan kare boşuna test edilmez
+    if (game.flags.has(i) || gorunen[i].size === 1) continue;
+    // Karede yazan testi tekrarlamaz (blöfte başkasının sözünü kendi deneyebilir)
+    const used = new Set((game.tests.get(i) || []).filter((t) => !game.bluff || t.player === p).map((t) => t.tool));
     for (const tool of toolsOf(game)) {
       if (used.has(tool)) continue;
       const gain = sets[i].size - expectedRemaining(sets[i], tool);
+      // Yeni bir şey öğretmeyecek test seçilmez
+      if (expectedRemaining(gorunen[i], tool) >= gorunen[i].size - 0.01) continue;
       // testten sonra karenin kesinleşip taş konabilme olasılığı
       let now = 0;
       if (needStone) {
@@ -292,15 +297,21 @@ function aiChooseTest(game, p) {
     return options[Math.floor(Math.random() * options.length)];
   }
   options.sort((a, b) => b.now - a.now || b.gain - a.gain);
-  if (options.length && options[0].gain > 0.02) return options[0];
+  if (options.length) return options[0];
+  // Öğrenilecek bir şey kalmadıysa (test yine de zorunlu): tercihen yapılmamış bir test
   const free = [];
-  for (let i = 0; i < game.cellCount; i++) if (!game.flags.has(i)) free.push(i);
+  for (let i = 0; i < game.cellCount; i++) {
+    if (game.flags.has(i)) continue;
+    for (const tool of toolsOf(game)) free.push({ cell: i, tool, yeni: !(game.tests.get(i) || []).some((t) => t.tool === tool) });
+  }
   if (!free.length) return null;
-  return { cell: free[Math.floor(Math.random() * free.length)], tool: toolsOf(game)[Math.floor(Math.random() * toolsOf(game).length)] };
+  const yeni = free.filter((x) => x.yeni), havuz = yeni.length ? yeni : free;
+  return havuz[Math.floor(Math.random() * havuz.length)];
 }
 
 function aiChooseFlag(game, p, forced) {
-  const sets = possibleSets(game, p);
+  // Zorunlu turda tahmin, karelerde yazan notlarla çelişmesin
+  const sets = possibleSets(game, p, null, forced);
   const sure = [];
   for (let i = 0; i < game.cellCount; i++) {
     if (!game.flags.has(i) && sets[i].size === 1) sure.push(i);
@@ -317,7 +328,9 @@ function aiChooseFlag(game, p, forced) {
   open.sort((a, b) => sets[a].size - sets[b].size);
   for (const cell of open) {
     const choices = [...sets[cell]].filter((m) => usable(cell, m));
-    if (choices.length) return { cell, sym: choices[Math.floor(Math.random() * choices.length)] };
+    // kalan taşı çok olan malzeme daha olası
+    const havuz = choices.flatMap((m) => Array(game.stonesLeft(p, m)).fill(m));
+    if (havuz.length) return { cell, sym: havuz[Math.floor(Math.random() * havuz.length)] };
   }
   const cell = open[0];
   const sym = MATERIALS.find((m) => usable(cell, m));
@@ -357,6 +370,8 @@ function aiShouldChallenge(game, p, claim) {
   const cell = claim.cell;
   const consistent = [...sets[cell]].some((m) => react(claim.tool, m) === claim.said);
   if (!consistent) return true; // kesin blöf
+  // Karede ne olduğunu biliyorsa ve söz buna uyuyorsa söz doğrudur: itiraz etmez
+  if (possibleSets(game, p, claim.entry, true)[cell].size === 1) return false;
   return Math.random() < 0.1;
 }
 
@@ -1417,12 +1432,24 @@ function afterActions(g) {
 }
 
 // ---------------- Yapay zekâ turu ----------------
+function aiTasKarari(g, p, testEdilen) {
+  if (testEdilen !== null && !g.forced) {
+    // baktığı karedeki bütün notları okur
+    const s = possibleSets(g, p, null, true)[testEdilen];
+    const sym = s.size === 1 ? [...s][0] : null;
+    if (sym && !g.flags.has(testEdilen) && g.stonesLeft(p, sym) > 0) return { cell: testEdilen, sym };
+  }
+  // Orta ve Kolay, eskiden öğrendiği taşı bazen fark etmez (zorunlu turda değil)
+  return !g.forced && Math.random() < AI_KACIRMA[g.zorluk] ? null : aiChooseFlag(g, p, g.forced);
+}
+
 async function aiTurn() {
   const g = game;
   const p = g.current;
   g.phase = "ai";
   refresh();
   updateActions();
+  let testEdilen = null;
   await sleep(900);
   while (animCells.size && g === game) await sleep(150); // insanın başlattığı animasyon bitsin
   if (g !== game || g.over) return;
@@ -1431,6 +1458,7 @@ async function aiTurn() {
     const t = aiChooseTest(g, p);
     if (t) {
       const real = react(t.tool, g.board[t.cell]);
+      testEdilen = t.cell;
       busy = true;
       refresh();
       await animateTool(t.cell, t.tool, g.bluff ? null : real);
@@ -1454,8 +1482,7 @@ async function aiTurn() {
     }
   }
 
-  // Orta ve Kolay, emin olduğu taşı da bazen fark etmez (zorunlu turda değil)
-  const f = !g.forced && Math.random() < AI_KACIRMA[g.zorluk] ? null : aiChooseFlag(g, p, g.forced);
+  const f = aiTasKarari(g, p, testEdilen);
   if (f) {
     commitStone(g, f.cell, f.sym);
     if (g.allFlagged()) { finish(); return; }
