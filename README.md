@@ -1,6 +1,6 @@
 # 🧲 MANYETİK-HİS Kutup Savaşları
 
-**Güncel oyun sürümü: v5.65** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
+**Güncel oyun sürümü: v5.66** · **[▶️ Oyunu oyna: bilsemprojegrubu.github.io/Manyetik-His](https://bilsemprojegrubu.github.io/Manyetik-His/)** · [Oyun sürümleri](#-oyun-sürümleri)
 
 Manyetik-His Kutup Savaşları, görünmeyen manyetik kuvvetleri oyun yoluyla öğreten **eğitici bir mantık, hafıza ve manyetizma masa oyunudur**. Bu depoda oyunun dijitalleştirilmiş test sürümü ve güncellemeleri yer alır.
 
@@ -114,6 +114,7 @@ Bu tablo oyunun kendi sürümlerini anlatır: kurallar, modlar, oynanış ve gö
 
 | Oyun sürümü | Tarih | Oyunda neler değişti |
 |---|---|---|
+| **v5.66** | 1 Oca 2027 | Yapay zekâ son karelerde kalan taşları sayar ve belli olan taşı pas geçmeden koyar (her zorlukta). |
 | **v5.65** | 1 Oca 2027 | Yapay zekânın saçma hamleleri düzeltildi: test ettiği karede sonucu görünce taşı koyar, aynı testi tekrarlamaz, notlarla çelişen taş koymaz, doğru olduğunu bildiği söze itiraz etmez. |
 | **v5.64** | 31 Ara 2026 | Çoklu oyunda önce yalnızca **Serbest / Seviyeli Maç** seçilir, ayarlar sonraki adımda gelir. |
 | **v5.63** | 31 Ara 2026 | Seviyeli Maç ekranında Blöf modu kutusu yanda; kutu açıklamaları her temada okunur. |

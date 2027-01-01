@@ -208,6 +208,8 @@ function aiHatirlar(game, t) {
   return !t.unut || game.kayitNo - t.no < 2;
 }
 
+const oyunSonu = (game) => game.cellCount - game.flags.size <= 3;
+
 function possibleSets(game, perspective, exclude = null, tam = false) {
   const yz = perspective >= 0 && perspective === game.ai;
   const n = game.cellCount;
@@ -250,6 +252,16 @@ function possibleSets(game, perspective, exclude = null, tam = false) {
   };
   let sets = build(true);
   if (sets.some((s) => s.size === 0)) sets = build(false); // çelişki: başkalarının sözüne güvenme
+  // Oyun sonu: az kare kaldıysa her zorlukta tahtadaki taşlar sayılır ("geriye yalnızca Fe kaldı")
+  if (yz && oyunSonu(game)) {
+    const kalan = Object.assign({}, game.comp);
+    for (const { sym } of game.flags.values()) kalan[sym]--;
+    sets.forEach((s, i) => {
+      if (game.flags.has(i)) return;
+      const uyan = [...s].filter((m) => kalan[m] > 0);
+      if (uyan.length) sets[i] = new Set(uyan); // yanlış konmuş taş sayımı bozarsa notlara güvenilir
+    });
+  }
   const propagated = propagate(sets.map((s) => new Set(s)));
   return propagated.some((s) => s.size === 0) ? sets : propagated;
 }
@@ -1440,7 +1452,8 @@ function aiTasKarari(g, p, testEdilen) {
     if (sym && !g.flags.has(testEdilen) && g.stonesLeft(p, sym) > 0) return { cell: testEdilen, sym };
   }
   // Orta ve Kolay, eskiden öğrendiği taşı bazen fark etmez (zorunlu turda değil)
-  return !g.forced && Math.random() < AI_KACIRMA[g.zorluk] ? null : aiChooseFlag(g, p, g.forced);
+  // Son karelerde hiçbir zorlukta kaçırmaz
+  return !g.forced && !oyunSonu(g) && Math.random() < AI_KACIRMA[g.zorluk] ? null : aiChooseFlag(g, p, g.forced);
 }
 
 async function aiTurn() {
